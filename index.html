@@ -1360,13 +1360,13 @@ async function runFullGameReview(){
   try{
     worker=new Worker('assets/engine/stockfish-19-lite-single.js');
     await new Promise((res,rej)=>{
-      const t=setTimeout(()=>rej(new Error('Engine timeout')),12000);
+      const t=setTimeout(()=>rej(new Error('Stockfish worker took too long to initialize.')),20000);
       worker.onmessage=e=>{
         const s=String(e.data||'');
         if(s==='uciok'){worker.postMessage('setoption name MultiPV value 2');worker.postMessage('isready');}
         else if(s==='readyok'){clearTimeout(t);res();}
       };
-      worker.onerror=()=>{clearTimeout(t);rej(new Error('Engine failed'));};
+      worker.onerror=err=>{clearTimeout(t);rej(new Error('Stockfish worker failed: '+(err?.message||'load error')));};
       worker.postMessage('uci');
     });
 
@@ -1439,12 +1439,17 @@ async function runFullGameReview(){
     renderTab('review');
     toast(`review complete · W ${gameReviewSummary.accuracy.w}% · B ${gameReviewSummary.accuracy.b}%`);
   }catch(err){
-    toast(err.message||'could not finish game review');
+    const msg=err?.message||'could not finish game review';
+    toast(msg);
+    const revTabEl=document.querySelector('[data-tab="review"].active');
+    if(revTabEl)$('tabContent').innerHTML=`<div class="tab-copy"><strong>review stopped.</strong><p>${escapeHtml(msg)}</p><button type="button" class="primary" id="retryReviewBtn" style="margin-top:10px">↻ retry review</button></div>`;
+    const rb=$('retryReviewBtn');
+    if(rb)rb.addEventListener('click',runFullGameReview);
   }finally{
     if(worker){try{worker.terminate();}catch{}}
     gameReviewRunning=false;
     if(btn){btn.disabled=false;btn.textContent='✦ review game';}
-    setTimeout(()=>{prog.hidden=true;},1200);
+    setTimeout(()=>{if(prog)prog.hidden=true;},1200);
   }
 }
 function explainMoveClassification(rv){
@@ -1588,7 +1593,7 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor=''){
     gameReviewResults=null;gameReviewSummary=null;
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
-    resetTutorChat();render();analysePosition();showPage('analysis');
+    resetTutorChat();render();showPage('analysis');
     const aTabBtn=document.querySelector('[data-workspace="analysis"]');
     if(aTabBtn)aTabBtn.click();
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='review'));
