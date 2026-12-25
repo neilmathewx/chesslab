@@ -256,7 +256,7 @@ body.light-mode .app.sidebar-collapsed .sidebar .nav a.active{background:#E6D6C5
 .mobile-nav{display:none}
 @media(max-width:760px){
   body{padding-bottom:72px}
-  .mobile-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:35;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+  .mobile-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:35;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
   .mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border-radius:11px;color:var(--muted);text-decoration:none;font:600 10px 'Manrope',sans-serif;transition:background-color .18s ease,color .18s ease}
   .mobile-nav a .navicon{font-size:15px;line-height:1}
   .mobile-nav a.active{background:color-mix(in srgb,var(--navy) 20%,var(--pale));color:var(--ink)}
@@ -925,6 +925,21 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
   }
   .app .sidebar .navicon{width:auto!important;height:auto!important;line-height:1!important;font-size:17px!important}
 }
+/* Dedicated chess tutor page + Analysis studio has ONLY position analysis */
+.tutor-standalone-host{max-width:860px;margin:0 auto}
+.tutor-standalone-host .analysis-tutor{min-height:calc(100vh - 200px);max-height:calc(100vh - 180px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.tutor-standalone-host .tutor-messages{flex:1;min-height:240px;overflow-y:auto}
+.tutor-standalone-host .tutor-collapse{display:none!important}
+.tutor-standalone-host .tutor-head{padding-right:0!important}
+#page-analysis .workspace-switcher{display:none!important}
+
+/* Account sign in / create account + Chess.com / Lichess switcher */
+.acc-mode-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:11px;background:var(--pale);border:1px solid var(--line);width:fit-content;margin-bottom:6px}
+.acc-mode-tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;font:700 11px 'Manrope',sans-serif;cursor:pointer;transition:background-color .18s ease,color .18s ease}
+.acc-mode-tab.active{background:var(--navy);color:#241C19}
+.platform-switch{display:inline-flex;gap:4px;padding:4px;border-radius:11px;background:var(--pale);border:1px solid var(--line);width:fit-content}
+.platform-btn{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;font:700 11px 'Manrope',sans-serif;cursor:pointer;transition:background-color .18s ease,color .18s ease}
+.platform-btn.active{background:var(--navy);color:#241C19}
 </style>
 </head>
 <body>
@@ -944,7 +959,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 
 <div class="app" id="app" style="display:none">
 <aside class="sidebar"><div class="brand" id="brandHome" role="button" tabindex="0" title="back to welcome screen" aria-label="back to welcome screen"><div class="brandmark">♞</div><div class="brandname">chess<span>lab.</span></div></div>
-<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="#analysis" data-page="analysis" data-label="analysis studio"><span class="navicon">▦</span><span>analysis studio</span></a><a href="#daily" data-page="daily" data-label="daily puzzle"><span class="navicon">◷</span><span>daily puzzle</span></a><a href="#review" data-page="review" data-label="game review"><span class="navicon">✦</span><span>game review</span></a><a href="#chesscom" data-page="chesscom" data-label="chess.com"><span class="navicon">♟</span><span>chess.com</span></a><a href="#saved" data-page="saved" data-label="saved positions"><span class="navicon">☆</span><span>saved positions</span></a></nav></div>
+<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="#analysis" data-page="analysis" data-label="analysis studio"><span class="navicon">▦</span><span>analysis studio</span></a><a href="#tutor" data-page="tutor" data-label="chess tutor"><span class="navicon">◌</span><span>chess tutor</span></a><a href="#daily" data-page="daily" data-label="daily puzzle"><span class="navicon">◷</span><span>daily puzzle</span></a><a href="#review" data-page="review" data-label="game review"><span class="navicon">✦</span><span>game review</span></a><a href="#chesscom" data-page="chesscom" data-label="account"><span class="navicon">♟</span><span>account</span></a><a href="#saved" data-page="saved" data-label="saved positions"><span class="navicon">☆</span><span>saved positions</span></a></nav></div>
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="study notes"><span class="navicon">▤</span><span>study notes</span></a></nav></div>
 </aside>
 <main class="main">
@@ -966,13 +981,50 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <div class="tutor-foot"><span>powered by Stockfish + AI</span><button type="button" id="clearTutor">clear chat</button></div>
 </aside></div></div>
 </div>
+<section class="content page-view" id="page-tutor" data-view="tutor"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>chess tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="tutor-standalone-host" id="tutorStandaloneHost"></div></section>
 <section class="content page-view" id="page-daily" data-view="daily"><div class="pagehead"><div><div class="eyebrow">A NEW POSITION, EVERY DAY</div><h1>daily puzzle</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="refreshDaily">↻ &nbsp;refresh puzzle</button></div></div><div class="daily-layout"><article class="card daily-feature"><div class="daily-meta"><span class="eyebrow" id="dailyDate">CHESS.COM · TODAY</span><span class="turntag" id="dailyStatus">LOADING PUZZLE</span></div><h2 id="dailyTitle">daily puzzle</h2><p id="dailyDescription"></p><div class="daily-preview" id="dailyPreview"><div class="daily-loader">♞</div></div><div class="daily-actions"><button class="primary" id="solveDaily" disabled>solve in analysis studio ↗</button><button class="secondary" id="toggleDailySolution" disabled>reveal solution</button></div><div class="daily-solution" id="dailySolution" hidden></div><div class="daily-credit">daily puzzle data provided by <a href="https://www.chess.com" target="_blank" rel="noopener">Chess.com</a>. <a id="dailySource" href="https://www.chess.com/puzzle" target="_blank" rel="noopener">open original puzzle ↗</a></div></article></div></section>
-<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>game review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2>from your chess.com account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>from a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ load &amp; review game</button></div></form></section></div></section>
-<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">LINK YOUR ACCOUNT</div><h1>chess.com</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="chesscomDisconnect" hidden>disconnect</button></div></div><div class="cc-layout"><section class="card cc-connect"><label for="chesscomUsername">CHESS.COM USERNAME</label><form id="chesscomForm" class="cc-form"><input id="chesscomUsername" placeholder="e.g. hikaru" autocomplete="off"><button class="primary" type="submit" id="chesscomConnectBtn">connect</button></form><small class="cc-note">uses Chess.com’s public API — no password or login required.</small></section><section class="card cc-profile" id="chesscomProfile" hidden></section><section class="card page-list" id="chesscomGames"><div class="empty-state">enter your Chess.com username above to view your ratings and recent games.</div></section></div></section>
+<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>game review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">from your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>from a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ load &amp; review game</button></div></form></section></div></section>
+<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>log out</button></div></div>
+<div class="cc-layout">
+  <section class="card cc-connect" id="clAuthCard">
+    <div class="acc-mode-tabs"><button type="button" class="acc-mode-tab active" data-auth-mode="signin">sign in</button><button type="button" class="acc-mode-tab" data-auth-mode="signup">create account</button></div>
+    <form id="clAuthForm" class="gr-form">
+      <label for="clUserInput">CHESSLAB USERNAME</label>
+      <input id="clUserInput" placeholder="e.g. neil" autocomplete="username" required>
+      <label for="clPassInput">PASSWORD</label>
+      <input id="clPassInput" type="password" placeholder="your chesslab password" autocomplete="current-password" required>
+      <div id="clLinkFields" class="gr-form" style="margin-top:4px" hidden>
+        <label>LINK CHESS PLATFORM</label>
+        <div class="platform-switch" id="clSignupPlatform">
+          <button type="button" class="platform-btn active" data-signup-plat="chesscom">chess.com</button>
+          <button type="button" class="platform-btn" data-signup-plat="lichess">lichess</button>
+        </div>
+        <input id="clLinkedUserInput" placeholder="your chess.com or lichess username" autocomplete="off">
+      </div>
+      <div class="gr-actions" style="justify-content:flex-start;margin-top:6px"><button class="primary" type="submit" id="clAuthSubmit">sign in</button></div>
+    </form>
+    <small class="cc-note">Your chesslab password is stored locally (SHA-256 hashed) — never enter your Chess.com or Lichess password.</small>
+  </section>
+  <section class="card cc-connect" id="clAccountBar" hidden>
+    <div class="cc-profile" style="padding:0;box-shadow:none;border:0;background:transparent">
+      <div class="cc-id"><div><h2 id="clSignedInName">signed in</h2><small id="clSignedInMeta">chesslab account</small></div></div>
+      <div class="platform-switch" id="accountPlatformSwitch">
+        <button type="button" class="platform-btn active" data-platform="chesscom">chess.com</button>
+        <button type="button" class="platform-btn" data-platform="lichess">lichess</button>
+      </div>
+    </div>
+    <form id="chesscomForm" class="cc-form" style="margin-top:6px">
+      <input id="chesscomUsername" placeholder="chess.com username" autocomplete="off">
+      <button class="primary" type="submit" id="chesscomConnectBtn">connect</button>
+    </form>
+  </section>
+  <section class="card cc-profile" id="chesscomProfile" hidden></section>
+  <section class="card page-list" id="chesscomGames"><div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
+</div></section>
 <section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>saved positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
 <section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">saved locally</span><button class="primary" id="saveNote">save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
 </main></div>
-<div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#analysis" data-page="analysis"><span class="navicon">▦</span><span>studio</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>daily</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>chess.com</span></a><a href="#saved" data-page="saved"><span class="navicon">☆</span><span>saved</span></a><a href="#notes" data-page="notes"><span class="navicon">▤</span><span>notes</span></a></nav><div class="toast" id="toast"></div>
+<div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#analysis" data-page="analysis"><span class="navicon">▦</span><span>studio</span></a><a href="#tutor" data-page="tutor"><span class="navicon">◌</span><span>tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>daily</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>account</span></a><a href="#notes" data-page="notes"><span class="navicon">▤</span><span>notes</span></a></nav><div class="toast" id="toast"></div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -1759,8 +1811,7 @@ function renderReviewTab(panel){
   const askBtn=$('askReviewTutorBtn');
   if(askBtn&&curRev){
     askBtn.addEventListener('click',()=>{
-      const tutorTabBtn=document.querySelector('[data-workspace="tutor"]');
-      if(tutorTabBtn)tutorTabBtn.click();
+      showPage('tutor');
       sendTutorMessage(`Why was ${curRev.san} rated ${MV_META[curRev.label].title}? Explain the main idea without giving away unnecessary notation.`);
     });
   }
@@ -1792,37 +1843,38 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor=''){
     setTimeout(()=>runFullGameReview(),120);
   }catch(e){toast(e.message||'could not load game PGN');}
 }
+function getLinkedAccount(){
+  const s=getClSession();
+  if(!s)return null;
+  const plat=(s.linkedPlatform==='lichess'||s.linkedPlatform==='chesscom')?s.linkedPlatform:'chesscom';
+  return {chesslabUser:s.username,platform:plat,username:(s.linkedUsername||'').trim()};
+}
 async function initGameReviewView(){
   const host=$('grAccountList');
+  const titleEl=$('grOption1Title');
   if(!host)return;
-  const user=localStorage.getItem('chesslabChesscomUser')||'';
-  if(!user){
-    host.innerHTML='<div class="empty-state">no Chess.com account connected yet.<br><br><button type="button" class="secondary" id="grConnectRedirect">connect chess.com →</button></div>';
+  const linked=getLinkedAccount();
+  if(!linked||!linked.username){
+    if(titleEl)titleEl.textContent='from your linked account';
+    host.innerHTML='<div class="empty-state">sign in and link your Chess.com or Lichess username to review your recent games.<br><br><button type="button" class="secondary" id="grConnectRedirect">open account →</button></div>';
     const redir=$('grConnectRedirect');
     if(redir)redir.addEventListener('click',()=>showPage('chesscom'));
     return;
   }
-  host.innerHTML=`<div class="empty-state">fetching recent games for <strong>${escapeHtml(user)}</strong>…</div>`;
+  const platLabel=linked.platform==='lichess'?'Lichess':'Chess.com';
+  if(titleEl)titleEl.textContent=`from your ${platLabel.toLowerCase()} account`;
+  host.innerHTML=`<div class="empty-state">fetching recent ${platLabel} games for <strong>${escapeHtml(linked.username)}</strong>…</div>`;
   try{
-    const aRes=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
-    if(!aRes.ok)throw Error('Could not fetch archives.');
-    const aData=await aRes.json();
-    const archives=aData.archives||[];
-    if(!archives.length){host.innerHTML='<div class="empty-state">no public games found.</div>';return;}
-    const gRes=await fetch(archives[archives.length-1]);
-    const gData=gRes.ok?await gRes.json():{games:[]};
-    const games=(gData.games||[]).slice().reverse().slice(0,12);
-    if(!games.length){host.innerHTML='<div class="empty-state">no games found in the latest month.</div>';return;}
+    const games=await fetchPlatformGames(linked.platform,linked.username);
+    if(!games.length){host.innerHTML='<div class="empty-state">no public games found for this account yet.</div>';return;}
     host.innerHTML=games.map((g,i)=>{
-      const r=ccGameResult(g,user);
-      const dt=g.end_time?new Date(g.end_time*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white?.username||'?')} vs ${escapeHtml(g.black?.username||'?')}</strong><small>${escapeHtml(g.time_class||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${r.cls}">${r.label}</span><button type="button" data-gr-idx="${i}">review</button></div></div>`;
+      const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-gr-idx="${i}">review</button></div></div>`;
     }).join('');
     host.querySelectorAll('[data-gr-idx]').forEach(b=>b.addEventListener('click',()=>{
       const g=games[+b.dataset.grIdx];
       if(!g||!g.pgn){toast('no PGN available for this game');return;}
-      const isBlack=(g.black?.username||'').toLowerCase()===user;
-      loadPgnAndReview(g.pgn,`${g.white?.username} vs ${g.black?.username}`,g.url||'',isBlack?'b':'w');
+      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w');
     }));
   }catch(err){
     host.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load games.')}</div>`;
@@ -2464,38 +2516,46 @@ async function sendTutorMessage(message){
   }
 }
 $('tutorForm').addEventListener('submit',e=>{e.preventDefault();sendTutorMessage($('tutorInput').value)});$('tutorInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tutorForm').requestSubmit()}});document.querySelectorAll('[data-tutor-prompt]').forEach(b=>b.addEventListener('click',()=>sendTutorMessage(b.dataset.tutorPrompt)));$('clearTutor').addEventListener('click',resetTutorChat);
-// Keep Stockfish analysis and the tutor as separate, full-height switchable cards.
+// Move chess tutor into its own dedicated page; keep Analysis Studio strictly focused on Position Analysis.
 const tutorPanel=document.querySelector('.analysis-tutor');
 const engineWidget=document.querySelector('.rightcol > .analysis');
-if(tutorPanel&&engineWidget){
+const tutorStandaloneHost=$('tutorStandaloneHost');
+if(tutorPanel&&tutorStandaloneHost){
+  tutorStandaloneHost.appendChild(tutorPanel);
+}
+if(engineWidget){
   const rightcol=document.querySelector('.rightcol');
   engineWidget.classList.add('engine-widget');
-  const switcher=document.createElement('div');switcher.className='workspace-switcher';
-  switcher.innerHTML='<button type="button" class="workspace-tab active" data-workspace="analysis" aria-selected="true">position analysis</button><button type="button" class="workspace-tab" data-workspace="tutor" aria-selected="false">chess tutor</button>';
   const panelHost=document.createElement('div');panelHost.className='workspace-panels';
   const analysisPanel=document.createElement('section');analysisPanel.className='workspace-panel active';analysisPanel.dataset.panel='analysis';analysisPanel.appendChild(engineWidget);
-  const tutorWorkspace=document.createElement('section');tutorWorkspace.className='workspace-panel';tutorWorkspace.dataset.panel='tutor';tutorWorkspace.appendChild(tutorPanel);
-  rightcol.append(switcher,panelHost);panelHost.append(analysisPanel,tutorWorkspace);
-  const activateWorkspace=name=>{switcher.querySelectorAll('.workspace-tab').forEach(b=>{const active=b.dataset.workspace===name;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});panelHost.querySelectorAll('.workspace-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===name));localStorage.setItem('chesslabRightPanel',name)};
-  switcher.querySelectorAll('.workspace-tab').forEach(b=>b.addEventListener('click',()=>{activateWorkspace(b.dataset.workspace);if(b.dataset.workspace==='analysis'){document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='review'));renderTab('review');}}));
-  activateWorkspace(localStorage.getItem('chesslabRightPanel')==='tutor'?'tutor':'analysis');
-}
-if(tutorPanel){
-  const head=tutorPanel.querySelector('.tutor-head');
-  const collapse=document.createElement('button');collapse.type='button';collapse.className='tutor-collapse';collapse.id='tutorCollapse';collapse.textContent='hide panel';collapse.setAttribute('aria-expanded','true');
-  const reopen=document.createElement('button');reopen.type='button';reopen.className='tutor-reopen';reopen.id='tutorReopen';reopen.textContent='show analysis panel';reopen.hidden=true;document.querySelector('.boardcontrols').appendChild(reopen);
-  const setTutorHidden=hidden=>{document.getElementById('page-analysis').classList.toggle('tutor-hidden',hidden);collapse.textContent=hidden?'show panel':'hide panel';collapse.setAttribute('aria-expanded',String(!hidden));reopen.hidden=!hidden};
-  collapse.addEventListener('click',()=>setTutorHidden(true));reopen.addEventListener('click',()=>setTutorHidden(false));head.appendChild(collapse);
+  rightcol.append(panelHost);panelHost.append(analysisPanel);
 }
 // Page navigation uses a short blur + rise transition, matching the welcome-screen motion.
 
 // Independent study-log entries.
 let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent='new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now()),entry={id,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));renderNotes();clearNoteEditor();$('noteStatus').textContent='saved locally'});
-const pageNames={analysis:'analysis studio',daily:'daily puzzle',review:'game review',chesscom:'chess.com',saved:'saved positions',notes:'study notes'};
+const pageNames={analysis:'analysis studio',tutor:'chess tutor',daily:'daily puzzle',review:'game review',chesscom:'account',saved:'saved positions',notes:'study notes'};
 function showPage(name){const target=$(`page-${name}`);if(!target)return;const current=document.querySelector('.page-view.active');if(current===target)return;if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},170)}target.classList.remove('leaving');target.classList.add('active');document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===name));if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=pageNames[name]||name;window.location.hash=name;resetTutorChat();if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();if(name==='review')initGameReviewView();if(name==='chesscom')initChesscomView();if(name==='notes')renderNotes();if(name==='saved')renderSavedList('savedList','chesslabSaved');}
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
-// Chess.com public profile & recent games integration (no password or OAuth required).
-let ccGamesCache=[], ccLoadedUser='';
+// Local chesslab accounts (SHA-256 salted password hashes) mapped to Chess.com OR Lichess username.
+// Logging out immediately clears the active session and disconnects the linked chess platform profile.
+let clAuthMode='signin', clSignupPlat='chesscom', activePlatform='chesscom';
+let ccGamesCache=[], ccLoadedKey='';
+function getClAccounts(){try{return JSON.parse(localStorage.getItem('chesslabAccounts')||'{}');}catch{return {};}}
+function saveClAccounts(map){localStorage.setItem('chesslabAccounts',JSON.stringify(map));}
+function getClSession(){
+  try{
+    const cur=localStorage.getItem('chesslabSessionUser');
+    if(!cur)return null;
+    const acc=getClAccounts()[cur];
+    return acc?{username:cur,...acc}:null;
+  }catch{return null;}
+}
+async function hashPassword(pw, salt){
+  const data=new TextEncoder().encode(`${salt}:${pw}`);
+  const buf=await crypto.subtle.digest('SHA-256',data);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 function ccGameResult(g, user){
   const u=user.toLowerCase();
   const isW=(g.white?.username||'').toLowerCase()===u;
@@ -2504,99 +2564,199 @@ function ccGameResult(g, user){
   if(['checkmated','resigned','timeout','abandoned','lose'].includes(res))return {label:'LOSS',cls:'loss'};
   return {label:'DRAW',cls:''};
 }
-async function loadChesscomAccount(username){
-  const user=String(username||'').trim().toLowerCase();
-  if(!user){toast('enter a Chess.com username');return;}
-  const btn=$('chesscomConnectBtn'),prof=$('chesscomProfile'),list=$('chesscomGames'),disc=$('chesscomDisconnect');
+async function fetchPlatformGames(platform, username){
+  const user=String(username||'').trim();
+  if(!user)return [];
+  if(platform==='lichess'){
+    const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=12&pgnInJson=true&opening=false`,{headers:{Accept:'application/x-ndjson'}});
+    if(!r.ok)throw Error('Could not fetch Lichess games for that username.');
+    const text=(await r.text()).trim();
+    if(!text)return [];
+    return text.split('\n').filter(Boolean).map(line=>{
+      const g=JSON.parse(line);
+      const wName=g.players?.white?.user?.name||'Anonymous';
+      const bName=g.players?.black?.user?.name||'Anonymous';
+      const isBlack=bName.toLowerCase()===user.toLowerCase();
+      let resLabel='DRAW',resCls='';
+      if(g.winner){
+        const won=(g.winner==='black')===isBlack;
+        resLabel=won?'WIN':'LOSS';
+        resCls=won?'win':'loss';
+      }
+      return {
+        white:wName,black:bName,speed:g.speed||'chess',
+        endTime:g.lastMoveAt||g.createdAt||0,
+        resLabel,resCls,pgn:g.pgn||'',
+        url:`https://lichess.org/${g.id}`,
+        userColor:isBlack?'b':'w'
+      };
+    });
+  }
+  const aRes=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`);
+  if(!aRes.ok)throw Error('Could not fetch Chess.com games for that username.');
+  const aData=await aRes.json();
+  const archives=aData.archives||[];
+  if(!archives.length)return [];
+  const gRes=await fetch(archives[archives.length-1]);
+  const gData=gRes.ok?await gRes.json():{games:[]};
+  return (gData.games||[]).slice().reverse().slice(0,12).map(g=>{
+    const r=ccGameResult(g,user);
+    const isBlack=(g.black?.username||'').toLowerCase()===user.toLowerCase();
+    return {
+      white:g.white?.username||'?',black:g.black?.username||'?',
+      speed:g.time_class||'chess',
+      endTime:g.end_time?g.end_time*1000:0,
+      resLabel:r.label,resCls:r.cls,pgn:g.pgn||'',
+      url:g.url||'',
+      userColor:isBlack?'b':'w'
+    };
+  });
+}
+async function loadLinkedPlatform(platform, username){
+  const user=String(username||'').trim();
+  if(!user){toast(`enter a ${platform==='lichess'?'Lichess':'Chess.com'} username`);return;}
+  const btn=$('chesscomConnectBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
   btn.disabled=true;btn.textContent='loading…';
-  list.innerHTML='<div class="empty-state">fetching profile and recent games from Chess.com…</div>';
+  list.innerHTML=`<div class="empty-state">fetching profile and recent games from ${platform==='lichess'?'Lichess':'Chess.com'}…</div>`;
   try{
-    const [pRes,sRes,aRes]=await Promise.all([
-      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}`),
-      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/stats`),
-      fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`)
-    ]);
-    if(!pRes.ok)throw Error('Could not find that Chess.com username.');
-    const profile=await pRes.json();
-    const stats=sRes.ok?await sRes.json():{};
-    const archivesData=aRes.ok?await aRes.json():{archives:[]};
-    localStorage.setItem('chesslabChesscomUser',user);
-    ccLoadedUser=user;
-    disc.hidden=false;
-    const rapid=stats.chess_rapid?.last?.rating??'—';
-    const blitz=stats.chess_blitz?.last?.rating??'—';
-    const bullet=stats.chess_bullet?.last?.rating??'—';
-    prof.hidden=false;
-    prof.innerHTML=`<div class="cc-id">${profile.avatar?`<img class="cc-avatar" src="${escapeHtml(profile.avatar)}" alt="">`:'<div class="cc-avatar" style="display:grid;place-items:center;font-size:22px">♟</div>'}<div><h2>${escapeHtml(profile.username||user)}</h2><small>${profile.title?escapeHtml(profile.title)+' · ':''}${escapeHtml(profile.status||'player')}</small></div></div><div class="cc-ratings"><div class="cc-rating-pill"><span>rapid</span><strong>${rapid}</strong></div><div class="cc-rating-pill"><span>blitz</span><strong>${blitz}</strong></div><div class="cc-rating-pill"><span>bullet</span><strong>${bullet}</strong></div></div>`;
-
-    const archives=archivesData.archives||[];
-    if(!archives.length){
-      list.innerHTML='<div class="empty-state">no public games found for this account yet.</div>';
-      return;
+    if(platform==='lichess'){
+      const pRes=await fetch(`https://lichess.org/api/user/${encodeURIComponent(user)}`);
+      if(!pRes.ok)throw Error('Could not find that Lichess username.');
+      const p=await pRes.json();
+      const rapid=p.perfs?.rapid?.rating??'—';
+      const blitz=p.perfs?.blitz?.rating??'—';
+      const bullet=p.perfs?.bullet?.rating??'—';
+      prof.hidden=false;
+      prof.innerHTML=`<div class="cc-id"><div class="cc-avatar" style="display:grid;place-items:center;font-size:22px">♞</div><div><h2>${escapeHtml(p.username||user)}</h2><small>${p.title?escapeHtml(p.title)+' · ':''}lichess</small></div></div><div class="cc-ratings"><div class="cc-rating-pill"><span>rapid</span><strong>${rapid}</strong></div><div class="cc-rating-pill"><span>blitz</span><strong>${blitz}</strong></div><div class="cc-rating-pill"><span>bullet</span><strong>${bullet}</strong></div></div>`;
+    }else{
+      const [pRes,sRes]=await Promise.all([
+        fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}`),
+        fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/stats`)
+      ]);
+      if(!pRes.ok)throw Error('Could not find that Chess.com username.');
+      const profile=await pRes.json();
+      const stats=sRes.ok?await sRes.json():{};
+      const rapid=stats.chess_rapid?.last?.rating??'—';
+      const blitz=stats.chess_blitz?.last?.rating??'—';
+      const bullet=stats.chess_bullet?.last?.rating??'—';
+      prof.hidden=false;
+      prof.innerHTML=`<div class="cc-id">${profile.avatar?`<img class="cc-avatar" src="${escapeHtml(profile.avatar)}" alt="">`:'<div class="cc-avatar" style="display:grid;place-items:center;font-size:22px">♟</div>'}<div><h2>${escapeHtml(profile.username||user)}</h2><small>${profile.title?escapeHtml(profile.title)+' · ':''}chess.com</small></div></div><div class="cc-ratings"><div class="cc-rating-pill"><span>rapid</span><strong>${rapid}</strong></div><div class="cc-rating-pill"><span>blitz</span><strong>${blitz}</strong></div><div class="cc-rating-pill"><span>bullet</span><strong>${bullet}</strong></div></div>`;
     }
-    const latestUrl=archives[archives.length-1];
-    const gRes=await fetch(latestUrl);
-    const gData=gRes.ok?await gRes.json():{games:[]};
-    const games=(gData.games||[]).slice().reverse().slice(0,12);
+    const session=getClSession();
+    if(session){
+      const map=getClAccounts();
+      map[session.username]={...map[session.username],linkedPlatform:platform,linkedUsername:user};
+      saveClAccounts(map);
+      $('clSignedInMeta').textContent=`linked: ${platform==='lichess'?'Lichess':'Chess.com'} · ${user}`;
+    }
+    ccLoadedKey=`${platform}:${user.toLowerCase()}`;
+    const games=await fetchPlatformGames(platform,user);
     ccGamesCache=games;
-    if(!games.length){
-      list.innerHTML='<div class="empty-state">no games found in the latest archive month.</div>';
-      return;
-    }
+    if(!games.length){list.innerHTML='<div class="empty-state">no public games found for this account yet.</div>';return;}
     list.innerHTML=games.map((g,i)=>{
-      const r=ccGameResult(g,user);
-      const dt=g.end_time?new Date(g.end_time*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white?.username||'?')} vs ${escapeHtml(g.black?.username||'?')}</strong><small>${escapeHtml(g.time_class||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${r.cls}">${r.label}</span><button type="button" data-cc-open="${i}">analyze</button></div></div>`;
+      const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-cc-open="${i}">review</button></div></div>`;
     }).join('');
     list.querySelectorAll('[data-cc-open]').forEach(b=>b.addEventListener('click',()=>{
       const g=ccGamesCache[+b.dataset.ccOpen];
       if(!g||!g.pgn){toast('no PGN available for this game');return;}
-      try{
-        stopDailyOpponent();
-        const replay=new Chess();
-        replay.loadPgn(g.pgn);
-        const fullSans=replay.history();
-        const fullFens=[];
-        const step=new Chess();
-        fullFens.push(step.fen());
-        for(const mv of fullSans){step.move(mv);fullFens.push(step.fen());}
-        const userIsBlack=(g.black?.username||'').toLowerCase()===user;
-        game=new Chess(fullFens[0]);history=fullFens;sanHistory=fullSans;cursor=0;
-        selected=null;targets=[];lastMove=null;clearAnnotations();
-        dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;
-        puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
-        playerNames=extractPlayerNames(g.pgn,`${g.white?.username||''} vs ${g.black?.username||''}`);
-        flipped=userIsBlack;$('flipBtn').disabled=false;
-        activeTutorPuzzle={title:`${g.white?.username} vs ${g.black?.username}`,fen:fullFens[0],pgn:g.pgn,url:g.url||''};
-        resetTutorChat();render();analysePosition();showPage('analysis');
-        toast('game loaded · use ← / → or click any move to step through');
-      }catch{toast('could not parse this game PGN')}
+      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w');
     }));
   }catch(err){
     prof.hidden=true;
-    list.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load Chess.com profile.')}</div>`;
+    list.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load account.')}</div>`;
   }finally{
     btn.disabled=false;btn.textContent='connect';
   }
 }
+function syncAccountPlatformUI(plat){
+  activePlatform=plat==='lichess'?'lichess':'chesscom';
+  document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b.classList.toggle('active',b.dataset.platform===activePlatform));
+  if($('chesscomUsername'))$('chesscomUsername').placeholder=activePlatform==='lichess'?'lichess username':'chess.com username';
+}
 function initChesscomView(){
-  const saved=localStorage.getItem('chesslabChesscomUser')||'';
-  if(saved){
-    $('chesscomUsername').value=saved;
-    if(ccLoadedUser!==saved)loadChesscomAccount(saved);
+  const session=getClSession();
+  const authCard=$('clAuthCard'),accBar=$('clAccountBar'),logoutBtn=$('clLogoutBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
+  if(!session){
+    authCard.hidden=false;accBar.hidden=true;logoutBtn.hidden=true;prof.hidden=true;
+    ccLoadedKey='';ccGamesCache=[];
+    list.innerHTML='<div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div>';
+    return;
+  }
+  authCard.hidden=true;accBar.hidden=false;logoutBtn.hidden=false;
+  $('clSignedInName').textContent=session.username;
+  const plat=session.linkedPlatform==='lichess'?'lichess':'chesscom';
+  syncAccountPlatformUI(plat);
+  $('clSignedInMeta').textContent=session.linkedUsername?`linked: ${plat==='lichess'?'Lichess':'Chess.com'} · ${session.linkedUsername}`:'no chess platform linked yet';
+  if(session.linkedUsername){
+    $('chesscomUsername').value=session.linkedUsername;
+    const key=`${plat}:${session.linkedUsername.toLowerCase()}`;
+    if(ccLoadedKey!==key)loadLinkedPlatform(plat,session.linkedUsername);
   }
 }
-const ccForm=$('chesscomForm');
-if(ccForm)ccForm.addEventListener('submit',e=>{e.preventDefault();loadChesscomAccount($('chesscomUsername').value)});
-const ccDisc=$('chesscomDisconnect');
-if(ccDisc)ccDisc.addEventListener('click',()=>{
+document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{
+  clAuthMode=b.dataset.authMode;
+  document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===b));
+  $('clLinkFields').hidden=clAuthMode!=='signup';
+  $('clAuthSubmit').textContent=clAuthMode==='signup'?'create account':'sign in';
+}));
+document.querySelectorAll('[data-signup-plat]').forEach(b=>b.addEventListener('click',()=>{
+  clSignupPlat=b.dataset.signupPlat;
+  document.querySelectorAll('[data-signup-plat]').forEach(x=>x.classList.toggle('active',x===b));
+}));
+document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b.addEventListener('click',()=>{
+  const nextPlat=b.dataset.platform;
+  syncAccountPlatformUI(nextPlat);
+  const s=getClSession();
+  if(s){
+    $('chesscomUsername').value=(s.linkedPlatform===nextPlat&&s.linkedUsername)?s.linkedUsername:'';
+    $('chesscomProfile').hidden=true;
+    $('chesscomGames').innerHTML=`<div class="empty-state">enter your ${nextPlat==='lichess'?'Lichess':'Chess.com'} username above and click connect.</div>`;
+    ccLoadedKey='';
+  }
+}));
+const clAuthForm=$('clAuthForm');
+if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const uname=($('clUserInput').value||'').trim().toLowerCase();
+  const pw=$('clPassInput').value||'';
+  if(!uname||!pw){toast('enter username and password');return;}
+  const map=getClAccounts();
+  if(clAuthMode==='signup'){
+    if(map[uname]){toast('that username already exists — try signing in');return;}
+    const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    const hash=await hashPassword(pw,salt);
+    const linkedUsername=($('clLinkedUserInput').value||'').trim();
+    map[uname]={salt,hash,linkedPlatform:clSignupPlat,linkedUsername,createdAt:new Date().toISOString()};
+    saveClAccounts(map);
+    localStorage.setItem('chesslabSessionUser',uname);
+    toast('account created · signed in!');
+  }else{
+    const rec=map[uname];
+    if(!rec){toast('account not found — create one first');return;}
+    const hash=await hashPassword(pw,rec.salt);
+    if(hash!==rec.hash){toast('incorrect password');return;}
+    localStorage.setItem('chesslabSessionUser',uname);
+    toast(`welcome back, ${uname}!`);
+  }
+  $('clPassInput').value='';
+  ccLoadedKey='';
+  initChesscomView();
+});
+const clLogoutBtn=$('clLogoutBtn');
+if(clLogoutBtn)clLogoutBtn.addEventListener('click',()=>{
+  localStorage.removeItem('chesslabSessionUser');
   localStorage.removeItem('chesslabChesscomUser');
-  ccLoadedUser='';ccGamesCache=[];
+  ccLoadedKey='';ccGamesCache=[];
   $('chesscomUsername').value='';
   $('chesscomProfile').hidden=true;
-  ccDisc.hidden=true;
-  $('chesscomGames').innerHTML='<div class="empty-state">enter your Chess.com username above to view your ratings and recent games.</div>';
-  toast('Chess.com account disconnected');
+  initChesscomView();
+  toast('logged out · chess account disconnected');
+});
+const ccForm=$('chesscomForm');
+if(ccForm)ccForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  loadLinkedPlatform(activePlatform,$('chesscomUsername').value);
 });
 
 function renderSavedList(id,key){const list=$(id),items=JSON.parse(localStorage.getItem(key)||'[]');if(!items.length){list.innerHTML='<div class="empty-state">nothing here yet.<br>analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>`<div class="list-row"><div><strong>${it.label||'chess position'}</strong><small>${new Date(it.date).toLocaleString()} · ${it.fen.split(' ')[1]==='w'?'white':'black'} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');loadFen(arr[+b.dataset.openFen].fen);showPage('analysis')}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
