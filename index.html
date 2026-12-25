@@ -1294,7 +1294,7 @@ function evalPositionWhiteCp(worker, fen, depth=9){
         mate:pv1&&pv1.mate!==undefined?(turn==='w'?pv1.mate:-pv1.mate):undefined
       });
     };
-    const timer=setTimeout(()=>{try{worker.postMessage('stop');}catch{}done();},9000);
+    const timer=setTimeout(()=>{try{worker.postMessage('stop');}catch{}done();},1500);
     worker.onmessage=e=>{
       if(finished)return;
       const s=String(e.data||'');
@@ -1308,7 +1308,7 @@ function evalPositionWhiteCp(worker, fen, depth=9){
       }
     };
     worker.postMessage('position fen '+fen);
-    worker.postMessage('go depth '+depth);
+    worker.postMessage('go movetime 180');
   });
 }
 function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFen, afterFen, seqSoFar, prevLoss}){
@@ -1350,6 +1350,8 @@ async function runFullGameReview(){
     return;
   }
   gameReviewRunning=true;
+  // Pause the background board engine so Game Review gets full CPU speed
+  if(engine&&engineBusy){try{engine.postMessage('stop');engineBusy=false;}catch{}}
   const btn=$('reviewGameBtn'),prog=$('reviewProgress'),bar=$('reviewProgressBar'),lbl=$('reviewProgressLabel');
   if(btn){btn.disabled=true;btn.textContent='reviewing…';}
   prog.hidden=false;bar.style.width='0%';lbl.textContent=`evaluating 0 / ${history.length-1}…`;
