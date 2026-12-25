@@ -1426,6 +1426,7 @@ async function runFullGameReview(){
       counts,
       accuracy:{w:Math.round(avg(accList.w)*10)/10,b:Math.round(avg(accList.b)*10)/10}
     };
+    gameReviewRunning=false;
     bar.style.width='100%';lbl.textContent='review complete';
     // Jump cleanly to move 1 so the user can step through move-by-move immediately
     if(history.length>1){
