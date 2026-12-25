@@ -940,6 +940,30 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .platform-switch{display:inline-flex;gap:4px;padding:4px;border-radius:11px;background:var(--pale);border:1px solid var(--line);width:fit-content}
 .platform-btn{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;font:700 11px 'Manrope',sans-serif;cursor:pointer;transition:background-color .18s ease,color .18s ease}
 .platform-btn.active{background:var(--navy);color:#241C19}
+/* Global [hidden] safety (prevents display:grid/flex from overriding hidden attribute) */
+[hidden]{display:none!important}
+
+/* Fix standalone chess tutor height & composer alignment (never clips send button) */
+.tutor-standalone-host{max-width:900px;margin:0 auto}
+.tutor-standalone-host .analysis-tutor{height:calc(100vh - 210px)!important;min-height:460px!important;max-height:760px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:22px!important;gap:12px!important}
+.tutor-standalone-host .tutor-head,
+.tutor-standalone-host .tutor-intro,
+.tutor-standalone-host .tutor-prompts,
+.tutor-standalone-host .tutor-compose,
+.tutor-standalone-host .tutor-foot{flex:0 0 auto!important}
+.tutor-standalone-host .tutor-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:12px 4px!important}
+.tutor-compose{align-items:center!important;padding:8px 10px!important}
+.tutor-compose textarea{min-height:38px!important;max-height:110px!important;padding:6px 4px!important;line-height:1.5!important}
+.tutor-compose button{width:36px!important;height:36px!important;flex:0 0 36px!important;align-self:center!important}
+
+/* 4-Card Review Deck + Elo Worm Graph */
+.review-acc-card .elo-sub{display:block;font:600 10px 'JetBrains Mono',monospace;color:var(--navy);margin-top:6px;letter-spacing:.04em}
+.elo-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:14px 12px 10px;display:grid;gap:8px}
+.elo-worm-wrap svg{display:block;width:100%;height:170px}
+.elo-worm-legend{display:flex;align-items:center;justify-content:center;gap:18px;font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
+.elo-worm-legend i{display:inline-block;width:14px;height:3px;border-radius:999px;vertical-align:middle;margin-right:6px}
+.card-deck-nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
+.card-deck-nav button{padding:5px 10px!important;border-radius:8px!important;font-size:10px!important}
 </style>
 </head>
 <body>
@@ -971,7 +995,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <div class="boardcontrols"><div class="controlgroup"><button class="iconbtn" id="backBtn" title="Undo move">↶</button><button class="iconbtn" id="forwardBtn" title="Redo move">↷</button><button class="iconbtn edit-mode-btn" id="editModeBtn" title="Play both sides in edit mode" aria-pressed="false" hidden>✎</button><button class="iconbtn" id="flipBtn" title="Flip board" aria-pressed="false">⇅</button><button class="iconbtn" id="copyFenBtn" title="Copy current FEN" aria-label="Copy current FEN">⧉</button><button class="iconbtn" id="copyPgnBtn" title="Copy game PGN" aria-label="Copy game PGN">⎙</button><button class="iconbtn" id="resetBtn" title="Restart puzzle">⟲</button><button class="iconbtn" id="clearBoardBtn" title="Reset to starting board" aria-label="Reset to starting board">✕</button><button class="iconbtn" id="savePositionBtn" title="Save position">☆</button><button class="iconbtn" id="loadDailyQuickBtn" title="Load today's daily puzzle" aria-label="Load today's daily puzzle">◷</button></div><span class="boardhint" id="boardHint" aria-live="polite">select a piece to see its legal moves</span></div></section>
 <div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>position analysis</h2><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">the position is approximately equal</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
 <div class="bestmove"><div class="besttop"><strong id="bestMove">1. e4</strong><span class="tag" id="bestTag">ENGINE PICK</span></div><p id="bestText">A central pawn move. White takes space, opens lines for the queen and bishop, and creates options for rapid development.</p></div>
-<div class="tabs"><button class="tab active" data-tab="review">review</button><button class="tab" data-tab="moves">move list</button><button class="tab" data-tab="lines">variations</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">evaluating…</small></div></div><div class="moves" id="tabContent"><div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to see accuracy percentages, board badges, and plain-English coaching notes.</p></div></div></section>
+<div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">accuracy</button><button class="tab" data-rcard="1">moves</button><button class="tab" data-rcard="2">categories</button><button class="tab" data-rcard="3">elo graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">evaluating…</small></div></div><div class="moves" id="tabContent"><div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to view accuracy, predicted Elo, move-by-move coaching notes, category counts, and the Elo worm graph.</p></div></div></section>
 <section class="card explain"><h3 id="explainTitle">why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
 <div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>chess tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="coaching level" title="coaching level"><option value="beginner">beginner</option><option value="club" selected>club</option><option value="advanced">advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
 <p class="tutor-intro">ask about the position, check your last move, or request a progressive hint. grounded in live Stockfish SAN lines.</p>
@@ -1369,6 +1393,28 @@ let gameReviewResults=null; // array indexed by ply (1..history.length-1)
 let gameReviewSummary=null;
 let gameReviewRunning=false;
 
+// Harsher Chess.com-style accuracy & predicted Elo mapping
+function moveAccuracyFromWpLoss(wpLoss){
+  return Math.max(0,Math.min(100,100*Math.exp(-0.072*wpLoss)));
+}
+function estimateEloFromAccuracy(acc){
+  const a=Math.max(0,Math.min(100,acc));
+  const raw=400+Math.pow(a/100,2.35)*2150;
+  return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
+}
+let activeReviewCard=0;
+document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    activeReviewCard=parseInt(btn.dataset.rcard,10)||0;
+    document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',b===btn));
+    renderReviewTab($('tabContent'));
+  });
+});
+function setActiveReviewCard(idx){
+  activeReviewCard=((idx%4)+4)%4;
+  document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rcard,10)===activeReviewCard));
+  renderReviewTab($('tabContent'));
+}
 function renderMoveBadgeHtml(ply){
   if(!gameReviewResults||!gameReviewResults[ply])return '';
   const meta=MV_META[gameReviewResults[ply].label];
@@ -1521,8 +1567,9 @@ async function runFullGameReview(){
       const wpBefore=cpToWinProb(evals[ply-1].whiteCp*sign);
       const wpAfter=cpToWinProb(evals[ply].whiteCp*sign);
       const wpLoss=Math.max(0,wpBefore-wpAfter);
-      const moveAcc=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wpLoss)-3.1669));
+      const moveAcc=moveAccuracyFromWpLoss(wpLoss);
       accList[color].push(moveAcc);
+      const rollingElo=estimateEloFromAccuracy(accList[color].reduce((a,b)=>a+b,0)/accList[color].length);
       const cpLoss=Math.max(0,(evals[ply-1].whiteCp-evals[ply].whiteCp)*sign);
       const label=classifyMove({
         ply,san,color,prevEval:evals[ply-1],nextEval:evals[ply],
@@ -1539,20 +1586,23 @@ async function runFullGameReview(){
         bestSan:evals[ply-1].bestSan,
         prevPvSan:evals[ply-1].pvSan,
         nextPvSan:evals[ply].pvSan,
-        mate:evals[ply].mate
+        mate:evals[ply].mate,
+        rollingElo
       });
     }
 
     const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+    const wAcc=Math.round(avg(accList.w)*10)/10;
+    const bAcc=Math.round(avg(accList.b)*10)/10;
     gameReviewResults=results;
     gameReviewSummary={
       evals:evals.map(e=>e.whiteCp),
       counts,
-      accuracy:{w:Math.round(avg(accList.w)*10)/10,b:Math.round(avg(accList.b)*10)/10}
+      accuracy:{w:wAcc,b:bAcc},
+      predictedElo:{w:estimateEloFromAccuracy(wAcc),b:estimateEloFromAccuracy(bAcc)}
     };
     gameReviewRunning=false;
     bar.style.width='100%';lbl.textContent='review complete';
-    // Jump cleanly to move 1 so the user can step through move-by-move immediately
     if(history.length>1){
       cursor=1;
       game=new Chess(history[1]);
@@ -1560,9 +1610,8 @@ async function runFullGameReview(){
       lastMove=rv1&&rv1.from?[rv1.from,rv1.to]:null;
     }
     render();
-    document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='review'));
-    renderTab('review');
-    toast(`review complete · W ${gameReviewSummary.accuracy.w}% · B ${gameReviewSummary.accuracy.b}%`);
+    setActiveReviewCard(0);
+    toast(`review complete · W ${wAcc}% (${gameReviewSummary.predictedElo.w}) · B ${bAcc}% (${gameReviewSummary.predictedElo.b})`);
   }catch(err){
     const msg=err?.message||'could not finish game review';
     toast(msg);
@@ -1736,62 +1785,85 @@ function playSoundForPly(ply){
     if(mv)playMoveSound(mv,mv.color==='w'?'self':'opponent');
   }catch{}
 }
+function buildEloWormSvg(){
+  const wPts=[],bPts=[];
+  for(let ply=1;ply<gameReviewResults.length;ply++){
+    const rv=gameReviewResults[ply];
+    if(!rv||!rv.rollingElo)continue;
+    const mv=Math.ceil(ply/2);
+    if(rv.color==='w')wPts.push({mv,elo:rv.rollingElo});
+    else bPts.push({mv,elo:rv.rollingElo});
+  }
+  const all=[...wPts,...bPts];
+  if(!all.length)return '<div class="empty-state">not enough moves for Elo graph.</div>';
+  const maxMv=Math.max(2,...all.map(p=>p.mv));
+  const minElo=Math.floor((Math.min(...all.map(p=>p.elo))-100)/200)*200;
+  const maxElo=Math.ceil((Math.max(...all.map(p=>p.elo))+100)/200)*200;
+  const spanElo=Math.max(200,maxElo-minElo);
+  const W=340,H=168,padL=38,padR=10,padT=10,padB=24;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const sx=mv=>padL+((mv-1)/Math.max(1,maxMv-1))*plotW;
+  const sy=elo=>padT+plotH-((elo-minElo)/spanElo)*plotH;
+  const toPath=arr=>arr.map((p,i)=>(i===0?'M':'L')+sx(p.mv).toFixed(1)+' '+sy(p.elo).toFixed(1)).join(' ');
+  const yTicks=[];
+  for(let e=minElo;e<=maxElo;e+=Math.max(200,Math.round(spanElo/3/100)*100)){
+    const y=sy(e).toFixed(1);
+    yTicks.push(`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${padL-6}" y="${+y+3}" text-anchor="end" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">${e}</text>`);
+  }
+  const xTicks=[1,Math.ceil(maxMv/2),maxMv].filter((v,i,a)=>a.indexOf(v)===i).map(mv=>`<text x="${sx(mv).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">${mv}</text>`).join('');
+  return `<div class="elo-worm-wrap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${yTicks.join('')}${xTicks}${wPts.length?`<path d="${toPath(wPts)}" fill="none" stroke="#F2EAE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}${bPts.length?`<path d="${toPath(bPts)}" fill="none" stroke="#C69A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg><div class="elo-worm-legend"><span><i style="background:#F2EAE0"></i>${escapeHtml(playerNames.w||'White')}</span><span><i style="background:#C69A61"></i>${escapeHtml(playerNames.b||'Black')}</span></div></div>`;
+}
 function renderReviewTab(panel){
+  if(!panel)return;
   if(gameReviewRunning){
-    panel.innerHTML='<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing every move. Accuracy percentages, badges, and coaching notes will appear here automatically.</p></div>';
+    panel.innerHTML='<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing every move. Accuracy, predicted Elo, remarks, categories, and the Elo worm graph will appear here automatically.</p></div>';
     return;
   }
   if(!gameReviewSummary||!gameReviewResults){
     const hasGame=history.length>=2&&sanHistory.length>0;
     panel.innerHTML=hasGame
-      ?'<div class="tab-copy"><strong>ready to review.</strong><p>run Stockfish across every move to unlock accuracy percentages, board badges, and move-by-move coaching notes.</p><button type="button" class="primary" id="inlineStartReviewBtn" style="margin-top:12px">✦ start game review</button></div>'
-      :'<div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to see accuracy percentages, board badges, and plain-English coaching notes.</p></div>';
+      ?'<div class="tab-copy"><strong>ready to review.</strong><p>run Stockfish across every move to unlock accuracy, predicted Elo, move-by-move remarks, category counts, and the Elo worm graph.</p><button type="button" class="primary" id="inlineStartReviewBtn" style="margin-top:12px">✦ start game review</button></div>'
+      :'<div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to view accuracy, predicted Elo, move-by-move coaching notes, category counts, and the Elo worm graph.</p></div>';
     const inlineBtn=$('inlineStartReviewBtn');
     if(inlineBtn)inlineBtn.addEventListener('click',runFullGameReview);
     return;
   }
-  const evs=gameReviewSummary.evals;
-  const W=300,H=78,mid=H/2;
-  const pts=evs.map((cp,i)=>{
-    const x=evs.length>1?(i/(evs.length-1))*W:0;
-    const clamped=Math.max(-600,Math.min(600,cp));
-    const y=mid-(clamped/600)*(mid-6);
-    return {x,y,i};
-  });
-  const lineD=pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
-  const areaD=`M 0 ${mid} `+pts.map(p=>`L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')+` L ${W} ${mid} Z`;
-  const curPt=pts[cursor]||pts[0];
-  const curRev=gameReviewResults[cursor];
-  let moveCard='';
-  if(curRev){
-    const m=MV_META[curRev.label];
-    const isSuboptimal=['inaccuracy','mistake','miss','blunder'].includes(curRev.label);
-    const reasonText=explainMoveClassification(curRev);
-    const moverName=playerNames[curRev.color]||(curRev.color==='w'?'White':'Black');
-    moveCard=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
+
+  let bodyHtml='';
+  if(activeReviewCard===0){
+    const wElo=gameReviewSummary.predictedElo?.w??estimateEloFromAccuracy(gameReviewSummary.accuracy.w);
+    const bElo=gameReviewSummary.predictedElo?.b??estimateEloFromAccuracy(gameReviewSummary.accuracy.b);
+    bodyHtml=`<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">est. Elo ${wElo}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">est. Elo ${bElo}</small></div></div>`;
+  }else if(activeReviewCard===1){
+    const curRev=gameReviewResults[cursor]||gameReviewResults[1];
+    if(curRev){
+      const m=MV_META[curRev.label];
+      const isSuboptimal=['inaccuracy','mistake','miss','blunder'].includes(curRev.label);
+      const reasonText=explainMoveClassification(curRev);
+      const moverName=playerNames[curRev.color]||(curRev.color==='w'?'White':'Black');
+      bodyHtml=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
+    }else{
+      bodyHtml='<div class="empty-state">step to any move to inspect its coaching remark.</div>';
+    }
+  }else if(activeReviewCard===2){
+    const countRows=MV_ORDER.map(k=>{
+      const m=MV_META[k];
+      const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
+      return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0;min-width:22px;padding:0 5px">${m.sym}</span>${m.title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
+    }).join('');
+    bodyHtml=`<div class="review-counts"><div class="review-count-row" style="background:none;opacity:.75"><span class="rc-label">CATEGORY</span><span class="rc-num">W</span><span class="rc-num">B</span></div>${countRows}</div>`;
+  }else{
+    bodyHtml=buildEloWormSvg();
   }
 
-  const countRows=MV_ORDER.map(k=>{
-    const m=MV_META[k];
-    const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
-    return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0;min-width:22px;padding:0 5px">${m.sym}</span>${m.title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
-  }).join('');
+  const cardNames=['accuracy','moves','categories','elo graph'];
+  panel.innerHTML=`<div class="review-summary">${bodyHtml}<div class="card-deck-nav"><button type="button" class="secondary" id="deckPrevBtn">← ${cardNames[(activeReviewCard+3)%4]}</button><span>card ${activeReviewCard+1} / 4</span><button type="button" class="secondary" id="deckNextBtn">${cardNames[(activeReviewCard+1)%4]} →</button></div></div>`;
 
-  panel.innerHTML=`<div class="review-summary"><div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong></div></div>${moveCard}<div class="review-counts"><div class="review-count-row" style="background:none;opacity:.75"><span class="rc-label">CATEGORY</span><span class="rc-num">W</span><span class="rc-num">B</span></div>${countRows}</div></div>`;
+  const dp=$('deckPrevBtn'),dn=$('deckNextBtn');
+  if(dp)dp.addEventListener('click',()=>setActiveReviewCard(activeReviewCard-1));
+  if(dn)dn.addEventListener('click',()=>setActiveReviewCard(activeReviewCard+1));
 
-  const svg=$('reviewEvalSvg');
-  if(svg)svg.addEventListener('click',e=>{
-    const r=svg.getBoundingClientRect();
-    const frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-    const idx=Math.round(frac*(evs.length-1));
-    if(idx>=0&&idx<history.length){
-      if(dailySolveMode){puzzleEditMode=true;stopDailyOpponent();}
-      cursor=idx;game=new Chess(history[cursor]);selected=null;targets=[];
-      const rv=gameReviewResults[cursor];
-      lastMove=rv&&rv.from?[rv.from,rv.to]:null;
-      clearAnnotations();playSoundForPly(cursor);render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();
-    }
-  });
+  const curRev=gameReviewResults[cursor];
   const revPrev=$('revPrevBtn');
   if(revPrev)revPrev.addEventListener('click',()=>{if(cursor>1){cursor--;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();}});
   const revNext=$('revNextBtn');
@@ -1799,7 +1871,6 @@ function renderReviewTab(panel){
   const showBtn=$('showBestArrowBtn');
   if(showBtn&&curRev&&curRev.bestUci&&curRev.ply>0){
     showBtn.addEventListener('click',()=>{
-      // Jump to the move BEFORE so the arrow shows the better choice from the right position
       cursor=curRev.ply-1;game=new Chess(history[cursor]);selected=null;targets=[];lastMove=null;
       render();
       rcArrows.length=0;
@@ -1950,7 +2021,7 @@ function renderMoveGrid(){
   }));
 }
 renderMoveGrid();document.querySelectorAll('.boardcoords span').forEach((el,i)=>el.textContent='abcdefgh'[flipped?7-i:i]);
-$('editModeBtn').hidden=!dailySolveMode;$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewSummary&&document.querySelector('[data-tab].active')?.dataset.tab==='review')renderReviewTab($('tabContent'));renderArrows();}
+$('editModeBtn').hidden=!dailySolveMode;$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
 function rememberPosition(){const arr=JSON.parse(localStorage.getItem('chesslabRecent')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-4).join(' ')||'starting position',date:new Date().toISOString()};const filtered=[item,...arr.filter(x=>x.fen!==item.fen)].slice(0,30);localStorage.setItem('chesslabRecent',JSON.stringify(filtered))}
 function promptPromotion(color){
   return new Promise(resolve=>{
