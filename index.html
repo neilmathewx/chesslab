@@ -964,6 +964,23 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .elo-worm-legend i{display:inline-block;width:14px;height:3px;border-radius:999px;vertical-align:middle;margin-right:6px}
 .card-deck-nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
 .card-deck-nav button{padding:5px 10px!important;border-radius:8px!important;font-size:10px!important}
+/* Fast, crisp page transitions (no heavy blur filter) */
+.page-view.active{display:block;animation:page-arrive .18s cubic-bezier(.22,.75,.25,1) both!important}
+.page-view.leaving{display:block;animation:page-leave .1s ease both!important;pointer-events:none}
+@keyframes page-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes page-leave{to{opacity:0;transform:translateY(-4px)}}
+
+/* Uniform 8px icon spacing in collapsed sidebar (removes extra gap between WORKSPACE & LEARN groups) */
+.app.sidebar-closed .sidebar{gap:8px!important}
+@media(max-width:1050px) and (min-width:761px){.app .sidebar{gap:8px!important}}
+
+/* Shared board + right panel modes: 'analysis' shows Review deck, 'tutor' shows Chess Tutor */
+#page-analysis .panel-slot-tutor{display:none!important}
+#page-analysis.mode-tutor .panel-slot-analysis{display:none!important}
+#page-analysis.mode-tutor .panel-slot-tutor{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+#page-analysis.mode-tutor .panel-slot-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#page-analysis.mode-tutor .tutor-head{padding-right:0!important}
+#page-analysis.mode-tutor .tutor-collapse{display:none!important}
 </style>
 </head>
 <body>
@@ -2587,26 +2604,51 @@ async function sendTutorMessage(message){
   }
 }
 $('tutorForm').addEventListener('submit',e=>{e.preventDefault();sendTutorMessage($('tutorInput').value)});$('tutorInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tutorForm').requestSubmit()}});document.querySelectorAll('[data-tutor-prompt]').forEach(b=>b.addEventListener('click',()=>sendTutorMessage(b.dataset.tutorPrompt)));$('clearTutor').addEventListener('click',resetTutorChat);
-// Move chess tutor into its own dedicated page; keep Analysis Studio strictly focused on Position Analysis.
+// Keep ONE live chessboard in #page-analysis and cleanly swap its right panel between
+// Analysis/Review ('analysis' mode) and Chess Tutor ('tutor' mode).
 const tutorPanel=document.querySelector('.analysis-tutor');
 const engineWidget=document.querySelector('.rightcol > .analysis');
-const tutorStandaloneHost=$('tutorStandaloneHost');
-if(tutorPanel&&tutorStandaloneHost){
-  tutorStandaloneHost.appendChild(tutorPanel);
-}
-if(engineWidget){
+if(engineWidget&&tutorPanel){
   const rightcol=document.querySelector('.rightcol');
   engineWidget.classList.add('engine-widget');
   const panelHost=document.createElement('div');panelHost.className='workspace-panels';
-  const analysisPanel=document.createElement('section');analysisPanel.className='workspace-panel active';analysisPanel.dataset.panel='analysis';analysisPanel.appendChild(engineWidget);
-  rightcol.append(panelHost);panelHost.append(analysisPanel);
+  const analysisPanel=document.createElement('section');analysisPanel.className='workspace-panel active panel-slot-analysis';analysisPanel.dataset.panel='analysis';analysisPanel.appendChild(engineWidget);
+  const tutorSlot=document.createElement('section');tutorSlot.className='workspace-panel active panel-slot-tutor';tutorSlot.dataset.panel='tutor';tutorSlot.appendChild(tutorPanel);
+  rightcol.append(panelHost);panelHost.append(analysisPanel,tutorSlot);
 }
 // Page navigation uses a short blur + rise transition, matching the welcome-screen motion.
 
 // Independent study-log entries.
 let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent='new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now()),entry={id,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));renderNotes();clearNoteEditor();$('noteStatus').textContent='saved locally'});
 const pageNames={analysis:'analysis studio',tutor:'chess tutor',daily:'daily puzzle',review:'game review',chesscom:'account',saved:'saved positions',notes:'study notes'};
-function showPage(name){const target=$(`page-${name}`);if(!target)return;const current=document.querySelector('.page-view.active');if(current===target)return;if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},170)}target.classList.remove('leaving');target.classList.add('active');document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===name));if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=pageNames[name]||name;window.location.hash=name;resetTutorChat();if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();if(name==='review')initGameReviewView();if(name==='chesscom')initChesscomView();if(name==='notes')renderNotes();if(name==='saved')renderSavedList('savedList','chesslabSaved');}
+function showPage(name){
+  const isTutorMode=(name==='tutor');
+  const viewKey=isTutorMode?'analysis':name;
+  const target=$(`page-${viewKey}`);
+  if(!target)return;
+  const current=document.querySelector('.page-view.active');
+  // Toggle between Analysis/Review and Chess Tutor modes on the shared live chessboard
+  const pa=$('page-analysis');
+  if(pa&&viewKey==='analysis'){
+    pa.classList.toggle('mode-tutor',isTutorMode);
+    const ey=pa.querySelector('.pagehead .eyebrow');
+    const h1=pa.querySelector('.pagehead h1');
+    if(ey)ey.textContent=isTutorMode?'YOUR POSITION-AWARE GUIDE':'YOUR CHESS STUDY DESK';
+    if(h1)h1.textContent=isTutorMode?'chess tutor':'analysis studio';
+  }
+  if(current!==target){
+    if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},100)}
+    target.classList.remove('leaving');target.classList.add('active');
+  }
+  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===name));
+  if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=pageNames[name]||name;
+  window.location.hash=name;
+  if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
+  if(name==='review')initGameReviewView();
+  if(name==='chesscom')initChesscomView();
+  if(name==='notes')renderNotes();
+  if(name==='saved')renderSavedList('savedList','chesslabSaved');
+}
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
 // Local chesslab accounts (SHA-256 salted password hashes) mapped to Chess.com OR Lichess username.
 // Logging out immediately clears the active session and disconnects the linked chess platform profile.
