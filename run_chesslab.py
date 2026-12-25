@@ -460,17 +460,33 @@ class Handler(SimpleHTTPRequestHandler):
                 return
 
             if host.endswith("chess.com"):
-                gm = re.match(r"^/game/(live|daily)/(\d+)", path, re.I)
+                gm = re.match(r"^/game/(?:(live|daily)/)?(\d+)", path, re.I)
                 if not gm:
-                    self.send_json(400, {"error": "Use a Chess.com game link like chess.com/game/live/<id> or paste the PGN."})
+                    self.send_json(400, {"error": "Use a Chess.com game link like chess.com/game/<id> or paste the PGN."})
                     return
-                mode, gid = gm.group(1).lower(), gm.group(2)
-                # Try Chess.com's public callback endpoint for live/daily game PGN
-                api_url = f"https://www.chess.com/callback/{mode}/game/{gid}"
+                modes = [gm.group(1).lower()] if gm.group(1) else ["live", "daily"]
+                gid = gm.group(2)
+                data = None
+                for mode in modes:
+                    api_url = f"https://www.chess.com/callback/{mode}/game/{gid}"
+                    try:
+                        req = Request(api_url, headers={"User-Agent": "chesslab-local/1.0", "Accept": "application/json"})
+                        with urlopen(req, timeout=20) as resp:
+                            parsed_data = json.loads(resp.read().decode("utf-8", "replace"))
+                        if parsed_data.get("game") and (parsed_data["game"].get("pgn") or parsed_data["game"].get("moveList")):
+                            data = parsed_data
+                            break
+                    except HTTPError:
+                        continue
+                if not data:
+                    self.send_json(422, {
+                        "error": (
+                            "Could not fetch this Chess.com game link automatically. "
+                            "Pick it from your connected Chess.com account above, or paste its PGN directly."
+                        )
+                    })
+                    return
                 try:
-                    req = Request(api_url, headers={"User-Agent": "chesslab-local/1.0", "Accept": "application/json"})
-                    with urlopen(req, timeout=20) as resp:
-                        data = json.loads(resp.read().decode("utf-8", "replace"))
                     pgn_headers = (data.get("game") or {}).get("pgnHeaders") or {}
                     move_list = (data.get("game") or {}).get("moveList") or ""
                     if data.get("game", {}).get("pgn"):

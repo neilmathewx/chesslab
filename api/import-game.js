@@ -63,21 +63,30 @@ export default async function handler(req, res) {
     }
 
     if (host.endsWith('chess.com')) {
-      const gm = path.match(/^\/game\/(live|daily)\/(\d+)/i);
+      const gm = path.match(/^\/game\/(?:(live|daily)\/)?(\d+)/i);
       if (!gm) {
-        return res.status(400).json({ error: 'Use a Chess.com game link like chess.com/game/live/<id> or paste the PGN.' });
+        return res.status(400).json({ error: 'Use a Chess.com game link like chess.com/game/<id> or paste the PGN.' });
       }
-      const mode = gm[1].toLowerCase();
+      const modes = gm[1] ? [gm[1].toLowerCase()] : ['live', 'daily'];
       const gid = gm[2];
-      const r = await fetch(`https://www.chess.com/callback/${mode}/game/${gid}`, {
-        headers: { 'User-Agent': 'chesslab/1.0', Accept: 'application/json' },
-      });
-      if (!r.ok) {
+      let data = null;
+      for (const mode of modes) {
+        const r = await fetch(`https://www.chess.com/callback/${mode}/game/${gid}`, {
+          headers: { 'User-Agent': 'chesslab/1.0', Accept: 'application/json' },
+        });
+        if (r.ok) {
+          const parsedData = await r.json();
+          if (parsedData?.game && (parsedData.game.pgn || parsedData.game.moveList)) {
+            data = parsedData;
+            break;
+          }
+        }
+      }
+      if (!data) {
         return res.status(422).json({
           error: 'Could not fetch this Chess.com game link automatically. Pick it from your connected account or paste the PGN.',
         });
       }
-      const data = await r.json();
       const g = data.game || {};
       const headers = g.pgnHeaders || {};
       const w = headers.White || 'White';
