@@ -1,0 +1,5 @@
+Place these two files in this folder, keeping their names unchanged:
+- stockfish-19-lite-single.js
+- stockfish-19-lite-single.wasm
+
+Download both from the official Stockfish.js v19.0.1 GitHub release.
