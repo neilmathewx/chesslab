@@ -1480,10 +1480,13 @@ async function runFullGameReview(){
       counts[color][label]=(counts[color][label]||0)+1;
       results.push({
         ply,san,color,from,to,label,cpLoss:Math.round(cpLoss),
+        beforeFen,afterFen,
+        prevWhiteCp:evals[ply-1].whiteCp,
         whiteCp:evals[ply].whiteCp,
         bestUci:evals[ply-1].bestUci,
         bestSan:evals[ply-1].bestSan,
         prevPvSan:evals[ply-1].pvSan,
+        nextPvSan:evals[ply].pvSan,
         mate:evals[ply].mate
       });
     }
@@ -1524,35 +1527,152 @@ async function runFullGameReview(){
 }
 function explainMoveClassification(rv){
   if(!rv)return '';
-  const loss=rv.cpLoss>0?(rv.cpLoss/100).toFixed(2):'0.00';
-  const side=rv.color==='w'?'White':'Black';
-  const alt=rv.bestSan?`<strong>${rv.bestSan}</strong>`:'a more active option';
-  switch(rv.label){
-    case 'brilliant':
-      return `What a bold find! ${side} gives up material or walks into sharp tactical tension, yet the engine confirms it keeps a commanding position. Moves like this work because the opponent’s threats fall short while your pieces dominate the board.`;
-    case 'great':
-      return `This was the one move that really mattered in the position. Almost every alternative gives away a big chunk of the advantage, so finding it shows sharp awareness of both threats and tactics. Nicely spotted!`;
-    case 'best':
-      return `Spot on — this is the strongest move on the board according to the engine. It keeps your pieces working together efficiently and makes life as difficult as possible for the opponent. You couldn't ask for better here.`;
-    case 'excellent':
-      return `A very strong move that stays practically neck-and-neck with the engine’s top pick (just −${loss} eval difference). It keeps your position healthy, maintains pressure, and doesn't hand the opponent any easy counterplay.`;
-    case 'good':
-      return `A solid, sensible move that keeps the game on a steady track (−${loss} eval). There was a slightly sharper idea available, but this doesn't create any serious weakness and keeps you firmly in the fight.`;
-    case 'book':
-      return `This is a well-known opening move that experienced players have trusted for decades. It follows classical opening ideas — fighting for the center, freeing your pieces, and keeping your king safe for the middlegame.`;
-    case 'forced':
-      return `There was no real choice here — this was the only legal move available on the board. Even though it wasn't optional, it keeps the game going; pay close attention to what the opponent tries next.`;
-    case 'inaccuracy':
-      return `Not a disaster, just a little imprecise (−${loss} eval). It lets the opponent breathe a bit easier or slightly loosens your grip on the position. Playing ${alt} would have kept more pressure and cleaner coordination.`;
-    case 'mistake':
-      return `This slip hands over real momentum (−${loss} eval). It either leaves a target unprotected or misses a stronger forcing idea your pieces had available. Stepping back to ${alt} keeps things much tighter and safer.`;
-    case 'miss':
-      return `Ouch — the opponent had just given you a golden opening, and this lets them off the hook (−${loss} eval). The game is still playable, so don't tilt; ${alt} would have capitalized right away with a much stronger attack or material gain.`;
-    case 'blunder':
-      return `A costly slip that sharply swings the evaluation (−${loss} eval). It likely hangs material, weakens the king, or runs into a nasty tactical reply you didn't want to allow. Try clicking <strong>show best move</strong> to see how ${alt} avoids the trouble.`;
-    default:
-      return '';
+  const pieceWord={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+  const pieceVal={p:1,n:3,b:3,r:5,q:9,k:100};
+  const mover=playerNames[rv.color]||(rv.color==='w'?'White':'Black');
+  const oppColor=rv.color==='w'?'b':'w';
+  const sign=rv.color==='w'?1:-1;
+  const fmtEval=cp=>{
+    const v=(cp*sign)/100;
+    return `${v>0?'+':''}${v.toFixed(2)}`;
+  };
+  const sqZone=sq=>{
+    if(!sq||sq.length<2)return '';
+    const f=sq[0],r=parseInt(sq[1],10);
+    if((f==='d'||f==='e')&&(r===4||r===5))return 'the center';
+    if(f==='f'||f==='g'||f==='h')return 'the kingside';
+    if(f==='a'||f==='b'||f==='c')return 'the queenside';
+    return '';
+  };
+
+  // Inspect the REAL before & after positions
+  let mv=null, afterGame=null, targetsHit=[], givesCheck=false, givesMate=false, isFork=false, isHanging=false;
+  try{
+    if(rv.beforeFen){
+      const bg=new Chess(rv.beforeFen);
+      mv=bg.move(rv.san);
+    }
+    if(rv.afterFen){
+      afterGame=new Chess(rv.afterFen);
+      givesCheck=afterGame.isCheck();
+      givesMate=afterGame.isCheckmate();
+      if(mv){
+        // Find valuable enemy pieces attacked directly by the moved piece on its new square
+        const dest=mv.to;
+        const oppMoves=[];
+        for(const r of afterGame.board()){
+          for(const cell of r){
+            if(!cell||cell.color!==oppColor)continue;
+            const sq=cell.square;
+            if(afterGame.isAttacked&&afterGame.isAttacked(sq,rv.color)){
+              // Check whether our moved piece specifically attacks this square
+              const probe=new Chess(rv.afterFen);
+              const atkMoves=probe.moves({verbose:true});
+              if(cell.type==='k')continue;
+              targetsHit.push({type:cell.type,sq,val:pieceVal[cell.type]});
+              if(atkMoves.some(am=>am.to===dest&&am.captured===mv.type))isHanging=true;
+            }
+          }
+        }
+        // Check if our moved piece itself is attacked by enemy
+        try{isHanging=afterGame.isAttacked?afterGame.isAttacked(dest,oppColor):false;}catch{}
+        // Simple fork check: after moving, if the moved piece has 2+ high-value captures available
+        try{
+          const tmpTurn=new Chess(rv.afterFen);
+          const parts=rv.afterFen.split(' ');parts[1]=rv.color;
+          const myTurn=new Chess(parts.join(' '));
+          const myAttacks=myTurn.moves({square:dest,verbose:true}).filter(am=>am.captured&&pieceVal[am.captured]>=3);
+          if(myAttacks.length>=2)isFork=true;
+        }catch{}
+      }
+    }
+  }catch{}
+
+  // Inspect what Stockfish's stronger alternative (bestSan) actually achieved
+  let altDesc='';
+  if(rv.bestSan&&rv.beforeFen){
+    try{
+      const altG=new Chess(rv.beforeFen);
+      const am=altG.move(rv.bestSan);
+      if(am){
+        const altParts=[];
+        if(altG.isCheckmate())altParts.push('delivered checkmate');
+        else if(altG.isCheck())altParts.push('put the king in check');
+        if(am.captured)altParts.push(`captured the ${pieceWord[am.captured]}`);
+        if(am.promotion)altParts.push(`promoted to a ${pieceWord[am.promotion]}`);
+        if(am.flags&&(am.flags.includes('k')||am.flags.includes('q')))altParts.push('got the king castled safely');
+        if(!altParts.length){
+          const z=sqZone(am.to);
+          altParts.push(z?`moved the ${pieceWord[am.piece]} toward ${z}`:`repositioned the ${pieceWord[am.piece]} to ${am.to}`);
+        }
+        altDesc=`<strong>${rv.bestSan}</strong> (${altParts.join(' and ')})`;
+      }
+    }catch{}
   }
+
+  // Sentence 1: Describe what this exact move physically did on the board
+  let s1='';
+  if(mv){
+    const pName=pieceWord[mv.piece]||'piece';
+    const zone=sqZone(mv.to);
+    if(givesMate){
+      s1=`${mover} delivered checkmate with the ${pName} on ${mv.to}, leaving no escape squares.`;
+    }else if(mv.flags&&(mv.flags.includes('k')||mv.flags.includes('q'))){
+      const side=mv.flags.includes('k')?'kingside':'queenside';
+      s1=`${mover} castled ${side}, tucking the king away and bringing the rook toward the action.`;
+    }else if(mv.promotion){
+      s1=`${mover} promoted a pawn into a ${pieceWord[mv.promotion]} on ${mv.to}${givesCheck?' with check':''}, dramatically transforming the balance.`;
+    }else if(mv.captured){
+      const capName=pieceWord[mv.captured]||'piece';
+      s1=`${mover} captured the ${capName} on ${mv.to} with the ${pName}${givesCheck?', giving check':''}.`;
+    }else{
+      s1=`${mover} moved the ${pName} to ${mv.to}${zone?` (${zone})`:''}${givesCheck?', putting the opponent’s king in check':''}.`;
+    }
+  }else{
+    s1=`${mover} played <strong>${rv.san}</strong>.`;
+  }
+
+  // Sentence 2: Concrete tactical/positional impact & eval shift
+  const prevStr=rv.prevWhiteCp!==undefined?fmtEval(rv.prevWhiteCp):'';
+  const curStr=rv.whiteCp!==undefined?fmtEval(rv.whiteCp):'';
+  const loss=(rv.cpLoss>0?(rv.cpLoss/100).toFixed(2):'0.00');
+  let s2='';
+  if(rv.label==='book'){
+    s2=`That keeps both sides in established opening theory — contesting space, freeing pieces, and preparing king safety.`;
+  }else if(rv.label==='forced'){
+    s2=`It was the only legal move available, keeping the game alive while the evaluation stands at ${curStr}.`;
+  }else if(rv.label==='brilliant'){
+    s2=`It boldly offers material while keeping the evaluation strong at ${curStr} — the opponent’s tactical replies fall short.${isFork?' It even sets up a double attack!':''}`;
+  }else if(rv.label==='great'){
+    s2=`That was the critical find in this position (holding ${curStr}) — almost every other option gives up a major chunk of the advantage.${isFork?' It lands a decisive fork.':''}`;
+  }else if(rv.label==='best'){
+    const extra=isFork?' It creates a dangerous fork attacking two pieces at once.':givesCheck?' The check seizes tempo and keeps the opponent on the back foot.':'';
+    s2=`It’s the engine’s top choice (${curStr}), maximizing piece coordination and keeping maximum pressure.${extra}`;
+  }else if(rv.label==='excellent'){
+    s2=`Almost indistinguishable from the top line (${prevStr} → ${curStr}, only −${loss} difference), keeping the position healthy and active.`;
+  }else if(rv.label==='good'){
+    s2=`A practical, steady move (${prevStr} → ${curStr}, −${loss}).${isHanging?' Keep an eye on that piece, though — it can be targeted.':''}`;
+  }else if(rv.label==='inaccuracy'){
+    s2=`It drifts slightly (${prevStr} → ${curStr}, −${loss}), easing a bit of pressure on the opponent.`;
+  }else if(rv.label==='mistake'){
+    s2=`That hands over meaningful ground (${prevStr} → ${curStr}, −${loss})${isHanging?` and leaves the ${mv?pieceWord[mv.piece]:'piece'} on ${mv?mv.to:'that square'} vulnerable`:''}.`;
+  }else if(rv.label==='miss'){
+    s2=`The opponent had just slipped, and this misses a concrete winning chance (${prevStr} → ${curStr}, −${loss}).`;
+  }else if(rv.label==='blunder'){
+    s2=`That causes a sharp swing against ${mover} (${prevStr} → ${curStr}, −${loss})${isHanging?` — leaving the ${mv?pieceWord[mv.piece]:'piece'} dangerously exposed`:''}.`;
+  }
+
+  // Sentence 3: Concrete engine alternative when relevant
+  let s3='';
+  if(['inaccuracy','mistake','miss','blunder'].includes(rv.label)&&altDesc){
+    const follow=(rv.prevPvSan||'').split(/\s+/).slice(0,4).join(' ');
+    s3=` ${altDesc.charAt(0).toUpperCase()+altDesc.slice(1)} kept much better chances${follow?` (line: ${follow})`:''}.`;
+  }else if(['brilliant','great','best'].includes(rv.label)&&rv.nextPvSan){
+    const reply=rv.nextPvSan.split(/\s+/)[0];
+    if(reply)s3=` Expect the opponent to consider <strong>${reply}</strong> next.`;
+  }
+
+  return `${s1} ${s2}${s3}`.trim();
 }
 function playSoundForPly(ply){
   if(ply<1||ply>=history.length)return;
