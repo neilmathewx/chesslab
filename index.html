@@ -1373,7 +1373,9 @@ async function runFullGameReview(){
     for(let i=0;i<total;i++){
       lbl.textContent=`evaluating ${i} / ${total-1}…`;
       bar.style.width=Math.round((i/(total-1))*100)+'%';
-      const ev=await evalPositionWhiteCp(worker,history[i],9);
+      const revTabEl=document.querySelector('[data-tab="review"].active');
+      if(revTabEl)$('tabContent').innerHTML=`<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing move ${i} of ${total-1} (${Math.round((i/(total-1))*100)}%). Accuracy percentages, badges, and coaching notes will appear here as soon as it finishes.</p></div>`;
+      const ev=await evalPositionWhiteCp(worker,history[i],8);
       evals.push(ev);
     }
 
@@ -1486,8 +1488,17 @@ function playSoundForPly(ply){
   }catch{}
 }
 function renderReviewTab(panel){
+  if(gameReviewRunning){
+    panel.innerHTML='<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing every move. Accuracy percentages, badges, and coaching notes will appear here automatically.</p></div>';
+    return;
+  }
   if(!gameReviewSummary||!gameReviewResults){
-    panel.innerHTML='<div class="tab-copy"><strong>full game review.</strong><p>click <strong>✦ review game</strong> above to classify every move (book, brilliant, great, best, excellent, good, inaccuracy, mistake, miss, blunder) and see accuracy + an interactive evaluation curve.</p></div>';
+    const hasGame=history.length>=2&&sanHistory.length>0;
+    panel.innerHTML=hasGame
+      ?'<div class="tab-copy"><strong>ready to review.</strong><p>run Stockfish across every move to unlock accuracy percentages, board badges, and move-by-move coaching notes.</p><button type="button" class="primary" id="inlineStartReviewBtn" style="margin-top:12px">✦ start game review</button></div>'
+      :'<div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to see accuracy percentages, board badges, and plain-English coaching notes.</p></div>';
+    const inlineBtn=$('inlineStartReviewBtn');
+    if(inlineBtn)inlineBtn.addEventListener('click',runFullGameReview);
     return;
   }
   const evs=gameReviewSummary.evals;
