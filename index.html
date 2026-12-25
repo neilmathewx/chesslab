@@ -1537,13 +1537,6 @@ function renderReviewTab(panel){
   const lineD=pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
   const areaD=`M 0 ${mid} `+pts.map(p=>`L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')+` L ${W} ${mid} Z`;
   const curPt=pts[cursor]||pts[0];
-  const countRows=MV_ORDER.map(k=>{
-    const m=MV_META[k];
-    const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
-    if(!wc&&!bc&&k!=='brilliant')return '';
-    return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0">${m.sym}</span>${m.title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
-  }).join('');
-
   const curRev=gameReviewResults[cursor];
   let moveCard='';
   if(curRev){
@@ -1554,7 +1547,13 @@ function renderReviewTab(panel){
     moveCard=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
   }
 
-  panel.innerHTML=`<div class="review-summary"><div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong></div></div>${moveCard}</div>`;
+  const countRows=MV_ORDER.map(k=>{
+    const m=MV_META[k];
+    const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
+    return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0;min-width:22px;padding:0 5px">${m.sym}</span>${m.title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
+  }).join('');
+
+  panel.innerHTML=`<div class="review-summary"><div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong></div></div>${moveCard}<div class="review-counts"><div class="review-count-row" style="background:none;opacity:.75"><span class="rc-label">CATEGORY</span><span class="rc-num">W</span><span class="rc-num">B</span></div>${countRows}</div></div>`;
 
   const svg=$('reviewEvalSvg');
   if(svg)svg.addEventListener('click',e=>{
