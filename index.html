@@ -883,6 +883,48 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-form input:focus,.gr-form textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 20%,transparent)}
 .gr-actions{display:flex;justify-content:flex-end;margin-top:4px}
 @media(max-width:900px){.gr-grid{grid-template-columns:1fr}}
+/* Responsive polish for narrower desktop widths (e.g., browser sidebar open ~900-1150px) */
+@media(max-width:1150px) and (min-width:901px){
+  #page-analysis .workspace{
+    grid-template-columns:minmax(310px,1.12fr) minmax(280px,.88fr)!important;
+    gap:16px!important;
+  }
+  .boardcontrols .controlgroup{gap:5px!important}
+  .boardcontrols .iconbtn{width:30px!important;height:30px!important;font-size:13px!important;border-radius:8px!important}
+}
+@media(max-width:1050px) and (min-width:761px){
+  .app{grid-template-columns:68px minmax(0,1fr)!important}
+  .app .sidebar{
+    width:68px!important;
+    padding:25px 12px!important;
+    align-items:center!important;
+  }
+  .app .sidebar .brand{padding:0!important;justify-content:center!important}
+  .app .sidebar .brandname,
+  .app .sidebar .navlabel,
+  .app .sidebar .nav a span:not(.navicon){display:none!important}
+  .app .sidebar .nav{display:grid!important;justify-items:center!important;gap:8px!important;width:100%!important}
+  .app .sidebar .nav a{
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    max-width:44px!important;
+    padding:0!important;
+    margin:0 auto!important;
+    border-radius:12px!important;
+    border:1px solid transparent!important;
+    background:transparent!important;
+    display:grid!important;
+    place-items:center!important;
+  }
+  .app .sidebar .nav a.active{
+    background:color-mix(in srgb,var(--navy) 18%,var(--pale))!important;
+    color:var(--ink)!important;
+    border:1px solid color-mix(in srgb,var(--navy) 52%,transparent)!important;
+    box-shadow:0 4px 14px rgba(0,0,0,.16)!important;
+  }
+  .app .sidebar .navicon{width:auto!important;height:auto!important;line-height:1!important;font-size:17px!important}
+}
 </style>
 </head>
 <body>
