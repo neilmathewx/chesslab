@@ -976,6 +976,23 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+let playerNames={w:'white',b:'black'};
+function extractPlayerNames(pgn, title=''){
+  let w='white', b='black';
+  const raw=String(pgn||'');
+  const wm=raw.match(/\[White\s+"([^"]+)"\]/i);
+  const bm=raw.match(/\[Black\s+"([^"]+)"\]/i);
+  if(wm&&wm[1]&&wm[1]!=='?')w=wm[1].trim();
+  if(bm&&bm[1]&&bm[1]!=='?')b=bm[1].trim();
+  if((w==='white'||b==='black')&&/\s+vs\s+/i.test(title)){
+    const parts=title.split(/\s+vs\s+/i);
+    if(parts.length===2){
+      if(w==='white'&&parts[0].trim())w=parts[0].trim();
+      if(b==='black'&&parts[1].trim())b=parts[1].trim();
+    }
+  }
+  return {w,b};
+}
 let game=new Chess(), history=[game.fen()], sanHistory=[], cursor=0, selected=null, targets=[], flipped=false, lastMove=null, positionLoaded=false, wrongMoveSq=null, puzzleHintState='';
 
 let engine=null, engineReady=false, engineBusy=false, pendingFen=null, activeFen=null, latestLines=new Map();
@@ -1533,10 +1550,11 @@ function renderReviewTab(panel){
     const m=MV_META[curRev.label];
     const isSuboptimal=['inaccuracy','mistake','miss','blunder'].includes(curRev.label);
     const reasonText=explainMoveClassification(curRev);
-    moveCard=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${curRev.color==='w'?'White':'Black'} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
+    const moverName=playerNames[curRev.color]||(curRev.color==='w'?'White':'Black');
+    moveCard=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
   }
 
-  panel.innerHTML=`<div class="review-summary"><div class="review-acc-grid"><div class="review-acc-card"><span>white accuracy</span><strong>${gameReviewSummary.accuracy.w}%</strong></div><div class="review-acc-card"><span>black accuracy</span><strong>${gameReviewSummary.accuracy.b}%</strong></div></div>${moveCard}</div>`;
+  panel.innerHTML=`<div class="review-summary"><div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong></div></div>${moveCard}</div>`;
 
   const svg=$('reviewEvalSvg');
   if(svg)svg.addEventListener('click',e=>{
@@ -1592,6 +1610,7 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor=''){
     dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;
     puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
     gameReviewResults=null;gameReviewSummary=null;
+    playerNames=extractPlayerNames(pgn,title);
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
     resetTutorChat();render();showPage('analysis');
@@ -1683,7 +1702,7 @@ const pieceNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
 for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].to===name){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
 if(animatedMove&&sourceRect){const destination=board.querySelector(`[data-square=\"${animatedMove.to}\"] .piece`);const targetRect=board.querySelector(`[data-square=\"${animatedMove.to}\"]`)?.getBoundingClientRect();if(destination&&targetRect){const dx=sourceRect.left-targetRect.left,dy=sourceRect.top-targetRect.top;destination.animate([{transform:`translate(${dx}px,${dy}px) scale(.96)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'})}}
 if(animatedMove&&game.isCheck()){const mate=game.isCheckmate(),kingColor=game.turn();let kingAt=null;for(let r=0;r<8&&!kingAt;r++)for(let f=0;f<8;f++){const name=squareName(f,8-r),piece=game.get(name);if(piece?.type==='k'&&piece.color===kingColor){kingAt=name;break}}const kingCell=kingAt&&board.querySelector(`[data-square=\"${kingAt}\"]`);board.classList.remove('check-feedback','mate-feedback');void board.offsetWidth;board.classList.add(mate?'mate-feedback':'check-feedback');if(kingCell){kingCell.classList.add(mate?'mate-flash':'check-flash');setTimeout(()=>kingCell.classList.remove('check-flash','mate-flash'),1000)}setTimeout(()=>board.classList.remove('check-feedback','mate-feedback'),1000)}
-if($('topPlayerDot')){$('topPlayerDot').textContent=flipped?'♔':'♚';$('topPlayerName').textContent=flipped?'white':'black';$('botPlayerDot').textContent=flipped?'♚':'♔';$('botPlayerName').textContent=flipped?'black':'white';}
+if($('topPlayerDot')){const topC=flipped?'w':'b',botC=flipped?'b':'w';$('topPlayerDot').textContent=flipped?'♔':'♚';$('topPlayerName').textContent=playerNames[topC]|| (flipped?'white':'black');$('topPlayerRole').textContent=flipped?'white':'black';$('botPlayerDot').textContent=flipped?'♚':'♔';$('botPlayerName').textContent=playerNames[botC]|| (flipped?'black':'white');$('botPlayerRole').textContent=flipped?'black':'white';}
 $('turnTag').textContent=game.turn()==='w'?'WHITE TO MOVE':'BLACK TO MOVE';$('moveCount').textContent='MOVE '+game.moveNumber();$('backBtn').disabled=cursor===0;$('forwardBtn').disabled=cursor>=history.length-1;
 function renderMoveGrid(){
   const moveGrid=$('moveGrid');if(!moveGrid)return;
@@ -1783,6 +1802,7 @@ $('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode)return;puzzleE
 if(clearBoardBtn)clearBoardBtn.addEventListener('click',()=>{
   stopDailyOpponent();
   dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
+  playerNames={w:'white',b:'black'};
   puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
   activeTutorPuzzle=null;wrongMoveSq=null;puzzleHintState='';gameReviewResults=null;gameReviewSummary=null;
   $('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';
@@ -1801,7 +1821,8 @@ $('resetBtn').addEventListener('click',()=>{
     toast('returned to starting puzzle position');
     return;
   }
-  dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;$('flipBtn').disabled=false;
+  dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
+  playerNames={w:'white',b:'black'};$('flipBtn').disabled=false;
   game=new Chess();history=[game.fen()];sanHistory=[];cursor=0;
   render();rememberPosition();analysePosition();
 });$('flipBtn').addEventListener('click',()=>{flipped=!flipped;localStorage.setItem('chesslabBoardFlipped',flipped?'1':'0');$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';$('flipBtn').setAttribute('aria-label',$('flipBtn').title);render()});if(localStorage.getItem('chesslabBoardFlipped')==='1'){flipped=true;$('flipBtn').title='orient board with white at bottom'}
@@ -2373,6 +2394,7 @@ async function loadChesscomAccount(username){
         selected=null;targets=[];lastMove=null;clearAnnotations();
         dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;
         puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
+        playerNames=extractPlayerNames(g.pgn,`${g.white?.username||''} vs ${g.black?.username||''}`);
         flipped=userIsBlack;$('flipBtn').disabled=false;
         activeTutorPuzzle={title:`${g.white?.username} vs ${g.black?.username}`,fen:fullFens[0],pgn:g.pgn,url:g.url||''};
         resetTutorChat();render();analysePosition();showPage('analysis');
@@ -2417,6 +2439,7 @@ function enterChesslab(){
   // Reset board and tutor chat for a fresh session every time the user enters
   stopDailyOpponent();
   dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
+  playerNames={w:'white',b:'black'};
   puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
   activeTutorPuzzle=null;wrongMoveSq=null;puzzleHintState='';gameReviewResults=null;gameReviewSummary=null;
   $('flipBtn').disabled=false;
