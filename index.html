@@ -1265,7 +1265,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
       <span class="emerge-word">chesslab</span>
       <span class="home-orbit orbit-one"></span><span class="home-orbit orbit-two"></span>
     </button>
-    <p class="home-tagline">look deeper. play better.</p>
+    <p class="home-tagline">Look deeper. Play better.</p>
     <button class="enter-button" id="enterButton" type="button"><span>Enter the studio</span><span class="enter-arrow">↗</span></button>
   </div>
 </section>
@@ -1276,17 +1276,17 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="Study Notes"><span class="navicon">▤</span><span>Study Notes</span></a></nav></div>
 </aside>
 <main class="main">
-<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>analysis studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="openImport">＋ &nbsp;import puzzle</button></div></div>
+<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
 <div class="workspace">
-<section class="card boardcard"><div class="boardtop"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">black</b><small id="topPlayerRole">opponent</small></div></div><span class="turntag" id="turnTag">WHITE TO MOVE</span></div>
+<section class="card boardcard"><div class="boardtop"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">Black</b><small id="topPlayerRole">Opponent</small></div></div><span class="turntag" id="turnTag">WHITE TO MOVE</span></div>
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
-<div class="boardtop" style="margin:15px 0 0"><div class="player"><div class="playerdot" id="botPlayerDot">♔</div><div><b id="botPlayerName">white</b><small id="botPlayerRole">you</small></div></div><span class="turntag" id="moveCount">MOVE 1</span></div>
+<div class="boardtop" style="margin:15px 0 0"><div class="player"><div class="playerdot" id="botPlayerDot">♔</div><div><b id="botPlayerName">White</b><small id="botPlayerRole">You</small></div></div><span class="turntag" id="moveCount">MOVE 1</span></div>
 <div class="retry-banner" id="retryBanner" hidden><div class="retry-meta"><small id="retryLabel">WHITE TO MOVE · ELO —</small><span id="retryDesc" hidden></span></div><div class="retry-btns"><button type="button" class="secondary" id="retryPrevBtn" title="Previous puzzle">←</button><button type="button" class="secondary" id="retryNextBtn" title="Next puzzle">→</button><button type="button" class="secondary" id="retryExitBtn">Exit</button></div></div>
 <div class="boardcontrols"><div class="controlgroup"><button class="iconbtn" id="backBtn" title="Undo move">↶</button><button class="iconbtn" id="forwardBtn" title="Redo move">↷</button><button class="iconbtn edit-mode-btn" id="editModeBtn" title="Play both sides in edit mode" aria-pressed="false" hidden>✎</button><button class="iconbtn" id="flipBtn" title="Flip board" aria-pressed="false">⇅</button><button class="iconbtn" id="soundToggleBtn" title="Toggle board sounds" aria-label="Toggle board sounds" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="iconbtn" id="resetBtn" title="Restart puzzle">⟲</button><button class="iconbtn" id="clearBoardBtn" title="Reset to starting board" aria-label="Reset to starting board">✕</button><button class="iconbtn" id="savePositionBtn" title="Save position">☆</button><button class="iconbtn" id="loadDailyQuickBtn" title="Load today's daily puzzle" aria-label="Load today's daily puzzle">◷</button></div><span class="boardhint" id="boardHint" aria-live="polite">Select a piece to see its legal moves.</span></div></section>
-<div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>position analysis</h2><div style="display:flex;align-items:center"><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div><div class="mpv-toggle" id="mpvToggle" title="number of engine lines"><button type="button" data-mpv="1">1L</button><button type="button" class="active" data-mpv="3">3L</button></div></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">the position is approximately equal</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
+<div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>Position Analysis</h2><div style="display:flex;align-items:center"><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div><div class="mpv-toggle" id="mpvToggle" title="number of engine lines"><button type="button" data-mpv="1">1L</button><button type="button" class="active" data-mpv="3">3L</button></div></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">The position is approximately equal.</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
 <div class="bestmove"><div class="besttop"><strong id="bestMove">1. e4</strong><span class="tag" id="bestTag">ENGINE PICK</span></div><p id="bestText">A central pawn move. White takes space, opens lines for the queen and bishop, and creates options for rapid development.</p></div>
 <div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">Accuracy</button><button class="tab" data-rcard="1">Review</button><button class="tab" data-rcard="2">Moves</button><button class="tab" data-rcard="3">Elo Graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">Evaluating…</small></div></div><div class="moves" id="tabContent"></div></section>
-<section class="card explain"><h3 id="explainTitle">why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
+<section class="card explain"><h3 id="explainTitle">Why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
 <div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>Chess Tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="Coaching level" title="Coaching level"><option value="beginner">Beginner</option><option value="club" selected>Club</option><option value="advanced">Advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
 <p class="tutor-intro" hidden></p>
 <div class="tutor-prompts"><button type="button" data-tutor-prompt="Give me a hint without revealing the solution.">Give me a hint</button><button type="button" data-tutor-prompt="Check my last move — was it good, or did I miss something better?">Check my last move</button><button type="button" data-tutor-prompt="What is the opponent's main threat right now?">What’s the threat?</button><button type="button" data-tutor-prompt="What is the best move, and why?">Explain best move</button></div>
@@ -1353,11 +1353,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <button type="button" class="primary" id="pzSideStartBtn" style="width:100%;justify-content:center;padding:12px 16px;font-size:13px;font-weight:700;margin-top:4px">▶ Start puzzle</button>
 </aside></div></div>
 </div>
-<section class="content page-view" id="page-tutor" data-view="tutor"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>chess tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="tutor-standalone-host" id="tutorStandaloneHost"></div></section>
-<section class="content page-view" id="page-daily" data-view="daily"><div class="pagehead"><div><div class="eyebrow">A NEW POSITION, EVERY DAY</div><h1>daily puzzle</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="refreshDaily">↻ &nbsp;refresh puzzle</button></div></div><div class="daily-layout"><article class="card daily-feature"><div class="daily-meta"><span class="eyebrow" id="dailyDate">CHESS.COM · TODAY</span><span class="turntag" id="dailyStatus">LOADING PUZZLE</span></div><h2 id="dailyTitle">daily puzzle</h2><p id="dailyDescription"></p><div class="daily-preview" id="dailyPreview"><div class="daily-loader">♞</div></div><div class="daily-actions"><button class="primary" id="solveDaily" disabled>Solve with Chess Tutor ↗</button><button class="secondary" id="toggleDailySolution" disabled>reveal solution</button></div><div class="daily-solution" id="dailySolution" hidden></div><div class="daily-credit">daily puzzle data provided by <a href="https://www.chess.com" target="_blank" rel="noopener">Chess.com</a>. <a id="dailySource" href="https://www.chess.com/puzzle" target="_blank" rel="noopener">open original puzzle ↗</a></div></article></div></section>
+<section class="content page-view" id="page-tutor" data-view="tutor"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>Chess Tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="tutor-standalone-host" id="tutorStandaloneHost"></div></section>
+<section class="content page-view" id="page-daily" data-view="daily"><div class="pagehead"><div><div class="eyebrow">A NEW POSITION, EVERY DAY</div><h1>Daily Puzzle</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="refreshDaily">↻ &nbsp;Refresh puzzle</button></div></div><div class="daily-layout"><article class="card daily-feature"><div class="daily-meta"><span class="eyebrow" id="dailyDate">CHESS.COM · TODAY</span><span class="turntag" id="dailyStatus">LOADING PUZZLE</span></div><h2 id="dailyTitle">Daily Puzzle</h2><p id="dailyDescription"></p><div class="daily-preview" id="dailyPreview"><div class="daily-loader">♞</div></div><div class="daily-actions"><button class="primary" id="solveDaily" disabled>Solve with Chess Tutor ↗</button><button class="secondary" id="toggleDailySolution" disabled>Reveal solution</button></div><div class="daily-solution" id="dailySolution" hidden></div><div class="daily-credit">Daily puzzle data provided by <a href="https://www.chess.com" target="_blank" rel="noopener">Chess.com</a>. <a id="dailySource" href="https://www.chess.com/puzzle" target="_blank" rel="noopener">Open original puzzle ↗</a></div></article></div></section>
 <section class="content page-view" id="page-puzzles" data-view="puzzles">
   <div class="pagehead">
-    <div><div class="eyebrow">INFINITE TACTICS TRAINER</div><h1>puzzles</h1></div>
+    <div><div class="eyebrow">INFINITE TACTICS TRAINER</div><h1>Puzzles</h1></div>
     <div class="head-actions">
       <button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
       <div class="pz-stats"><span class="pz-stat" id="pzSolvedStat">SOLVED 0</span><span class="pz-stat" id="pzStreakStat">STREAK 0</span></div>
@@ -1367,11 +1367,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="pz-controls">
       <div class="pz-row" id="pzDiffRow">
         <span class="pz-lbl">DIFFICULTY</span>
-        <button type="button" class="pz-chip active" data-pz-diff="all">all</button>
-        <button type="button" class="pz-chip" data-pz-diff="beginner">beginner</button>
-        <button type="button" class="pz-chip" data-pz-diff="club">club</button>
-        <button type="button" class="pz-chip" data-pz-diff="advanced">advanced</button>
-        <button type="button" class="pz-chip" data-pz-diff="master">master</button>
+        <button type="button" class="pz-chip active" data-pz-diff="all">All</button>
+        <button type="button" class="pz-chip" data-pz-diff="beginner">Beginner</button>
+        <button type="button" class="pz-chip" data-pz-diff="club">Club</button>
+        <button type="button" class="pz-chip" data-pz-diff="advanced">Advanced</button>
+        <button type="button" class="pz-chip" data-pz-diff="master">Master</button>
       </div>
       <div class="pz-row" id="pzTopicRow">
         <span class="pz-lbl">TOPIC</span>
@@ -1439,13 +1439,13 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
 </section>
-<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>game review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">from your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>from a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ load &amp; review game</button></div></form></section></div></section>
-<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>log out</button></div></div>
+<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">Loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>From a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></div></form></section></div></section>
+<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>Account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>Log out</button></div></div>
 <div class="cc-layout">
   <section class="card cc-connect" id="clAuthCard">
-    <button type="button" class="google-auth-btn" id="googleSignInBtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>continue with Google</span></button>
-    <div class="auth-divider"><span>or use a chesslab account</span></div>
-    <h2 id="clAuthHeading" style="font-family:'Exposure',Georgia,serif;margin:4px 0 10px;font-size:20px;font-weight:400">create account</h2>
+    <button type="button" class="google-auth-btn" id="googleSignInBtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Continue with Google</span></button>
+    <div class="auth-divider"><span>Or use a chesslab account</span></div>
+    <h2 id="clAuthHeading" style="font-family:'Exposure',Georgia,serif;margin:4px 0 10px;font-size:20px;font-weight:400">Create account</h2>
     <form id="clAuthForm" class="gr-form">
       <label for="clEmailInput">EMAIL ADDRESS</label>
       <input id="clEmailInput" type="email" placeholder="you@example.com" autocomplete="email" required>
@@ -1456,35 +1456,35 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
         <input id="clDisplayNameInput" placeholder="e.g. Neil" autocomplete="name">
         <label>LINK CHESS PLATFORM</label>
         <div class="platform-switch" id="clSignupPlatform">
-          <button type="button" class="platform-btn active" data-signup-plat="chesscom">chess.com</button>
-          <button type="button" class="platform-btn" data-signup-plat="lichess">lichess</button>
+          <button type="button" class="platform-btn active" data-signup-plat="chesscom">Chess.com</button>
+          <button type="button" class="platform-btn" data-signup-plat="lichess">Lichess</button>
         </div>
         <input id="clLinkedUserInput" placeholder="your chess.com or lichess username" autocomplete="off">
       </div>
-      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn" hidden>forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">create account</button></div>
+      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn" hidden>Forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">Create account</button></div>
     </form>
-    <p id="clAuthSwitchLine" style="margin:12px 0 2px;font:500 12px 'Manrope',sans-serif;color:var(--muted);text-align:center">already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">sign in</button></p>
+    <p id="clAuthSwitchLine" style="margin:12px 0 2px;font:500 12px 'Manrope',sans-serif;color:var(--muted);text-align:center">Already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Sign in</button></p>
     <form id="clResetForm" class="gr-form" hidden>
       <label for="clNewPassInput">SET A NEW PASSWORD</label>
       <input id="clNewPassInput" type="password" placeholder="new password (min 6 chars)" autocomplete="new-password" minlength="6" required>
-      <div class="gr-actions" style="justify-content:flex-end;margin-top:6px"><button class="primary" type="submit" id="clResetSubmit">update password</button></div>
+      <div class="gr-actions" style="justify-content:flex-end;margin-top:6px"><button class="primary" type="submit" id="clResetSubmit">Update password</button></div>
     </form>
   </section>
   <section class="card cc-connect" id="clOnboardingCard" hidden>
     <div class="eyebrow" style="margin-bottom:6px">ONE QUICK STEP</div>
-    <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">welcome to chesslab</h2>
+    <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">Welcome to chesslab</h2>
     <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.55">Link your Chess.com or Lichess username to finish setting up your chesslab account and unlock instant game reviews.</p>
     <form id="clOnboardForm" class="gr-form">
       <label>CHESS PLATFORM</label>
       <div class="platform-switch" id="clOnboardPlatform">
-        <button type="button" class="platform-btn active" data-onboard-plat="chesscom">chess.com</button>
-        <button type="button" class="platform-btn" data-onboard-plat="lichess">lichess</button>
+        <button type="button" class="platform-btn active" data-onboard-plat="chesscom">Chess.com</button>
+        <button type="button" class="platform-btn" data-onboard-plat="lichess">Lichess</button>
       </div>
       <label for="clOnboardUserInput" style="margin-top:6px">USERNAME</label>
       <input id="clOnboardUserInput" placeholder="e.g. Hikaru or your username" autocomplete="off" required>
       <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:10px">
-        <button type="button" class="forgot-link" id="clOnboardSkipBtn">skip for now</button>
-        <button class="primary" type="submit" id="clOnboardSubmit">finish setup →</button>
+        <button type="button" class="forgot-link" id="clOnboardSkipBtn">Skip for now</button>
+        <button class="primary" type="submit" id="clOnboardSubmit">Finish setup →</button>
       </div>
     </form>
   </section>
@@ -1492,32 +1492,32 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="cc-profile" style="padding:0;box-shadow:none;border:0;background:transparent">
       <div class="cc-id"><div><h2 id="clSignedInName">signed in</h2><small id="clSignedInMeta">chesslab account</small></div></div>
       <div class="platform-switch" id="accountPlatformSwitch">
-        <button type="button" class="platform-btn active" data-platform="chesscom">chess.com</button>
-        <button type="button" class="platform-btn" data-platform="lichess">lichess</button>
+        <button type="button" class="platform-btn active" data-platform="chesscom">Chess.com</button>
+        <button type="button" class="platform-btn" data-platform="lichess">Lichess</button>
       </div>
     </div>
     <form id="chesscomForm" class="cc-form" style="margin-top:6px">
       <input id="chesscomUsername" placeholder="chess.com username" autocomplete="off">
-      <button class="primary" type="submit" id="chesscomConnectBtn">connect</button>
+      <button class="primary" type="submit" id="chesscomConnectBtn">Connect</button>
     </form>
     <div class="danger-zone" id="clDangerZone">
       <span>permanently remove this account and its synced data</span>
-      <button type="button" class="danger-btn" id="clDeleteBtn">delete account</button>
+      <button type="button" class="danger-btn" id="clDeleteBtn">Delete account</button>
       <div class="danger-confirm" id="clDeleteConfirm" hidden>
         <span>are you sure?</span>
-        <button type="button" class="secondary" id="clDeleteCancel">cancel</button>
-        <button type="button" class="danger-btn" id="clDeleteConfirmBtn" style="background:#B85A52;color:#FAF7F1;border-color:#B85A52">yes, delete</button>
+        <button type="button" class="secondary" id="clDeleteCancel">Cancel</button>
+        <button type="button" class="danger-btn" id="clDeleteConfirmBtn" style="background:#B85A52;color:#FAF7F1;border-color:#B85A52">Yes, delete</button>
       </div>
     </div>
   </section>
   <section class="card cc-profile" id="chesscomProfile" hidden></section>
-  <section class="card page-list" id="chesscomGames"><div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
+  <section class="card page-list" id="chesscomGames"><div class="empty-state">Sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
   <section class="card page-list" id="reviewHistoryCard" hidden></section>
 </div></section>
-<section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>saved positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
-<section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">Cloud synced</span><button class="primary" id="saveNote">Save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
+<section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>Saved Positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ Save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
+<section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>Study Notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ New entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">Cloud synced</span><button class="primary" id="saveNote">Save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>Previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
 </main></div>
-<div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#tutor" data-page="tutor"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>Daily</span></a><a href="#puzzles" data-page="puzzles"><span class="navicon">◎</span><span>Puzzles</span></a><a href="#openings" data-page="openings"><span class="navicon">▤</span><span>Openings</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>Review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>Account</span></a></nav><div class="toast" id="toast"></div>
+<div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>Import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">Cancel</button><button class="primary" id="loadPosition">Load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#tutor" data-page="tutor"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>Daily</span></a><a href="#puzzles" data-page="puzzles"><span class="navicon">◎</span><span>Puzzles</span></a><a href="#openings" data-page="openings"><span class="navicon">▤</span><span>Openings</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>Review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>Account</span></a></nav><div class="toast" id="toast"></div>
 <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 <div class="solved-pop" id="solvedPop" role="dialog" aria-live="polite" aria-hidden="true">
   <div class="solved-pop-backdrop" id="solvedBackdrop"></div>
@@ -2239,7 +2239,7 @@ function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFe
 async function runFullGameReview(){
   if(gameReviewRunning)return;
   if(history.length<2||!sanHistory.length){
-    toast('load or play a game first to review it');
+    toast('Load or play a game first to review it.');
     return;
   }
   gameReviewRunning=true;
@@ -2362,7 +2362,7 @@ async function runFullGameReview(){
     }
     render();
     setActiveReviewCard(0);
-    toast(`review complete · W ${wAcc}% (${gameReviewSummary.predictedElo.w}) · B ${bAcc}% (${gameReviewSummary.predictedElo.b})`);
+    toast(`Review complete · W ${wAcc}% (${gameReviewSummary.predictedElo.w}) · B ${bAcc}% (${gameReviewSummary.predictedElo.b})`);
   }catch(err){
     const msg=err?.message||'could not finish game review';
     toast(msg);
@@ -2546,7 +2546,7 @@ function buildEloWormSvg(){
     else bPts.push({mv,elo:rv.rollingElo});
   }
   const all=[...wPts,...bPts];
-  if(!all.length)return '<div class="empty-state">not enough moves for Elo graph.</div>';
+  if(!all.length)return '<div class="empty-state">Not enough moves for the Elo graph.</div>';
   const maxMv=Math.max(2,...all.map(p=>p.mv));
   const minElo=Math.floor((Math.min(...all.map(p=>p.elo))-100)/200)*200;
   const maxElo=Math.ceil((Math.max(...all.map(p=>p.elo))+100)/200)*200;
@@ -2818,24 +2818,24 @@ async function initGameReviewView(){
   const linked=getLinkedAccount();
   if(!linked||!linked.username){
     if(titleEl)titleEl.textContent='from your linked account';
-    host.innerHTML='<div class="empty-state">sign in and link your Chess.com or Lichess username to review your recent games.<br><br><button type="button" class="secondary" id="grConnectRedirect">open account →</button></div>';
+    host.innerHTML='<div class="empty-state">Sign in and link your Chess.com or Lichess username to review your recent games.<br><br><button type="button" class="secondary" id="grConnectRedirect">open account →</button></div>';
     const redir=$('grConnectRedirect');
     if(redir)redir.addEventListener('click',()=>showPage('chesscom'));
     return;
   }
   const platLabel=linked.platform==='lichess'?'Lichess':'Chess.com';
   if(titleEl)titleEl.textContent=`from your ${platLabel.toLowerCase()} account`;
-  host.innerHTML=`<div class="empty-state">fetching recent ${platLabel} games for <strong>${escapeHtml(linked.username)}</strong>…</div>`;
+  host.innerHTML=`<div class="empty-state">Fetching recent ${platLabel} games for <strong>${escapeHtml(linked.username)}</strong>…</div>`;
   try{
     const games=await fetchPlatformGames(linked.platform,linked.username);
-    if(!games.length){host.innerHTML='<div class="empty-state">no public games found for this account yet.</div>';return;}
+    if(!games.length){host.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
     host.innerHTML=games.map((g,i)=>{
       const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-gr-idx="${i}">review</button></div></div>`;
+      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-gr-idx="${i}">Review</button></div></div>`;
     }).join('');
     host.querySelectorAll('[data-gr-idx]').forEach(b=>b.addEventListener('click',()=>{
       const g=games[+b.dataset.grIdx];
-      if(!g||!g.pgn){toast('no PGN available for this game');return;}
+      if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
       loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
     }));
   }catch(err){
@@ -2925,7 +2925,7 @@ function promptPromotion(color){
     back.hidden=false;
   });
 }
-async function onSquare(name){clearAnnotations();if(!positionLoaded){toast('import a puzzle or load the daily puzzle to start');return;}if(dailySolveMode&&!puzzleEditMode&&game.turn()!==dailySolveMode.userColor)return;const p=game.get(name);if(selected&&targets.includes(name)){try{const srcPiece=game.get(selected);const destRank=parseInt(name[1],10);const isPromo=srcPiece&&srcPiece.type==='p'&&((srcPiece.color==='w'&&destRank===8)||(srcPiece.color==='b'&&destRank===1));let promo;if(isPromo){promo=await promptPromotion(srcPiece.color);if(!promo)return;}const m=game.move({from:selected,to:name,...(promo?{promotion:promo}:{})});
+async function onSquare(name){clearAnnotations();if(!positionLoaded){toast('Import a puzzle or load the daily puzzle to start.');return;}if(dailySolveMode&&!puzzleEditMode&&game.turn()!==dailySolveMode.userColor)return;const p=game.get(name);if(selected&&targets.includes(name)){try{const srcPiece=game.get(selected);const destRank=parseInt(name[1],10);const isPromo=srcPiece&&srcPiece.type==='p'&&((srcPiece.color==='w'&&destRank===8)||(srcPiece.color==='b'&&destRank===1));let promo;if(isPromo){promo=await promptPromotion(srcPiece.color);if(!promo)return;}const m=game.move({from:selected,to:name,...(promo?{promotion:promo}:{})});
 // Check move against puzzle solution when one is loaded (and not in edit mode)
 if(dailySolveMode&&!puzzleEditMode){
   const norm=s=>String(s||'').replace(/[+#!?]/g,'');
@@ -3054,14 +3054,14 @@ function loadRetryMistakeAt(idx){
 }
 function startRetryMistakes(){
   const list=getRetryMistakeList();
-  if(!list.length){toast('no mistakes found in this game!');return;}
+  if(!list.length){toast('No mistakes found in this game!');return;}
   activeBannerMode='retry';
   if(!retryBackup){
     retryBackup={history:history.slice(),sanHistory:sanHistory.slice(),cursor,flipped};
   }
   retryQueue=list;
   loadRetryMistakeAt(0);
-  toast(`retrying ${list.length} mistake${list.length===1?'':'s'} — ask the tutor for a hint anytime!`);
+  toast(`Retrying ${list.length} mistake${list.length===1?'':'s'} — ask the tutor for a hint anytime!`);
 }
 function exitRetryMistakes(){
   const banner=$('retryBanner');
@@ -3227,7 +3227,7 @@ function prevTrainerPuzzle(){
     pzHistIdx--;
     launchTrainerPuzzle(pzHistory[pzHistIdx]);
   }else{
-    toast('no previous puzzle yet');
+    toast('No previous puzzle yet.');
   }
 }
 document.querySelectorAll('[data-pz-diff]').forEach(b=>b.addEventListener('click',()=>{
@@ -3542,7 +3542,7 @@ if(rExit)rExit.addEventListener('click',()=>{
 });
 
 function downloadReviewSummaryCard(){
-  if(!gameReviewSummary){toast('run a game review first');return;}
+  if(!gameReviewSummary){toast('Run a game review first.');return;}
   const W=1200,H=630;
   const c=document.createElement('canvas');
   c.width=W;c.height=H;
@@ -3602,13 +3602,13 @@ function downloadReviewSummaryCard(){
   link.download='chesslab-review.png';
   link.href=c.toDataURL('image/png');
   link.click();
-  toast('review summary card downloaded!');
+  toast('Review summary card downloaded!');
 }
 
 function handleEngineMessage(line){if(typeof line!=='string')return;if(line==='uciok'){engine.postMessage(`setoption name MultiPV value ${engineMultiPv}`);engine.postMessage('isready');return}if(line==='readyok'){engineReady=true;$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';analysePosition();return}
 const info=line.match(/^info depth (\d+).*?multipv (\d+).*?score (cp|mate) (-?\d+).*? pv (.+)$/);if(info){const depth=+info[1],multipv=+info[2],kind=info[3],score=+info[4],pv=info[5].trim();const entry={depth,multipv,cp:kind==='cp'?score:score*100,mate:kind==='mate'?score:undefined,pv,pvSan:pvToSan(activeFen||game.fen(),pv),turn:(activeFen||game.fen()).split(' ')[1]};latestLines.set(multipv,entry);updateLineDisplay();return}
 if(line.startsWith('bestmove')){engineBusy=false;if(pendingFen){const next=pendingFen;pendingFen=null;startSearch(next);return}$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';const uci=line.split(/\s+/)[1];if(uci&&uci!=='(none)'&&!latestLines.size){$('bestMove').textContent=uciToSan(activeFen||game.fen(),uci);$('bestText').textContent='Stockfish has selected this move. Increase the search depth for a more detailed analysis.'}return}}
-function initEngine(){try{engine=new Worker('assets/engine/stockfish-19-lite-single.js');engine.onmessage=e=>handleEngineMessage(e.data);engine.onerror=e=>{$('engineStatus').textContent='ENGINE LOAD FAILED';$('enginePulse').style.background='#b96b68';$('bestText').textContent='Could not load the local Stockfish files. Check that both engine files are in assets/engine, then refresh.';toast('could not load local Stockfish files')};engine.postMessage('uci')}catch(e){$('engineStatus').textContent='ENGINE UNAVAILABLE';$('bestText').textContent='The browser could not start the Stockfish worker. Check that this page is running on localhost.'}}
+function initEngine(){try{engine=new Worker('assets/engine/stockfish-19-lite-single.js');engine.onmessage=e=>handleEngineMessage(e.data);engine.onerror=e=>{$('engineStatus').textContent='ENGINE LOAD FAILED';$('enginePulse').style.background='#b96b68';$('bestText').textContent='Could not load the local Stockfish files. Check that both engine files are in assets/engine, then refresh.';toast('Could not load local Stockfish files.')};engine.postMessage('uci')}catch(e){$('engineStatus').textContent='ENGINE UNAVAILABLE';$('bestText').textContent='The browser could not start the Stockfish worker. Check that this page is running on localhost.'}}
 $('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode||dailySolveMode.source==='opening'||dailySolveMode.source==='trainer'||dailySolveMode.source==='daily'||dailySolveMode.source==='retry')return;puzzleEditMode=!puzzleEditMode;wrongMoveSq=null;correctMoveSq=null;if(puzzleEditMode){stopDailyOpponent();toast('Edit mode enabled.');}else{toast('Puzzle mode restored.');if(game.turn()!==dailySolveMode.userColor)scheduleDailyOpponent()}selected=null;targets=[];render()});$('backBtn').addEventListener('click',()=>{if(cursor>0){if(dailySolveMode){stopDailyOpponent();const wasWrong=puzzleHintState==='wrong';cursor--;game=new Chess(history[cursor]);if(dailySolveMode.source==='opening'&&!wasWrong)puzzleStep=Math.max(0,Math.min(puzzleSolutionMoves.length,cursor));selected=null;targets=[];wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';puzzleEditMode=false;const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition();return;}cursor--;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});$('forwardBtn').addEventListener('click',()=>{if(cursor<history.length-1){if(dailySolveMode){stopDailyOpponent();}cursor++;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();if(gameReviewSummary&&!gameReviewRunning){if(gameReviewResults&&cursor===gameReviewResults.length-1&&gameReviewResults[cursor]?.afterFen===game.fen())setActiveReviewCard(2);else if(activeReviewCard!==1&&gameReviewResults?.[cursor]?.afterFen===game.fen())setActiveReviewCard(1);}playSoundForPly(cursor);render({from:rv?.from,to:rv?.to});analysePosition()}});const clearBoardBtn=$('clearBoardBtn');
 if(clearBoardBtn)clearBoardBtn.addEventListener('click',()=>{
   stopDailyOpponent();
@@ -3619,7 +3619,7 @@ if(clearBoardBtn)clearBoardBtn.addEventListener('click',()=>{
   $('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';
   game=new Chess();history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;
   clearAnnotations();resetTutorChat();render();analysePosition();
-  toast('board reset');
+  toast('Board reset.');
 });
 $('resetBtn').addEventListener('click',()=>{
   stopDailyOpponent();
@@ -3629,7 +3629,7 @@ $('resetBtn').addEventListener('click',()=>{
     game=new Chess(initialFen);
     history=[initialFen];sanHistory=[];cursor=0;puzzleEditMode=false;puzzleStep=0;puzzleSolved=false;
     render();analysePosition();
-    toast('returned to starting puzzle position');
+    toast('Returned to the starting puzzle position.');
     return;
   }
   dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
@@ -3642,7 +3642,7 @@ if(copyFenBtn)copyFenBtn.addEventListener('click',async()=>{try{await navigator.
 const copyPgnBtn=$('copyPgnBtn');
 if(copyPgnBtn)copyPgnBtn.addEventListener('click',async()=>{
   const pgn=game.pgn()||sanHistory.join(' ')||'No moves played yet.';
-  if(!game.pgn()&&!sanHistory.length){toast('no moves played yet');return;}
+  if(!game.pgn()&&!sanHistory.length){toast('No moves have been played yet.');return;}
   try{await navigator.clipboard.writeText(pgn);toast('PGN copied to clipboard')}catch{toast(pgn)}
 });
 
@@ -3711,11 +3711,11 @@ document.addEventListener('keydown',e=>{
 const loadDailyQuickBtn=$('loadDailyQuickBtn');
 if(loadDailyQuickBtn)loadDailyQuickBtn.addEventListener('click',async()=>{
   if(!dailyPuzzle){
-    toast('fetching today’s daily puzzle…');
+    toast('Fetching today’s daily puzzle…');
     await loadDailyPuzzle();
   }
   if(dailyPuzzle&&$('solveDaily'))$('solveDaily').click();
-  else toast('could not load today’s daily puzzle');
+  else toast('Could not load today’s daily puzzle.');
 });
 $('savePositionBtn').addEventListener('click',saveCurrentPosition);function saveCurrentPosition(){const arr=JSON.parse(localStorage.getItem('chesslabSaved')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-5).join(' ')||'starting position',date:new Date().toISOString()};if(!arr.some(x=>x.fen===item.fen)){arr.unshift(item);pushSavedPositionToCloud(item);}localStorage.setItem('chesslabSaved',JSON.stringify(arr.slice(0,100)));toast(currentSbUser?'position saved & synced to cloud':'position saved to your notebook')}
 $('openImport').addEventListener('click',()=>$('modal').classList.add('show'));
@@ -3867,7 +3867,7 @@ function scheduleDailyOpponent(){
       const uci=line.split(/\s+/)[1];finish();
       if(uci&&uci!=='(none)'&&dailySolveMode===modeAtStart&&!puzzleEditMode&&game.fen()===searchFen&&game.turn()!==modeAtStart.userColor){
         playUci(uci);
-        if(game.isGameOver()){$('boardHint').textContent='game finished';toast('position finished')}
+        if(game.isGameOver()){$('boardHint').textContent='game finished';toast('Position finished.')}
         else $('boardHint').textContent=(game.turn()==='w'?'white':'black')+' to play · your move';
       }
     }
@@ -3881,7 +3881,7 @@ function localDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.g
 function renderDailyPuzzle(data,cached=false){dailyPuzzle=data;$('dailyTitle').textContent=data.title||'daily puzzle';$('dailyDescription').textContent='Find the best continuation. The solution stays hidden until you choose to reveal it.';$('dailyDate').textContent='CHESS.COM · '+new Date((data.publish_time||Date.now()/1000)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});$('dailyStatus').textContent=cached?'CACHED PUZZLE':'PUZZLE LOADED';const previewGame=new Chess(data.fen);const ranks=[8,7,6,5,4,3,2,1],files='abcdefgh'.split('');$('dailyPreview').innerHTML='<div class="daily-board" role="img" aria-label="Daily puzzle position preview">'+ranks.map(rank=>files.map((file,fi)=>{const sq=file+rank,piece=previewGame.get(sq),light=((fi+(8-rank))%2===0);return `<div class="daily-square ${light?'light':'dark'}">${piece?`<img src="assets/pieces/${piece.color}${piece.type.toUpperCase()}.svg" alt="">`:''}${fi===0?`<span class="daily-coord rank">${rank}</span>`:''}${rank===1?`<span class="daily-coord file">${file}</span>`:''}</div>`}).join('')).join('')+'</div>';$('dailySource').href=data.url||'https://www.chess.com/puzzle';$('solveDaily').disabled=false;$('toggleDailySolution').disabled=false;$('dailySolution').hidden=true;$('dailySolution').textContent='';$('toggleDailySolution').textContent='reveal solution';}
 function fetchDailyPuzzleJsonp(){return new Promise((resolve,reject)=>{const callback='chesslabDailyCallback';const script=document.createElement('script');let timer=setTimeout(()=>{cleanup();reject(Error('Chess.com JSONP request timed out.'))},12000);function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}window[callback]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(Error('Chess.com API request was blocked.'))};script.src='https://api.chess.com/pub/puzzle?callback='+callback;document.head.appendChild(script)})}
 async function requestDailyPuzzle(){try{const response=await fetch('https://api.chess.com/pub/puzzle',{headers:{'Accept':'application/json'}});if(!response.ok)throw Error('Chess.com returned HTTP '+response.status);return await response.json()}catch(fetchError){return await fetchDailyPuzzleJsonp()}}
-async function loadDailyPuzzle(force=false){const refreshBtn=$('refreshDaily');if(refreshBtn){refreshBtn.disabled=true;refreshBtn.innerHTML='<span class="refresh-spin">↻</span> &nbsp;refreshing…';}const hasExisting=!!dailyPuzzle;$('dailyStatus').textContent=hasExisting?'REFRESHING…':'LOADING PUZZLE';if(!hasExisting){$('solveDaily').disabled=true;$('toggleDailySolution').disabled=true;}const key='chesslabDailyPuzzle:'+localDateKey();if(!force){try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&cached.fen&&cached.pgn){renderDailyPuzzle(cached,true);if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}return}}catch{}}try{const data=await requestDailyPuzzle();if(!data.fen||!data.pgn)throw Error('The puzzle response did not include a FEN and PGN.');localStorage.setItem(key,JSON.stringify(data));renderDailyPuzzle(data,false)}catch(error){let cached=null;try{cached=JSON.parse(localStorage.getItem(key)||'null')}catch{}if(cached){renderDailyPuzzle(cached,true);$('dailyDescription').textContent='Could not refresh today’s puzzle. Showing the saved copy instead.'}else{$('dailyStatus').textContent='COULD NOT LOAD';$('dailyTitle').textContent='the daily puzzle could not be reached.';$('dailyDescription').textContent='The Chess.com API request failed. Check your internet connection, then try refresh. If this repeats, the browser may be blocking the API request.';$('dailyPreview').innerHTML='<div class="daily-loader">♞</div>';toast('could not load the Chess.com daily puzzle')}}if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}}
+async function loadDailyPuzzle(force=false){const refreshBtn=$('refreshDaily');if(refreshBtn){refreshBtn.disabled=true;refreshBtn.innerHTML='<span class="refresh-spin">↻</span> &nbsp;refreshing…';}const hasExisting=!!dailyPuzzle;$('dailyStatus').textContent=hasExisting?'REFRESHING…':'LOADING PUZZLE';if(!hasExisting){$('solveDaily').disabled=true;$('toggleDailySolution').disabled=true;}const key='chesslabDailyPuzzle:'+localDateKey();if(!force){try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&cached.fen&&cached.pgn){renderDailyPuzzle(cached,true);if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}return}}catch{}}try{const data=await requestDailyPuzzle();if(!data.fen||!data.pgn)throw Error('The puzzle response did not include a FEN and PGN.');localStorage.setItem(key,JSON.stringify(data));renderDailyPuzzle(data,false)}catch(error){let cached=null;try{cached=JSON.parse(localStorage.getItem(key)||'null')}catch{}if(cached){renderDailyPuzzle(cached,true);$('dailyDescription').textContent='Could not refresh today’s puzzle. Showing the saved copy instead.'}else{$('dailyStatus').textContent='COULD NOT LOAD';$('dailyTitle').textContent='the daily puzzle could not be reached.';$('dailyDescription').textContent='The Chess.com API request failed. Check your internet connection, then try refresh. If this repeats, the browser may be blocking the API request.';$('dailyPreview').innerHTML='<div class="daily-loader">♞</div>';toast('Could not load the daily puzzle.')}}if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}}
 $('refreshDaily').addEventListener('click',()=>loadDailyPuzzle(true));$('solveDaily').addEventListener('click',()=>{if(!dailyPuzzle)return;try{stopDailyOpponent();activeTutorPuzzle=dailyPuzzle;resetTutorChat();const next=new Chess(dailyPuzzle.fen);game=next;history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;dailySolveMode={userColor:next.turn(),source:'daily'};positionLoaded=true;puzzleEditMode=false;flipped=next.turn()==='b';$('flipBtn').disabled=true;puzzleSolutionMoves=parseSolutionMoves(dailyPuzzle.pgn,next.fen());puzzleStep=0;puzzleSolved=false;const pa=$('page-analysis');if(pa)pa.classList.add('is-puzzle-mode');const banner=$('retryBanner');if(banner){banner.hidden=false;$('retryLabel').textContent=(next.turn()==='w'?'WHITE TO MOVE':'BLACK TO MOVE')+'  ·  DAILY PUZZLE';if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}}activeBannerMode='daily';render();rememberPosition();analysePosition();showPage('tutor');toast('Daily puzzle loaded. Ask the tutor for hints anytime!');}catch(e){toast('Could not load the daily puzzle position.');}});$('toggleDailySolution').addEventListener('click',()=>{if(!dailyPuzzle)return;const panel=$('dailySolution');panel.hidden=!panel.hidden;if(!panel.hidden){try{const solutionGame=new Chess();solutionGame.loadPgn(dailyPuzzle.pgn||'');const san=solutionGame.history();const rows=[];for(let i=0;i<san.length;i+=2)rows.push(`<div class="solution-row"><span class="solution-number">${Math.floor(i/2)+1}.</span><span>${san[i]||'—'}</span><span>${san[i+1]||'—'}</span></div>`);panel.innerHTML=rows.length?`<div class="solution-heading"><span>MOVE</span><span>WHITE</span><span>BLACK</span></div>${rows.join('')}`:'<p>no solution moves were provided.</p>'}catch{panel.textContent=dailyPuzzle.pgn||'No solution PGN was provided.'}$('toggleDailySolution').textContent='hide solution'}else $('toggleDailySolution').textContent='reveal solution'});
 // Daily-puzzle tutor: a separate Stockfish worker analyses the puzzle without interrupting the main board engine.
 const tutorHistory=[];
@@ -4317,7 +4317,7 @@ async function loadReviewHistory(){
   try{
     const {data,error}=await sb.from('review_history').select('*').order('created_at',{ascending:true}).limit(30);
     if(error||!data||!data.length){
-      card.innerHTML='<div class="trend-head"><h3>review progress</h3><span class="sync-pill">CLOUD SYNCED</span></div><div class="empty-state">complete a game review while signed in to build your accuracy & Elo trend chart.</div>';
+      card.innerHTML='<div class="trend-head"><h3>review progress</h3><span class="sync-pill">CLOUD SYNCED</span></div><div class="empty-state">Complete a game review while signed in to build your accuracy and Elo trend chart.</div>';
       return;
     }
     const s=getClSession();
@@ -4535,10 +4535,10 @@ async function fetchPlatformGames(platform, username){
 }
 async function loadLinkedPlatform(platform, username){
   const user=String(username||'').trim();
-  if(!user){toast(`enter a ${platform==='lichess'?'Lichess':'Chess.com'} username`);return;}
+  if(!user){toast(`Enter a ${platform==='lichess'?'Lichess':'Chess.com'} username`);return;}
   const btn=$('chesscomConnectBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
   btn.disabled=true;btn.textContent='loading…';
-  list.innerHTML=`<div class="empty-state">fetching profile and recent games from ${platform==='lichess'?'Lichess':'Chess.com'}…</div>`;
+  list.innerHTML=`<div class="empty-state">Fetching profile and recent games from ${platform==='lichess'?'Lichess':'Chess.com'}…</div>`;
   try{
     if(platform==='lichess'){
       const pRes=await fetch(`https://lichess.org/api/user/${encodeURIComponent(user)}`);
@@ -4574,14 +4574,14 @@ async function loadLinkedPlatform(platform, username){
     ccLoadedKey=`${platform}:${user.toLowerCase()}`;
     const games=await fetchPlatformGames(platform,user);
     ccGamesCache=games;
-    if(!games.length){list.innerHTML='<div class="empty-state">no public games found for this account yet.</div>';return;}
+    if(!games.length){list.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
     list.innerHTML=games.map((g,i)=>{
       const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-cc-open="${i}">review</button></div></div>`;
+      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-cc-open="${i}">Review</button></div></div>`;
     }).join('');
     list.querySelectorAll('[data-cc-open]').forEach(b=>b.addEventListener('click',()=>{
       const g=ccGamesCache[+b.dataset.ccOpen];
-      if(!g||!g.pgn){toast('no PGN available for this game');return;}
+      if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
       loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
     }));
   }catch(err){
@@ -4606,7 +4606,7 @@ const clOnboardForm=$('clOnboardForm');
 if(clOnboardForm)clOnboardForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const uname=($('clOnboardUserInput').value||'').trim();
-  if(!uname){toast('enter your chess.com or lichess username');return;}
+  if(!uname){toast('Enter your Chess.com or Lichess username.');return;}
   const btn=$('clOnboardSubmit');
   btn.disabled=true;btn.textContent='saving…';
   try{
@@ -4622,7 +4622,7 @@ if(clOnboardForm)clOnboardForm.addEventListener('submit',async e=>{
     if(error)throw error;
     if(data?.user)currentSbUser=data.user;
     clOnboardSkipped=false;
-    toast(`linked ${clOnboardPlat==='lichess'?'Lichess':'Chess.com'} account: ${uname}`);
+    toast(`Linked ${clOnboardPlat==='lichess'?'Lichess':'Chess.com'} account: ${uname}`);
     initChesscomView();
   }catch(err){
     toast(err?.message||'could not save username');
@@ -4642,7 +4642,7 @@ function initChesscomView(){
   if(!session){
     authCard.hidden=false;if(onboardCard)onboardCard.hidden=true;accBar.hidden=true;logoutBtn.hidden=true;prof.hidden=true;
     ccLoadedKey='';ccGamesCache=[];clOnboardSkipped=false;
-    list.innerHTML='<div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div>';
+    list.innerHTML='<div class="empty-state">Sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div>';
     return;
   }
   authCard.hidden=true;logoutBtn.hidden=false;
@@ -4650,7 +4650,7 @@ function initChesscomView(){
   if(!session.linkedUsername&&!clOnboardSkipped&&onboardCard){
     onboardCard.hidden=false;accBar.hidden=true;prof.hidden=true;
     if($('clOnboardTitle'))$('clOnboardTitle').textContent=`welcome, ${session.displayName||'player'}!`;
-    list.innerHTML='<div class="empty-state">link your Chess.com or Lichess username above to complete your chesslab setup.</div>';
+    list.innerHTML='<div class="empty-state">Link your Chess.com or Lichess username above to complete your chesslab setup.</div>';
     return;
   }
   if(onboardCard)onboardCard.hidden=true;
@@ -4677,8 +4677,8 @@ function setClAuthMode(mode){
   const line=$('clAuthSwitchLine');
   if(line){
     line.innerHTML=isSignup
-      ?'already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">sign in</button>'
-      :'new to chesslab? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">create account</button>';
+      ?'already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Sign in</button>'
+      :'new to chesslab? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Create account</button>';
     const sw=$('clAuthSwitchBtn');
     if(sw)sw.addEventListener('click',()=>setClAuthMode(isSignup?'signin':'signup'));
   }
@@ -4696,7 +4696,7 @@ document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b
   if(s){
     $('chesscomUsername').value=(s.linkedPlatform===nextPlat&&s.linkedUsername)?s.linkedUsername:'';
     $('chesscomProfile').hidden=true;
-    $('chesscomGames').innerHTML=`<div class="empty-state">enter your ${nextPlat==='lichess'?'Lichess':'Chess.com'} username above and click connect.</div>`;
+    $('chesscomGames').innerHTML=`<div class="empty-state">Enter your ${nextPlat==='lichess'?'Lichess':'Chess.com'} username above and click Connect.</div>`;
     ccLoadedKey='';
   }
 }));
@@ -4722,7 +4722,7 @@ if(clDeleteBtn&&clDeleteConfirm){
       if($('clDisplayNameInput'))$('clDisplayNameInput').value='';
       if($('clLinkedUserInput'))$('clLinkedUserInput').value='';
       initChesscomView();
-      toast('account deleted — you can sign up again anytime with the same email.');
+      toast('Account deleted. You can sign up again anytime with the same email.');
     }catch(err){
       toast(err?.message||'could not delete account — make sure delete_my_account() SQL is added in Supabase');
     }finally{
@@ -4733,12 +4733,12 @@ if(clDeleteBtn&&clDeleteConfirm){
 const clForgotBtn=$('clForgotBtn');
 if(clForgotBtn)clForgotBtn.addEventListener('click',async()=>{
   const email=($('clEmailInput').value||'').trim().toLowerCase();
-  if(!email){toast('enter your email address first, then click forgot password');$('clEmailInput').focus();return;}
+  if(!email){toast('Enter your email address first, then click Forgot password.');$('clEmailInput').focus();return;}
   clForgotBtn.disabled=true;
   try{
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});
     if(error)throw error;
-    toast('password reset link sent — check your email inbox!');
+    toast('Password reset link sent. Check your email inbox!');
   }catch(err){
     toast(err?.message||'could not send reset email');
   }finally{
@@ -4749,7 +4749,7 @@ const clResetForm=$('clResetForm');
 if(clResetForm)clResetForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const newPw=$('clNewPassInput').value||'';
-  if(newPw.length<6){toast('password must be at least 6 characters');return;}
+  if(newPw.length<6){toast('Password must be at least 6 characters.');return;}
   const btn=$('clResetSubmit');
   btn.disabled=true;
   try{
@@ -4758,7 +4758,7 @@ if(clResetForm)clResetForm.addEventListener('submit',async e=>{
     $('clNewPassInput').value='';
     clResetForm.hidden=true;
     $('clAuthForm').hidden=false;
-    toast('password updated! you are now signed in.');
+    toast('Password updated! You are now signed in.');
     initChesscomView();
   }catch(err){
     toast(err?.message||'could not update password');
@@ -4771,7 +4771,7 @@ if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const email=($('clEmailInput').value||'').trim().toLowerCase();
   const pw=$('clPassInput').value||'';
-  if(!email||!pw){toast('enter email and password');return;}
+  if(!email||!pw){toast('Enter your email and password.');return;}
   const btn=$('clAuthSubmit');
   btn.disabled=true;
   try{
@@ -4794,16 +4794,16 @@ if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
       }
       if(data?.session?.user){
         syncSupabaseUser(data.session.user);
-        toast('account created · signed in!');
+        toast('Account created. You are signed in!');
       }else{
-        toast('account created — check your email to confirm, then sign in!');
+        toast('Account created. Check your email to confirm, then sign in.');
       }
     }else{
       const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
       if(error)throw error;
       if(data?.user){
         syncSupabaseUser(data.user);
-        toast(`welcome back, ${data.user.user_metadata?.full_name||email}!`);
+        toast(`Welcome back, ${data.user.user_metadata?.full_name||email}!`);
       }
     }
     $('clPassInput').value='';
@@ -4823,7 +4823,7 @@ if(clLogoutBtn)clLogoutBtn.addEventListener('click',async()=>{
   $('chesscomUsername').value='';
   $('chesscomProfile').hidden=true;
   initChesscomView();
-  toast('logged out · chess account disconnected');
+  toast('Logged out. Chess account disconnected.');
 });
 const googleSignInBtn=$('googleSignInBtn');
 if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
@@ -4880,7 +4880,7 @@ function syncSupabaseUser(user, fromOAuth=false){
             $('clAuthForm').hidden=true;
             $('clResetForm').hidden=false;
             try{history.replaceState(null,'',window.location.pathname+'#chesscom');}catch{}
-            toast('enter your new password below');
+            toast('Enter your new password below.');
             return;
           }
           syncSupabaseUser(data.session.user,true);
@@ -4903,7 +4903,7 @@ sb.auth.onAuthStateChange((event,session)=>{
     $('clAccountBar').hidden=true;
     $('clAuthForm').hidden=true;
     $('clResetForm').hidden=false;
-    toast('enter your new password below');
+    toast('Enter your new password below.');
     return;
   }
   if((event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED')&&session?.user){
@@ -4924,8 +4924,8 @@ if(ccForm)ccForm.addEventListener('submit',e=>{
   loadLinkedPlatform(activePlatform,$('chesscomUsername').value);
 });
 
-function renderSavedList(id,key){const list=$(id),items=JSON.parse(localStorage.getItem(key)||'[]');if(!items.length){list.innerHTML='<div class="empty-state">nothing here yet.<br>analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>`<div class="list-row"><div><strong>${it.label||'chess position'}</strong><small>${new Date(it.date).toLocaleString()} · ${it.fen.split(' ')[1]==='w'?'white':'black'} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');loadFen(arr[+b.dataset.openFen].fen);showPage('analysis')}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
-function loadFen(fen){try{stopDailyOpponent();dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();render();analysePosition()}catch{toast('could not load this saved position')}}
+function renderSavedList(id,key){const list=$(id),items=JSON.parse(localStorage.getItem(key)||'[]');if(!items.length){list.innerHTML='<div class="empty-state">Nothing here yet.<br>analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>`<div class="list-row"><div><strong>${it.label||'chess position'}</strong><small>${new Date(it.date).toLocaleString()} · ${it.fen.split(' ')[1]==='w'?'white':'black'} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');loadFen(arr[+b.dataset.openFen].fen);showPage('analysis')}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
+function loadFen(fen){try{stopDailyOpponent();dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();render();analysePosition()}catch{toast('Could not load this saved position.')}}
 document.querySelectorAll('[data-go-analysis]').forEach(b=>b.addEventListener('click',()=>showPage('analysis')));document.querySelectorAll('[data-save-current]').forEach(b=>b.addEventListener('click',saveCurrentPosition));
 
 function enterChesslab(){
