@@ -1357,139 +1357,35 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 
 /* #9 Snappier Eval Bar transition */
 .eval-rail-fill{transition:height .22s cubic-bezier(.22,.75,.25,1)!important}
-/* Subtle self-drawing Indian paisley (boteh) ink backdrop across all pages */
-.paisley-backdrop{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
-.home-screen{background:transparent!important;z-index:1!important}
+/* Authentic Cocoa & Caramel block-print paisley pattern softly emerging around the corners & outer edges */
+.paisley-backdrop{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background-image:url('assets/paisley-pattern.png');
+  background-size:460px auto;
+  background-repeat:repeat;
+  background-position:center center;
+  opacity:0;
+  -webkit-mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,transparent 36%,rgba(0,0,0,.55) 70%,#000 100%);
+  mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,transparent 36%,rgba(0,0,0,.55) 70%,#000 100%);
+  will-change:opacity,transform;
+  animation:paisley-emerge 12s cubic-bezier(.35,.05,.25,1) infinite;
+}
+.home-screen{z-index:1!important;background:transparent!important}
 .home-screen > .home-center{position:relative;z-index:2}
 .app{position:relative;z-index:1}
-.paisley-backdrop svg{width:100%;height:100%;display:block}
-.paisley-group .ps-outer,.paisley-group .ps-inner,.paisley-group .ps-core,.paisley-group .ps-stem{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
-.paisley-group .ps-outer{stroke:#E6C5A7;stroke-width:1.1;opacity:.19}
-.paisley-group .ps-inner{stroke:#C69A61;stroke-width:.8;opacity:.16}
-.paisley-group .ps-core{stroke:#B07D52;stroke-width:.75;opacity:.18}
-.paisley-group .ps-stem{stroke:#8F6444;stroke-width:.72;opacity:.16}
-.paisley-group .ps-dot{fill:#F2EAE0;opacity:0;animation:paisley-dot 18s ease-in-out infinite}
-.paisley-group{animation:paisley-drift 22s ease-in-out infinite alternate}
-.paisley-group .ps-outer{animation:paisley-draw 18s cubic-bezier(.45,.05,.25,1) infinite}
-.paisley-group .ps-inner{animation:paisley-draw-inner 18s cubic-bezier(.45,.05,.25,1) infinite}
-.paisley-group .ps-core,.paisley-group .ps-stem{animation:paisley-draw-core 18s cubic-bezier(.45,.05,.25,1) infinite}
-.paisley-p2,.paisley-p2 .ps-outer,.paisley-p2 .ps-inner,.paisley-p2 .ps-core,.paisley-p2 .ps-stem,.paisley-p2 .ps-dot{animation-delay:-2.5s}
-.paisley-p3,.paisley-p3 .ps-outer,.paisley-p3 .ps-inner,.paisley-p3 .ps-core,.paisley-p3 .ps-stem,.paisley-p3 .ps-dot{animation-delay:-5s}
-.paisley-p4,.paisley-p4 .ps-outer,.paisley-p4 .ps-inner,.paisley-p4 .ps-core,.paisley-p4 .ps-stem,.paisley-p4 .ps-dot{animation-delay:-7.5s}
-.paisley-p5,.paisley-p5 .ps-outer,.paisley-p5 .ps-inner,.paisley-p5 .ps-core,.paisley-p5 .ps-stem,.paisley-p5 .ps-dot{animation-delay:-10s}
-.paisley-p6,.paisley-p6 .ps-outer,.paisley-p6 .ps-inner,.paisley-p6 .ps-core,.paisley-p6 .ps-stem,.paisley-p6 .ps-dot{animation-delay:-12.5s}
-.paisley-p7,.paisley-p7 .ps-outer,.paisley-p7 .ps-inner,.paisley-p7 .ps-core,.paisley-p7 .ps-stem,.paisley-p7 .ps-dot{animation-delay:-15s}
-.paisley-p8,.paisley-p8 .ps-outer,.paisley-p8 .ps-inner,.paisley-p8 .ps-core,.paisley-p8 .ps-stem,.paisley-p8 .ps-dot{animation-delay:-1.2s}
-.paisley-p9,.paisley-p9 .ps-outer,.paisley-p9 .ps-inner,.paisley-p9 .ps-core,.paisley-p9 .ps-stem,.paisley-p9 .ps-dot{animation-delay:-4s}
-.paisley-p10,.paisley-p10 .ps-outer,.paisley-p10 .ps-inner,.paisley-p10 .ps-core,.paisley-p10 .ps-stem,.paisley-p10 .ps-dot{animation-delay:-6.5s}
-.paisley-p11,.paisley-p11 .ps-outer,.paisley-p11 .ps-inner,.paisley-p11 .ps-core,.paisley-p11 .ps-stem,.paisley-p11 .ps-dot{animation-delay:-9s}
-.paisley-p12,.paisley-p12 .ps-outer,.paisley-p12 .ps-inner,.paisley-p12 .ps-core,.paisley-p12 .ps-stem,.paisley-p12 .ps-dot{animation-delay:-11.5s}
-.paisley-p13,.paisley-p13 .ps-outer,.paisley-p13 .ps-inner,.paisley-p13 .ps-core,.paisley-p13 .ps-stem,.paisley-p13 .ps-dot{animation-delay:-14s}
-.paisley-p14,.paisley-p14 .ps-outer,.paisley-p14 .ps-inner,.paisley-p14 .ps-core,.paisley-p14 .ps-stem,.paisley-p14 .ps-dot{animation-delay:-16.5s}
-@keyframes paisley-draw{
-  0%{stroke-dashoffset:1;opacity:0}
-  10%{opacity:.14}
-  38%{stroke-dashoffset:0;opacity:.14}
-  72%{stroke-dashoffset:0;opacity:.11}
-  92%{stroke-dashoffset:0;opacity:0}
-  100%{stroke-dashoffset:1;opacity:0}
-}
-@keyframes paisley-draw-inner{
-  0%,14%{stroke-dashoffset:1;opacity:0}
-  24%{opacity:.10}
-  50%{stroke-dashoffset:0;opacity:.10}
-  74%{stroke-dashoffset:0;opacity:.08}
-  92%{stroke-dashoffset:0;opacity:0}
-  100%{stroke-dashoffset:1;opacity:0}
-}
-@keyframes paisley-draw-core{
-  0%,26%{stroke-dashoffset:1;opacity:0}
-  36%{opacity:.11}
-  58%{stroke-dashoffset:0;opacity:.11}
-  76%{stroke-dashoffset:0;opacity:.08}
-  92%{stroke-dashoffset:0;opacity:0}
-  100%{stroke-dashoffset:1;opacity:0}
-}
-@keyframes paisley-dot{
-  0%,36%{opacity:0}
-  50%,72%{opacity:.14}
-  92%,100%{opacity:0}
-}
-@keyframes paisley-drift{
-  from{transform:translate3d(0,0,0)}
-  to{transform:translate3d(0,-8px,0)}
+@keyframes paisley-emerge{
+  0%{opacity:.02;transform:scale(1.03)}
+  38%{opacity:.16;transform:scale(1)}
+  68%{opacity:.13;transform:scale(1.008)}
+  100%{opacity:.02;transform:scale(1.03)}
 }
 @media(prefers-reduced-motion:reduce){
-  .paisley-group,.paisley-group path,.paisley-group circle{animation:none!important;stroke-dashoffset:0!important}
-  .paisley-group .ps-outer{opacity:.09}
-  .paisley-group .ps-inner,.paisley-group .ps-core,.paisley-group .ps-stem{opacity:.06}
-  .paisley-group .ps-dot{opacity:.08}
+  .paisley-backdrop{animation:none!important;opacity:.10!important;transform:none!important}
 }
 </style>
 </head>
 <body class="dark-mode">
-<div class="paisley-backdrop" id="paisleyBackdrop" aria-hidden="true">
-  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <g id="botehMotif">
-        <!-- Long sweeping Kashmiri S-curve boteh outer silhouette curling tightly into a spiral hook -->
-        <path class="ps-outer" pathLength="1" d="M 0,68 C 36,68 58,40 56,4 C 54,-28 32,-48 16,-68 C 2,-86 -4,-106 10,-116 C 22,-124 38,-116 36,-102 C 34,-91 22,-88 18,-96 C 16,-101 20,-106 24,-104"/>
-        <!-- Left inner sweep closing back into the rounded belly -->
-        <path class="ps-outer" pathLength="1" d="M 0,68 C -34,68 -52,42 -48,10 C -44,-22 -24,-40 -12,-58 C -2,-74 -16,-98 2,-114"/>
-        <!-- Scalloped feathered lace fringe hugging the right & bottom outer curve -->
-        <path class="ps-inner" pathLength="1" d="M 2,76 C 9,74 11,81 18,75 C 25,70 28,77 35,70 C 42,63 45,69 51,60 C 57,51 61,56 64,45 C 66,35 71,38 68,26 C 65,15 70,16 65,4 C 60,-8 65,-9 57,-20 C 50,-30 55,-34 45,-44 C 36,-54 40,-59 30,-68 C 21,-76 24,-83 16,-90"/>
-        <!-- Inner double contour echo following the curved tail -->
-        <path class="ps-inner" pathLength="1" d="M 0,55 C 26,55 43,33 42,4 C 41,-22 21,-40 8,-58 C -2,-74 -4,-91 6,-102 C 14,-110 26,-106 25,-98"/>
-        <path class="ps-inner" pathLength="1" d="M 0,55 C -24,55 -38,34 -35,8 C -32,-18 -14,-34 -3,-51"/>
-        <!-- Blooming 6-petal Kashmiri rosette flower nestled in the paisley belly -->
-        <path class="ps-core" pathLength="1" d="M 0,24 C -6,14 -6,4 0,-2 C 6,4 6,14 0,24 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,24 C 10,18 18,12 20,4 C 12,4 4,10 0,24 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,24 C 12,26 20,26 24,20 C 18,14 10,16 0,24 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,24 C 4,34 6,42 0,46 C -6,42 -4,34 0,24 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,24 C -12,26 -20,26 -24,20 C -18,14 -10,16 0,24 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,24 C -10,18 -18,12 -20,4 C -12,4 -4,10 0,24 Z"/>
-        <!-- Leafy climbing stem rising into the curved tail -->
-        <path class="ps-stem" pathLength="1" d="M 1,-2 C 4,-16 10,-28 8,-44 C 6,-56 0,-66 2,-76"/>
-        <path class="ps-stem" pathLength="1" d="M 6,-18 C 16,-22 24,-26 27,-34 M 5,-18 C -4,-22 -10,-28 -11,-35 M 8,-36 C 17,-40 22,-46 23,-52 M 7,-36 C -2,-40 -6,-46 -6,-52"/>
-        <!-- Beaded pearls tracing the inner belly & curling hook -->
-        <circle class="ps-dot" cx="0" cy="24" r="2.8"/>
-        <circle class="ps-dot" cx="0" cy="-8" r="1.8"/>
-        <circle class="ps-dot" cx="22" cy="-2" r="1.8"/>
-        <circle class="ps-dot" cx="-22" cy="-2" r="1.8"/>
-        <circle class="ps-dot" cx="30" cy="26" r="1.8"/>
-        <circle class="ps-dot" cx="-30" cy="26" r="1.8"/>
-        <circle class="ps-dot" cx="18" cy="48" r="1.7"/>
-        <circle class="ps-dot" cx="-18" cy="48" r="1.7"/>
-        <circle class="ps-dot" cx="24" cy="-104" r="2.2"/>
-      </g>
-      <g id="blossomMotif">
-        <!-- Small floating 6-petal Kashmiri floral accent -->
-        <path class="ps-core" pathLength="1" d="M 0,0 C -5,-8 -5,-18 0,-22 C 5,-18 5,-8 0,0 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,0 C 9,-3 16,-9 18,-15 C 12,-14 4,-9 0,0 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,0 C 10,4 18,4 22,0 C 18,-5 9,-5 0,0 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,0 C 5,8 5,18 0,22 C -5,18 -5,8 0,0 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,0 C -10,4 -18,4 -22,0 C -18,-5 -9,-5 0,0 Z"/>
-        <path class="ps-core" pathLength="1" d="M 0,0 C -9,-3 -16,-9 -18,-15 C -12,-14 -4,-9 0,0 Z"/>
-        <circle class="ps-dot" cx="0" cy="0" r="2.4"/>
-      </g>
-    </defs>
-    <!-- Ornate Kashmiri paisleys + delicate blossoms framing the margins -->
-    <g class="paisley-group paisley-p1" transform="translate(108,165) rotate(-24) scale(0.72)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p2" transform="translate(268,118) rotate(48) scale(0.46)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p3" transform="translate(1332,170) rotate(22) scale(0.74)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p4" transform="translate(1172,115) rotate(-35) scale(0.48)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p5" transform="translate(92,475) rotate(78) scale(0.56)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p6" transform="translate(1352,470) rotate(-78) scale(0.56)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p7" transform="translate(115,755) rotate(148) scale(0.74)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p8" transform="translate(278,792) rotate(22) scale(0.48)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p9" transform="translate(1328,750) rotate(-146) scale(0.76)"><use href="#botehMotif"/></g>
-    <g class="paisley-group paisley-p10" transform="translate(1165,788) rotate(-28) scale(0.46)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p11" transform="translate(500,88) rotate(12) scale(0.46)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p12" transform="translate(940,92) rotate(-15) scale(0.44)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p13" transform="translate(515,822) rotate(18) scale(0.44)"><use href="#blossomMotif"/></g>
-    <g class="paisley-group paisley-p14" transform="translate(928,818) rotate(-14) scale(0.46)"><use href="#blossomMotif"/></g>
-  </svg>
-</div>
+<div class="paisley-backdrop" id="paisleyBackdrop" aria-hidden="true"></div>
 
 <section id="homeScreen" class="home-screen" aria-label="chatranj welcome">
   <div class="home-grain" aria-hidden="true"></div>
