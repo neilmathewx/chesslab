@@ -1253,6 +1253,26 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .best-compare-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(182,138,105,.10);border:1px solid var(--line);font:600 10.5px 'JetBrains Mono',monospace;margin:8px 0 4px}
 .best-compare-strip .cmp-played{color:#E08A80}
 .best-compare-strip .cmp-best{color:#7FC49E}
+
+/* #8 Larger crisp glyph/SVG inside same-size classification circles */
+.square-badge{font-size:13.5px!important;font-weight:900!important;line-height:1!important}
+.square-badge svg{width:14px!important;height:14px!important}
+.mv-badge{font-size:11.5px!important;font-weight:900!important}
+.mv-badge svg{width:13px!important;height:13px!important}
+
+/* #7 Color-coded origin & destination squares matching badge classification */
+.square.rv-sq-brilliant{box-shadow:inset 0 0 0 999px rgba(38,198,218,.28)!important}
+.square.rv-sq-great{box-shadow:inset 0 0 0 999px rgba(92,156,230,.28)!important}
+.square.rv-sq-best,.square.rv-sq-excellent{box-shadow:inset 0 0 0 999px rgba(106,176,76,.26)!important}
+.square.rv-sq-good{box-shadow:inset 0 0 0 999px rgba(132,174,104,.22)!important}
+.square.rv-sq-book{box-shadow:inset 0 0 0 999px rgba(198,154,97,.28)!important}
+.square.rv-sq-forced{box-shadow:inset 0 0 0 999px rgba(155,168,140,.22)!important}
+.square.rv-sq-inaccuracy{box-shadow:inset 0 0 0 999px rgba(241,196,15,.26)!important}
+.square.rv-sq-mistake{box-shadow:inset 0 0 0 999px rgba(230,126,34,.28)!important}
+.square.rv-sq-miss,.square.rv-sq-blunder{box-shadow:inset 0 0 0 999px rgba(231,76,60,.30)!important}
+
+/* #9 Snappier Eval Bar transition */
+.eval-rail-fill{transition:height .22s cubic-bezier(.22,.75,.25,1)!important}
 </style>
 </head>
 <body class="dark-mode">
@@ -1804,7 +1824,8 @@ function updateEvalRail(whiteCp, mate, force=false){
     wp=mate>0?100:0;
     txt=(mate>0?'M':'-M')+Math.abs(mate);
   }else if(Number.isFinite(whiteCp)){
-    wp=Math.max(3,Math.min(97,cpToWinProb(whiteCp)));
+    // Sharper sigmoid so even small +/-0.4 pawn shifts visibly move the Eval Bar on each move
+    wp=Math.max(3,Math.min(97,50+50*(2/(1+Math.exp(-0.0052*whiteCp))-1)));
     const pawns=whiteCp/100;
     txt=(pawns>0?'+':'')+pawns.toFixed(1);
     if(Math.abs(pawns)<0.05)txt='0.0';
@@ -2182,7 +2203,7 @@ function evalPositionWhiteCp(worker, fen, depth=9){
         mate:pv1&&pv1.mate!==undefined?(turn==='w'?pv1.mate:-pv1.mate):undefined
       });
     };
-    const timer=setTimeout(()=>{try{worker.postMessage('stop');}catch{}done();},1500);
+    const timer=setTimeout(()=>{try{worker.postMessage('stop');}catch{}done();},2000);
     worker.onmessage=e=>{
       if(finished)return;
       const s=String(e.data||'');
@@ -2196,45 +2217,99 @@ function evalPositionWhiteCp(worker, fen, depth=9){
       }
     };
     worker.postMessage('position fen '+fen);
-    worker.postMessage('go movetime 180');
+    worker.postMessage('go movetime 280');
   });
 }
-function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFen, afterFen, seqSoFar, prevLoss, playerElo}){
-  if(legalCount===1)return 'forced';
-  // Check book openings first (up to ply 12) so theory moves are never labeled Great/Best
-  if(ply<=12&&BOOK_OPENINGS.has(seqSoFar))return 'book';
-  const sign=color==='w'?1:-1;
-  const bestForMover=prevEval.whiteCp*sign;
-  const playedForMover=nextEval.whiteCp*sign;
-  const cpLoss=Math.max(0,bestForMover-playedForMover);
-  const secondForMover=prevEval.secondWhiteCp!==null?prevEval.secondWhiteCp*sign:null;
-  const gapToSecond=secondForMover!==null?Math.max(0,bestForMover-secondForMover):0;
-  const isTopMove=prevEval.bestSan&&san.replace(/[+#!?]/g,'')===prevEval.bestSan.replace(/[+#!?]/g,'');
-
-  // Rating-aware Chess.com-style Brilliant (!!):
-  // Must be a TRUE material sacrifice (>= 2 points net loss on the board),
-  // sound top engine move, and NOT already completely crushing beforehand.
+async function isMasterBookMove(beforeFen, san){
+  const clean=String(san||'').replace(/[+#!?]/g,'');
+  if(!clean)return false;
+  // 1) Try our serverless opening explorer endpoint
+  try{
+    const r=await fetch(`/api/openings?fen=${encodeURIComponent(beforeFen)}&db=masters`);
+    if(r.ok){
+      const d=await r.json();
+      if(Array.isArray(d.moves)&&d.moves.some(m=>String(m.san||'').replace(/[+#!?]/g,'')===clean&&(m.games||0)>=1))return true;
+      if(Array.isArray(d.moves)&&d.moves.length>0)return false;
+    }
+  }catch{}
+  // 2) Direct browser CORS fallback
+  try{
+    const dr=await fetch(`https://explorer.lichess.ovh/masters?fen=${encodeURIComponent(beforeFen)}&moves=12`,{headers:{Accept:'application/json'}});
+    if(dr.ok){
+      const dd=await dr.json();
+      return Array.isArray(dd.moves)&&dd.moves.some(m=>String(m.san||'').replace(/[+#!?]/g,'')===clean&&((m.white||0)+(m.draws||0)+(m.black||0))>=1);
+    }
+  }catch{}
+  return false;
+}
+function isOfferedPieceSacrifice(beforeFen, afterFen, color, toSq){
+  const vals={p:1,n:3,b:3,r:5,q:9,k:0};
+  // Immediate net material loss on board (>= 2 points)
   const matBefore=materialTotal(beforeFen,color);
   const matAfter=materialTotal(afterFen,color);
   const oppBefore=materialTotal(beforeFen,color==='w'?'b':'w');
   const oppAfter=materialTotal(afterFen,color==='w'?'b':'w');
-  const netMatDelta=(matAfter-oppAfter)-(matBefore-oppBefore);
-  const isTrueSacrifice=netMatDelta<=-2;
-  const elo=Number.isFinite(playerElo)?playerElo:1800;
-  const brMaxLoss=elo<1200?20:elo<1800?12:8;
-  const brMinEval=elo<1200?25:elo<1800?45:60;
-  const brMaxBefore=elo<1200?750:elo<1800?680:620;
+  if((matAfter-oppAfter)-(matBefore-oppBefore)<=-2)return true;
+  // Or offered sacrifice: moved piece (value >= 3) left en prise on toSq
+  if(!toSq)return false;
+  try{
+    const g=new Chess(afterFen);
+    const moved=g.get(toSq);
+    if(!moved||moved.color!==color||(vals[moved.type]||0)<3)return false;
+    const opp=color==='w'?'b':'w';
+    const oppMoves=g.moves({verbose:true});
+    const capturesTo=oppMoves.filter(m=>m.to===toSq&&m.color===opp);
+    if(!capturesTo.length)return false;
+    const cheapestAttacker=Math.min(...capturesTo.map(m=>vals[m.piece]||9));
+    // If opponent can take with a strictly cheaper piece (e.g. pawn takes knight/rook/queen), it's a sacrifice offer
+    if(cheapestAttacker<vals[moved.type])return true;
+    // Or if completely undefended after moving there
+    const defenders=g.moves({verbose:true});
+    // Temporarily flip turn to check defenders of toSq
+    const parts=afterFen.split(' ');parts[1]=color;
+    const gDef=new Chess(parts.join(' '));
+    const hasDef=gDef.attackers?gDef.attackers(toSq,color).length>0:defenders.some(m=>m.to===toSq);
+    if(!hasDef&&capturesTo.length>0)return true;
+  }catch{}
+  return false;
+}
+function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFen, afterFen, seqSoFar, isBookMove, prevEpLoss, playerElo, toSq}){
+  if(legalCount===1)return 'forced';
+  if(isBookMove)return 'book';
+  const sign=color==='w'?1:-1;
+  const bestForMover=prevEval.whiteCp*sign;
+  const playedForMover=nextEval.whiteCp*sign;
+  const epBefore=cpToWinProb(bestForMover)/100;
+  const epAfter=cpToWinProb(playedForMover)/100;
+  const epLoss=Math.max(0,epBefore-epAfter);
+  const secondForMover=prevEval.secondWhiteCp!==null?prevEval.secondWhiteCp*sign:null;
+  const epSecond=secondForMover!==null?cpToWinProb(secondForMover)/100:null;
+  const epGapToSecond=epSecond!==null?Math.max(0,epBefore-epSecond):0;
+  const isTopMove=prevEval.bestSan&&san.replace(/[+#!?]/g,'')===prevEval.bestSan.replace(/[+#!?]/g,'');
 
-  if(ply>6&&(isTopMove||cpLoss<=brMaxLoss)&&isTrueSacrifice&&playedForMover>=brMinEval&&bestForMover<brMaxBefore)return 'brilliant';
-  if(ply>6&&(isTopMove||cpLoss<=12)&&gapToSecond>=180&&playedForMover>=-30)return 'great';
-  if(isTopMove||cpLoss<=10)return 'best';
-  if(cpLoss<=25)return 'excellent';
-  if(cpLoss<=60)return 'good';
-  // Miss: opponent just blundered (prevLoss >= 200) and mover failed to seize a big advantage
-  if(prevLoss>=200&&bestForMover>=180&&cpLoss>=160)return 'miss';
-  if(cpLoss<=120)return 'inaccuracy';
-  if(cpLoss<=260)return 'mistake';
-  return 'blunder';
+  // Strict rating-aware Brilliant (!!): immediate OR offered piece sacrifice, near-top move, not crushing beforehand
+  const elo=Number.isFinite(playerElo)?playerElo:1800;
+  const brMaxEpLoss=elo<1200?0.025:elo<1800?0.015:0.01;
+  const brMinEpAfter=elo<1200?0.52:elo<1800?0.55:0.57;
+  const isSac=ply>6&&isOfferedPieceSacrifice(beforeFen,afterFen,color,toSq);
+  if(isSac&&(isTopMove||epLoss<=brMaxEpLoss)&&epAfter>=brMinEpAfter&&bestForMover<600)return 'brilliant';
+
+  // Great (!): only good move in a critical position
+  if(ply>6&&(isTopMove||epLoss<=0.015)&&epGapToSecond>=0.18&&epAfter>=0.42)return 'great';
+  // Best / Excellent / Good strictly by Expected Points Lost (ΔEP)
+  if(isTopMove||epLoss<=0.005)return 'best';
+  if(epLoss<=0.02)return 'excellent';
+  if(epLoss<=0.05)return 'good';
+  // Miss (✕): opponent just blundered/slipped (prevEpLoss >= 0.12) and mover failed to punish it
+  if(prevEpLoss>=0.12&&epLoss>=0.12)return 'miss';
+  // Inaccuracy (?!): minor precision loss without missing a huge opponent blunder
+  if(epLoss<0.12)return 'inaccuracy';
+  // Blunder (??): ONLY moves that almost immediately hand the game away
+  const allowsForcedMate=nextEval.mate!==undefined&&(nextEval.mate*sign)<0;
+  const collapsedWinToLoss=epBefore>=0.45&&epAfter<=0.22;
+  if(allowsForcedMate||epLoss>0.28||collapsedWinToLoss)return 'blunder';
+  // Mistake (?): serious but recoverable error
+  return 'mistake';
 }
 async function runFullGameReview(){
   if(gameReviewRunning)return;
@@ -2285,7 +2360,7 @@ async function runFullGameReview(){
       const m=arr.reduce((a,b)=>a+b,0)/arr.length;
       return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/arr.length);
     };
-    let prevLoss=0;
+    let prevEpLoss=0, stillInBook=true;
 
     for(let ply=1;ply<total;ply++){
       const beforeFen=history[ply-1],afterFen=history[ply];
@@ -2296,16 +2371,23 @@ async function runFullGameReview(){
       let from='',to='';
       try{const mv=gBefore.move(san);if(mv){from=mv.from;to=mv.to;}}catch{}
       const seqSoFar=sanHistory.slice(0,ply).map(s=>s.replace(/[+#!?]/g,'')).join(' ');
+      let isBookMove=false;
+      if(stillInBook&&ply<=22){
+        if(BOOK_OPENINGS.has(seqSoFar))isBookMove=true;
+        else isBookMove=await isMasterBookMove(beforeFen,san);
+        if(!isBookMove)stillInBook=false;
+      }
       const sign=color==='w'?1:-1;
       const wpBefore=cpToWinProb(evals[ply-1].whiteCp*sign);
       const wpAfter=cpToWinProb(evals[ply].whiteCp*sign);
       const wpLoss=Math.max(0,wpBefore-wpAfter);
+      const epLoss=wpLoss/100;
       const moveAcc=moveAccuracyFromWpLoss(wpLoss);
       const cpLoss=Math.max(0,(evals[ply-1].whiteCp-evals[ply].whiteCp)*sign);
       const label=classifyMove({
         ply,san,color,prevEval:evals[ply-1],nextEval:evals[ply],
-        legalCount,beforeFen,afterFen,seqSoFar,prevLoss,
-        playerElo:playerRatings[color]
+        legalCount,beforeFen,afterFen,seqSoFar,isBookMove,prevEpLoss,
+        playerElo:playerRatings[color],toSq:to
       });
       // Volatility weight over nearby positions (balanced/sharp positions weigh more than +/-8 endgames)
       const wStart=Math.max(0,ply-windowSize);
@@ -2321,7 +2403,7 @@ async function runFullGameReview(){
         oppElo:playerRatings[oppColor],
         plyCount:ply
       });
-      prevLoss=cpLoss;
+      prevEpLoss=epLoss;
       counts[color][label]=(counts[color][label]||0)+1;
       results.push({
         ply,san,color,from,to,label,cpLoss:Math.round(cpLoss),
@@ -2505,13 +2587,13 @@ function explainMoveClassification(rv){
   }else if(rv.label==='good'){
     s2=`A practical, steady move (${prevStr} → ${curStr}, −${loss}).${isHanging?' Keep an eye on that piece, though — it can be targeted.':''}`;
   }else if(rv.label==='inaccuracy'){
-    s2=`It drifts slightly (${prevStr} → ${curStr}, −${loss}), easing a bit of pressure on the opponent.`;
+    s2=`Playable, but slightly imprecise (${prevStr} → ${curStr}, −${loss}). It eases a little pressure without dropping a decisive tactic.`;
   }else if(rv.label==='mistake'){
-    s2=`That hands over meaningful ground (${prevStr} → ${curStr}, −${loss})${isHanging?` and leaves the ${mv?pieceWord[mv.piece]:'piece'} on ${mv?mv.to:'that square'} vulnerable`:''}.`;
+    s2=`A serious error that hands over meaningful ground (${prevStr} → ${curStr}, −${loss})${isHanging?` and leaves the ${mv?pieceWord[mv.piece]:'piece'} on ${mv?mv.to:'that square'} vulnerable`:''}. The game is still fightable, though.`;
   }else if(rv.label==='miss'){
-    s2=`The opponent had just slipped, and this misses a concrete winning chance (${prevStr} → ${curStr}, −${loss}).`;
+    s2=`Your opponent just gave you a big opening, and ${rv.san} let them off the hook (${prevStr} → ${curStr}, −${loss}).${rv.bestSan?` **${rv.bestSan}** punished it directly.`:''}`;
   }else if(rv.label==='blunder'){
-    s2=`That causes a sharp swing against ${mover} (${prevStr} → ${curStr}, −${loss})${isHanging?` — leaving the ${mv?pieceWord[mv.piece]:'piece'} dangerously exposed`:''}.`;
+    s2=`A decisive collapse that immediately hands the game over (${prevStr} → ${curStr}, −${loss})${isHanging?` — leaving the ${mv?pieceWord[mv.piece]:'piece'} dangerously exposed`:''}.`;
   }
 
   // Sentence 3: Concrete engine alternative when relevant
@@ -2884,7 +2966,7 @@ if(reviewGameBtn)reviewGameBtn.addEventListener('click',runFullGameReview);
 function squareName(file,rank){return 'abcdefgh'[file]+rank}
 function render(animatedMove=null){const board=$('board');const sourceRect=animatedMove?board.querySelector(`[data-square=\"${animatedMove.from}\"]`)?.getBoundingClientRect():null;board.innerHTML='';const files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
 const pieceNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
-for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(correctMoveSq===name){sq.classList.add('is-correct');const cb=document.createElement('span');cb.className='square-badge badge-correct';cb.textContent='✓';cb.title='Correct move';sq.appendChild(cb);}if(hintHighlightSq===name)sq.classList.add('hint-origin');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()&&gameReviewResults[cursor].to===name&&piece){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
+for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(correctMoveSq===name){sq.classList.add('is-correct');const cb=document.createElement('span');cb.className='square-badge badge-correct';cb.textContent='✓';cb.title='Correct move';sq.appendChild(cb);}if(hintHighlightSq===name)sq.classList.add('hint-origin');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta&&(rv.from===name||rv.to===name))sq.classList.add('rv-sq-'+rv.label);if(rv&&meta&&rv.to===name&&piece){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
 if(animatedMove&&sourceRect){const destination=board.querySelector(`[data-square=\"${animatedMove.to}\"] .piece`);const targetRect=board.querySelector(`[data-square=\"${animatedMove.to}\"]`)?.getBoundingClientRect();if(destination&&targetRect){const dx=sourceRect.left-targetRect.left,dy=sourceRect.top-targetRect.top;destination.animate([{transform:`translate(${dx}px,${dy}px) scale(.96)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'})}}
 if(animatedMove&&game.isCheck()){const mate=game.isCheckmate(),kingColor=game.turn();let kingAt=null;for(let r=0;r<8&&!kingAt;r++)for(let f=0;f<8;f++){const name=squareName(f,8-r),piece=game.get(name);if(piece?.type==='k'&&piece.color===kingColor){kingAt=name;break}}const kingCell=kingAt&&board.querySelector(`[data-square=\"${kingAt}\"]`);board.classList.remove('check-feedback','mate-feedback');void board.offsetWidth;board.classList.add(mate?'mate-feedback':'check-feedback');if(kingCell){kingCell.classList.add(mate?'mate-flash':'check-flash');setTimeout(()=>kingCell.classList.remove('check-flash','mate-flash'),1000)}setTimeout(()=>board.classList.remove('check-feedback','mate-feedback'),1000)}
 if($('topPlayerDot')){const topC=flipped?'w':'b',botC=flipped?'b':'w';$('topPlayerDot').textContent=flipped?'♔':'♚';$('topPlayerName').textContent=playerNames[topC]|| (flipped?'white':'black');$('topPlayerRole').textContent=flipped?'white':'black';$('botPlayerDot').textContent=flipped?'♚':'♔';$('botPlayerName').textContent=playerNames[botC]|| (flipped?'black':'white');$('botPlayerRole').textContent=flipped?'black':'white';}
@@ -2912,7 +2994,7 @@ function renderMoveGrid(){
   }));
 }
 renderMoveGrid();document.querySelectorAll('.boardcoords span').forEach((el,i)=>el.textContent='abcdefgh'[flipped?7-i:i]);
-$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');const curEvalFenKey=game.fen()+'|'+flipped;if(curEvalFenKey!==window.__lastRenderEvalFen){window.__lastRenderEvalFen=curEvalFenKey;if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate,true);}else if(latestLines.has(1)&&activeFen===game.fen()){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate),true);}}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
+$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate,true);}else if(latestLines.has(1)&&activeFen===game.fen()){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate),true);}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
 function rememberPosition(){const arr=JSON.parse(localStorage.getItem('chesslabRecent')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-4).join(' ')||'starting position',date:new Date().toISOString()};const filtered=[item,...arr.filter(x=>x.fen!==item.fen)].slice(0,30);localStorage.setItem('chesslabRecent',JSON.stringify(filtered))}
 function promptPromotion(color){
   return new Promise(resolve=>{
