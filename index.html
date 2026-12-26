@@ -1208,10 +1208,22 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 body,.app,.sidebar,.content,.card,.board,.boardwrap,.home-screen{-webkit-user-select:none;user-select:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 
-/* #3 Equal-height Game Review cards */
+/* #3 Equal-height Game Review cards (#9 fix: start-aligned when scrolling games, center only empty state) */
 .gr-grid{align-items:stretch!important}
 .gr-card{display:flex!important;flex-direction:column!important;height:100%!important}
-.gr-account-list{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+.gr-account-list{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;scrollbar-width:thin;scrollbar-color:#5E4A3E transparent}
+.gr-account-list:has(.empty-state){justify-content:center!important}
+.gr-account-list::-webkit-scrollbar{width:6px}
+.gr-account-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
+
+/* #6 Tighten desktop layout so UI fits cleanly inside one viewport */
+@media(min-width:1051px){
+  .content{padding:18px 26px 22px!important}
+  .pagehead{margin-bottom:14px!important}
+  #page-analysis .boardcard{padding:14px 16px!important}
+  #page-analysis .boardwrap{max-width:min(100%,min(63vh,600px))!important}
+  #page-analysis .workspace{gap:16px!important}
+}
 
 /* #5 Remove empty gap above board controls when player labels hidden */
 #page-analysis.is-puzzle-mode .boardtop .player{display:none!important}
@@ -1267,16 +1279,16 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
 <div class="boardtop" style="margin:15px 0 0"><div class="player"><div class="playerdot" id="botPlayerDot">♔</div><div><b id="botPlayerName">white</b><small id="botPlayerRole">you</small></div></div><span class="turntag" id="moveCount">MOVE 1</span></div>
 <div class="retry-banner" id="retryBanner" hidden><div class="retry-meta"><small id="retryLabel">WHITE TO MOVE · ELO —</small><span id="retryDesc" hidden></span></div><div class="retry-btns"><button type="button" class="secondary" id="retryPrevBtn" title="Previous puzzle">←</button><button type="button" class="secondary" id="retryNextBtn" title="Next puzzle">→</button><button type="button" class="secondary" id="retryExitBtn">Exit</button></div></div>
-<div class="boardcontrols"><div class="controlgroup"><button class="iconbtn" id="backBtn" title="Undo move">↶</button><button class="iconbtn" id="forwardBtn" title="Redo move">↷</button><button class="iconbtn edit-mode-btn" id="editModeBtn" title="Play both sides in edit mode" aria-pressed="false" hidden>✎</button><button class="iconbtn" id="flipBtn" title="Flip board" aria-pressed="false">⇅</button><button class="iconbtn" id="copyFenBtn" title="Copy current FEN" aria-label="Copy current FEN">⧉</button><button class="iconbtn" id="copyPgnBtn" title="Copy game PGN" aria-label="Copy game PGN">⎙</button><button class="iconbtn" id="resetBtn" title="Restart puzzle">⟲</button><button class="iconbtn" id="clearBoardBtn" title="Reset to starting board" aria-label="Reset to starting board">✕</button><button class="iconbtn" id="savePositionBtn" title="Save position">☆</button><button class="iconbtn" id="loadDailyQuickBtn" title="Load today's daily puzzle" aria-label="Load today's daily puzzle">◷</button></div><span class="boardhint" id="boardHint" aria-live="polite">select a piece to see its legal moves</span></div></section>
+<div class="boardcontrols"><div class="controlgroup"><button class="iconbtn" id="backBtn" title="Undo move">↶</button><button class="iconbtn" id="forwardBtn" title="Redo move">↷</button><button class="iconbtn edit-mode-btn" id="editModeBtn" title="Play both sides in edit mode" aria-pressed="false" hidden>✎</button><button class="iconbtn" id="flipBtn" title="Flip board" aria-pressed="false">⇅</button><button class="iconbtn" id="soundToggleBtn" title="Toggle board sounds" aria-label="Toggle board sounds" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button><button class="iconbtn" id="resetBtn" title="Restart puzzle">⟲</button><button class="iconbtn" id="clearBoardBtn" title="Reset to starting board" aria-label="Reset to starting board">✕</button><button class="iconbtn" id="savePositionBtn" title="Save position">☆</button><button class="iconbtn" id="loadDailyQuickBtn" title="Load today's daily puzzle" aria-label="Load today's daily puzzle">◷</button></div><span class="boardhint" id="boardHint" aria-live="polite">Select a piece to see its legal moves.</span></div></section>
 <div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>position analysis</h2><div style="display:flex;align-items:center"><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div><div class="mpv-toggle" id="mpvToggle" title="number of engine lines"><button type="button" data-mpv="1">1L</button><button type="button" class="active" data-mpv="3">3L</button></div></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">the position is approximately equal</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
 <div class="bestmove"><div class="besttop"><strong id="bestMove">1. e4</strong><span class="tag" id="bestTag">ENGINE PICK</span></div><p id="bestText">A central pawn move. White takes space, opens lines for the queen and bishop, and creates options for rapid development.</p></div>
-<div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">Accuracy</button><button class="tab" data-rcard="1">Moves</button><button class="tab" data-rcard="2">Categories</button><button class="tab" data-rcard="3">Elo Graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">Evaluating…</small></div></div><div class="moves" id="tabContent"></div></section>
+<div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">Accuracy</button><button class="tab" data-rcard="1">Review</button><button class="tab" data-rcard="2">Moves</button><button class="tab" data-rcard="3">Elo Graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">Evaluating…</small></div></div><div class="moves" id="tabContent"></div></section>
 <section class="card explain"><h3 id="explainTitle">why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
-<div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>chess tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="coaching level" title="coaching level"><option value="beginner">beginner</option><option value="club" selected>club</option><option value="advanced">advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
+<div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>Chess Tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="Coaching level" title="Coaching level"><option value="beginner">Beginner</option><option value="club" selected>Club</option><option value="advanced">Advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
 <p class="tutor-intro" hidden></p>
-<div class="tutor-prompts"><button type="button" data-tutor-prompt="give me a hint without revealing the solution">give me a hint</button><button type="button" data-tutor-prompt="check my last move — was it good, or did I miss something better?">check my last move</button><button type="button" data-tutor-prompt="what is the opponent's main threat right now?">what's the threat?</button><button type="button" data-tutor-prompt="what is the best move, and why?">explain best move</button></div>
-<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>let's understand this position.</b><p>ask about any position on the board. i'll explain the reasoning, not just name a move.</p></div></div></div>
-<form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="ask why a move works or fails…" aria-label="message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="send message">↗</button></form>
+<div class="tutor-prompts"><button type="button" data-tutor-prompt="Give me a hint without revealing the solution.">Give me a hint</button><button type="button" data-tutor-prompt="Check my last move — was it good, or did I miss something better?">Check my last move</button><button type="button" data-tutor-prompt="What is the opponent's main threat right now?">What’s the threat?</button><button type="button" data-tutor-prompt="What is the best move, and why?">Explain best move</button></div>
+<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>Let’s understand this position.</b><p>Ask about any position on the board. I’ll explain the reasoning, not just name a move.</p></div></div></div>
+<form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="Ask why a move works or fails…" aria-label="Message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="Send message">↗</button></form>
 <div class="tutor-foot" style="justify-content:flex-end"><button type="button" id="clearTutor">Clear chat</button></div>
 </aside>
 <aside class="card pz-side-card" id="puzzlesSideCard" aria-label="Puzzle setup">
@@ -1500,7 +1512,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <section class="card page-list" id="reviewHistoryCard" hidden></section>
 </div></section>
 <section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>saved positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
-<section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">saved locally</span><button class="primary" id="saveNote">save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
+<section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">Cloud synced</span><button class="primary" id="saveNote">Save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
 </main></div>
 <div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#tutor" data-page="tutor"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>Daily</span></a><a href="#puzzles" data-page="puzzles"><span class="navicon">◎</span><span>Puzzles</span></a><a href="#openings" data-page="openings"><span class="navicon">▤</span><span>Openings</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>Review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>Account</span></a></nav><div class="toast" id="toast"></div>
 <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -1559,9 +1571,28 @@ let game=new Chess(), history=[game.fen()], sanHistory=[], cursor=0, selected=nu
 let engine=null, engineReady=false, engineBusy=false, pendingFen=null, activeFen=null, latestLines=new Map();
 const $=id=>document.getElementById(id);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-// #17 Ensure sound effects are unlocked & enabled everywhere by default
-let soundsEnabled=true;
+// #17 Ensure sound effects are unlocked & enabled everywhere by default (#4 toggle persisted)
+let soundsEnabled=localStorage.getItem('chesslabSoundsEnabled')!=='0';
 ['pointerdown','keydown'].forEach(evt=>window.addEventListener(evt,()=>{try{getSfxContext();}catch{}},{once:true,passive:true}));
+function syncSoundToggleUI(){
+  const btn=$('soundToggleBtn');if(!btn)return;
+  btn.classList.toggle('sound-on',soundsEnabled);
+  btn.setAttribute('aria-pressed',String(soundsEnabled));
+  btn.title=soundsEnabled?'Mute board sounds':'Unmute board sounds';
+  btn.innerHTML=soundsEnabled
+    ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+    :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+}
+const soundToggleBtn=$('soundToggleBtn');
+if(soundToggleBtn){
+  syncSoundToggleUI();
+  soundToggleBtn.addEventListener('click',()=>{
+    soundsEnabled=!soundsEnabled;
+    localStorage.setItem('chesslabSoundsEnabled',soundsEnabled?'1':'0');
+    syncSoundToggleUI();
+    toast(soundsEnabled?'Board sounds enabled.':'Board sounds muted.');
+  });
+}
 let sfxCtx=null, sfxNoise=null;
 function getSfxContext(){
   const C=window.AudioContext||window.webkitAudioContext;
@@ -1746,7 +1777,7 @@ function renderArrows(){
     const bFrom=curRev.bestUci.slice(0,2),bTo=curRev.bestUci.slice(2,4);
     const originPiece=bFrom?game.get(bFrom):null;
     if(bFrom&&bTo&&bFrom!==bTo&&originPiece&&originPiece.color===curRev.color&&!rcArrows.some(a=>a.from===bFrom&&a.to===bTo)){
-      parts.push(buildArrowSvg(bFrom,bTo,'green',0.42));
+      parts.push(buildArrowSvg(bFrom,bTo,'green',0.85));
     }
   }
   // Progressive hint arrow (shown on 3rd hint click)
@@ -2573,7 +2604,7 @@ function renderReviewTab(panel){
     bodyHtml=buildEloWormSvg();
   }
 
-  const cardNames=['accuracy','moves','categories','elo graph'];
+  const cardNames=['Accuracy','Review','Moves','Elo Graph'];
   panel.innerHTML=`<div class="review-summary">${bodyHtml}<div class="card-deck-nav"><button type="button" class="secondary" id="deckPrevBtn">← ${cardNames[(activeReviewCard+3)%4]}</button><span>card ${activeReviewCard+1} / 4</span><button type="button" class="secondary" id="deckNextBtn">${cardNames[(activeReviewCard+1)%4]} →</button></div></div>`;
 
   const dp=$('deckPrevBtn'),dn=$('deckNextBtn');
@@ -3508,7 +3539,7 @@ function handleEngineMessage(line){if(typeof line!=='string')return;if(line==='u
 const info=line.match(/^info depth (\d+).*?multipv (\d+).*?score (cp|mate) (-?\d+).*? pv (.+)$/);if(info){const depth=+info[1],multipv=+info[2],kind=info[3],score=+info[4],pv=info[5].trim();const entry={depth,multipv,cp:kind==='cp'?score:score*100,mate:kind==='mate'?score:undefined,pv,pvSan:pvToSan(activeFen||game.fen(),pv),turn:(activeFen||game.fen()).split(' ')[1]};latestLines.set(multipv,entry);updateLineDisplay();return}
 if(line.startsWith('bestmove')){engineBusy=false;if(pendingFen){const next=pendingFen;pendingFen=null;startSearch(next);return}$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';const uci=line.split(/\s+/)[1];if(uci&&uci!=='(none)'&&!latestLines.size){$('bestMove').textContent=uciToSan(activeFen||game.fen(),uci);$('bestText').textContent='Stockfish has selected this move. Increase the search depth for a more detailed analysis.'}return}}
 function initEngine(){try{engine=new Worker('assets/engine/stockfish-19-lite-single.js');engine.onmessage=e=>handleEngineMessage(e.data);engine.onerror=e=>{$('engineStatus').textContent='ENGINE LOAD FAILED';$('enginePulse').style.background='#b96b68';$('bestText').textContent='Could not load the local Stockfish files. Check that both engine files are in assets/engine, then refresh.';toast('could not load local Stockfish files')};engine.postMessage('uci')}catch(e){$('engineStatus').textContent='ENGINE UNAVAILABLE';$('bestText').textContent='The browser could not start the Stockfish worker. Check that this page is running on localhost.'}}
-$('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode||dailySolveMode.source==='opening'||dailySolveMode.source==='trainer'||dailySolveMode.source==='daily'||dailySolveMode.source==='retry')return;puzzleEditMode=!puzzleEditMode;wrongMoveSq=null;correctMoveSq=null;if(puzzleEditMode){stopDailyOpponent();toast('Edit mode enabled.');}else{toast('Puzzle mode restored.');if(game.turn()!==dailySolveMode.userColor)scheduleDailyOpponent()}selected=null;targets=[];render()});$('backBtn').addEventListener('click',()=>{if(cursor>0){if(dailySolveMode){stopDailyOpponent();cursor--;game=new Chess(history[cursor]);selected=null;targets=[];wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition();return;}cursor--;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});$('forwardBtn').addEventListener('click',()=>{if(cursor<history.length-1){if(dailySolveMode){stopDailyOpponent();}cursor++;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();if(gameReviewSummary&&!gameReviewRunning&&activeReviewCard!==1)setActiveReviewCard(1);playSoundForPly(cursor);render({from:rv?.from,to:rv?.to});analysePosition()}});const clearBoardBtn=$('clearBoardBtn');
+$('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode||dailySolveMode.source==='opening'||dailySolveMode.source==='trainer'||dailySolveMode.source==='daily'||dailySolveMode.source==='retry')return;puzzleEditMode=!puzzleEditMode;wrongMoveSq=null;correctMoveSq=null;if(puzzleEditMode){stopDailyOpponent();toast('Edit mode enabled.');}else{toast('Puzzle mode restored.');if(game.turn()!==dailySolveMode.userColor)scheduleDailyOpponent()}selected=null;targets=[];render()});$('backBtn').addEventListener('click',()=>{if(cursor>0){if(dailySolveMode){stopDailyOpponent();const wasWrong=puzzleHintState==='wrong';cursor--;game=new Chess(history[cursor]);if(dailySolveMode.source==='opening'&&!wasWrong)puzzleStep=Math.max(0,Math.min(puzzleSolutionMoves.length,cursor));selected=null;targets=[];wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';puzzleEditMode=false;const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition();return;}cursor--;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});$('forwardBtn').addEventListener('click',()=>{if(cursor<history.length-1){if(dailySolveMode){stopDailyOpponent();}cursor++;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();if(gameReviewSummary&&!gameReviewRunning&&activeReviewCard!==1)setActiveReviewCard(1);playSoundForPly(cursor);render({from:rv?.from,to:rv?.to});analysePosition()}});const clearBoardBtn=$('clearBoardBtn');
 if(clearBoardBtn)clearBoardBtn.addEventListener('click',()=>{
   stopDailyOpponent();
   dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
@@ -3821,7 +3852,7 @@ function resetTutorChat(){hintHighlightSq=null;hintArrow=null;hintClickCount=0;h
   $('tutorSend').disabled=false;
   tutorHistory.length=0;
   $('tutorInput').value='';
-  $('tutorMessages').innerHTML='<div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>new puzzle, fresh start.</b><p>ask about this position. I will explain the reasoning, not just name a move.</p></div></div>';
+  $('tutorMessages').innerHTML='<div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>New puzzle, fresh start.</b><p>Ask about this position. I will explain the reasoning, not just name a move.</p></div></div>';
 }
 function getTutorEngineLine(fen){
   return new Promise(resolve=>{
@@ -4186,21 +4217,6 @@ async function deleteNoteFromCloud(cloudId){
   if(!currentSbUser||!cloudId)return;
   try{await sb.from('study_notes').delete().eq('id',cloudId);}catch{}
 }
-async function syncNotesFromCloud(){
-  if(!currentSbUser)return;
-  try{
-    const {data,error}=await sb.from('study_notes').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(100);
-    if(error||!data)return;
-    const local=getNotes();
-    const seenIds=new Set(data.map(r=>r.id));
-    const merged=[
-      ...data.map(r=>({id:'cloud-'+r.id,cloudId:r.id,title:r.title||'untitled entry',body:r.body||'',date:r.created_at})),
-      ...local.filter(x=>!x.cloudId||!seenIds.has(x.cloudId))
-    ].slice(0,150);
-    localStorage.setItem('chesslabNoteEntries',JSON.stringify(merged));
-    if(document.querySelector('#page-notes.active'))renderNotes();
-  }catch{}
-}
 async function logReviewHistoryToCloud(summary){
   if(!currentSbUser||!summary)return;
   try{
@@ -4262,8 +4278,64 @@ async function loadReviewHistory(){
   }
 }
 
-// Independent study-log entries.
-let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const target=getNotes().find(x=>x.id===b.dataset.deleteNote);const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(target?.cloudId)deleteNoteFromCloud(target.cloudId);if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent=currentSbUser?'new entry · cloud sync on':'new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now());const prev=notes.find(n=>n.id===id);const entry={id,cloudId:prev?.cloudId||null,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));pushNoteToCloud(entry);renderNotes();clearNoteEditor();$('noteStatus').textContent=currentSbUser?'saved & synced to cloud':'saved locally'});
+// Cloud-only Study Notes (Supabase public.study_notes — no localStorage persistence)
+let cloudNotesCache=[], activeNoteId=null;
+function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getNotes(){return cloudNotesCache;}
+async function syncNotesFromCloud(){
+  if(!currentSbUser){cloudNotesCache=[];if(document.querySelector('#page-notes.active'))renderNotes();return;}
+  try{
+    const {data,error}=await sb.from('study_notes').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(150);
+    if(error||!data)return;
+    cloudNotesCache=data.map(r=>({id:r.id,cloudId:r.id,title:r.title||'Untitled entry',body:r.body||'',date:r.created_at}));
+    if(document.querySelector('#page-notes.active'))renderNotes();
+  }catch{}
+}
+function renderNotes(){
+  const log=$('notesLog');if(!log)return;
+  const count=$('noteEntryCount');
+  if(!currentSbUser){
+    if(count)count.textContent='Sign in required';
+    if($('noteStatus'))$('noteStatus').textContent='Sign in to save notes to the cloud.';
+    log.innerHTML='<div class="card note-entry empty-note"><p>Sign in to view and save your study notes in the cloud.</p></div>';
+    return;
+  }
+  const notes=cloudNotesCache;
+  if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');
+  if($('noteStatus')&&!activeNoteId)$('noteStatus').textContent='Cloud synced.';
+  log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">Edit</button><button class="secondary note-delete" data-delete-note="${n.id}">Delete</button></div><h3>${escapeHtml(n.title||'Untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>No entries yet. Create your first cloud study note.</p></div>';
+  log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=cloudNotesCache.find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='Editing entry…';}));
+  log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',async()=>{
+    const id=b.dataset.deleteNote;
+    await deleteNoteFromCloud(id);
+    cloudNotesCache=cloudNotesCache.filter(x=>x.id!==id);
+    if(activeNoteId===id)clearNoteEditor();
+    renderNotes();toast('Note deleted from cloud.');
+  }));
+}
+function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent=currentSbUser?'New entry · Cloud sync on.':'Sign in to save notes to the cloud.';}
+$('newNote').addEventListener('click',clearNoteEditor);
+$('saveNote').addEventListener('click',async()=>{
+  if(!currentSbUser){toast('Please sign in first to save study notes to the cloud.');return;}
+  const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();
+  if(!title&&!body){toast('Write a title or note first.');return;}
+  const btn=$('saveNote');btn.disabled=true;
+  try{
+    if(activeNoteId){
+      const {error}=await sb.from('study_notes').update({title:title||'Untitled entry',body}).eq('id',activeNoteId);
+      if(error)throw error;
+      const hit=cloudNotesCache.find(n=>n.id===activeNoteId);
+      if(hit){hit.title=title||'Untitled entry';hit.body=body;}
+    }else{
+      const {data,error}=await sb.from('study_notes').insert({user_id:currentSbUser.id,title:title||'Untitled entry',body,fen:''}).select('id,title,body,created_at').single();
+      if(error)throw error;
+      if(data)cloudNotesCache.unshift({id:data.id,cloudId:data.id,title:data.title||'Untitled entry',body:data.body||'',date:data.created_at});
+    }
+    renderNotes();clearNoteEditor();$('noteStatus').textContent='Saved to cloud.';toast('Note saved to cloud.');
+  }catch(err){
+    toast(err?.message||'Could not save note to cloud.');
+  }finally{btn.disabled=false;}
+});
 const pageNames={analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
 function showPage(name){
   const isTutorMode=(name==='tutor');
