@@ -1199,19 +1199,18 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   #page-daily .daily-feature{
     display:grid!important;
     grid-template-columns:minmax(380px,1.15fr) minmax(260px,.85fr)!important;
-    grid-template-rows:1fr auto auto auto auto auto auto 1fr!important;
+    grid-template-rows:auto!important;
     grid-template-areas:
-      "preview ."
       "preview meta"
       "preview title"
       "preview desc"
       "preview actions"
       "preview sol"
-      "preview credit"
-      "preview ."!important;
+      "preview credit"!important;
     column-gap:34px!important;
     row-gap:12px!important;
     align-items:center!important;
+    align-content:center!important;
   }
   #page-daily .daily-preview{grid-area:preview!important;margin:0!important;min-height:min(66vh,540px)!important;padding:14px!important}
   #page-daily .daily-preview img{max-height:min(64vh,520px)!important;width:100%!important;object-fit:contain!important}
