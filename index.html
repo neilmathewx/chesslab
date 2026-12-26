@@ -5615,9 +5615,12 @@ function enterChesslab(){
     if(!dailyPuzzle)loadDailyPuzzle();
   },430);
 }
-function returnToLanding(){
+function returnToLanding(skipHistory=false){
   const home=$('homeScreen'),app=$('app');
   if(!home||!app)return;
+  if(!skipHistory&&window.location.hash){
+    try{window.history.pushState(null,'',window.location.pathname+window.location.search);}catch{}
+  }
   app.style.display='none';
   home.style.display='';
   home.classList.remove('leaving');
@@ -5724,9 +5727,35 @@ document.querySelectorAll('[data-sidebar-toggle]').forEach(btn=>{
 });
 if($('pageBreadcrumb'))$('pageBreadcrumb').textContent='analysis studio';render();
 if(location.hash&&location.hash.slice(1)!=='analysis'&&pageNames[location.hash.slice(1)]){showPage(location.hash.slice(1))}
-window.addEventListener('hashchange',()=>{
+function syncRouteFromHash(){
   const raw=(location.hash||'').replace(/^#/,'');
-  if(!raw||raw.includes('access_token=')||raw.includes('error_description='))return;
-  if(pageNames[raw])showPage(raw);
-});
+  if(raw.includes('access_token=')||raw.includes('error_description='))return;
+  const home=$('homeScreen'),app=$('app');
+  if(!raw){
+    if(app&&app.style.display!=='none')returnToLanding(true);
+    return;
+  }
+  if(pageNames[raw]){
+    if(home&&home.style.display!=='none'){
+      home.style.display='none';
+      if(app)app.style.display='';
+      if(!engine)initEngine();
+    }
+    showPage(raw);
+  }
+}
+window.addEventListener('hashchange',syncRouteFromHash);
+window.addEventListener('popstate',syncRouteFromHash);
+// Direct deep-link (e.g. /#tutor, /#puzzles) opens the app directly; / stays on the landing page
+(function(){
+  const raw=(location.hash||'').replace(/^#/,'');
+  if(raw&&pageNames[raw]&&!raw.includes('access_token=')){
+    const home=$('homeScreen'),app=$('app');
+    if(home&&app){
+      home.style.display='none';
+      app.style.display='';
+      if(!engine)initEngine();
+    }
+  }
+})();
 </script></body></html>
