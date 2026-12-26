@@ -1363,7 +1363,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>Chess Tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="Coaching level" title="Coaching level"><option value="beginner">Beginner</option><option value="club" selected>Club</option><option value="advanced">Advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
 <p class="tutor-intro" hidden></p>
 <div class="tutor-prompts"><button type="button" data-tutor-prompt="Give me a hint without revealing the solution.">Give me a hint</button><button type="button" data-tutor-prompt="Check my last move — was it good, or did I miss something better?">Check my last move</button><button type="button" data-tutor-prompt="What is the opponent's main threat right now?">What’s the threat?</button><button type="button" data-tutor-prompt="What is the best move, and why?">Explain best move</button></div>
-<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>Let’s understand this position.</b><p>Ask about any position on the board. I’ll explain the reasoning, not just name a move.</p></div></div></div>
+<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>Let’s understand this position.</b></div></div></div>
 <form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="Ask why a move works or fails…" aria-label="Message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="Send message">↗</button></form>
 <div class="tutor-foot" style="justify-content:flex-end"><button type="button" id="clearTutor">Clear chat</button></div>
 </aside>
@@ -4346,7 +4346,7 @@ function resetTutorChat(){hintHighlightSq=null;hintArrow=null;hintClickCount=0;h
   $('tutorSend').disabled=false;
   tutorHistory.length=0;
   $('tutorInput').value='';
-  $('tutorMessages').innerHTML='<div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>New puzzle, fresh start.</b><p>Ask about this position. I will explain the reasoning, not just name a move.</p></div></div>';
+  $('tutorMessages').innerHTML='<div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>New puzzle, fresh start.</b></div></div>';
 }
 function getTutorEngineLine(fen){
   return new Promise(resolve=>{
