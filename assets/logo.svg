@@ -1,27 +1,31 @@
 <svg width="512" height="512" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="chesslab logo">
   <defs>
     <linearGradient id="bgFlow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3A2B24"/>
-      <stop offset="52%" stop-color="#281E1A"/>
-      <stop offset="100%" stop-color="#1C1411"/>
+      <stop offset="0%" stop-color="#3E2E26"/>
+      <stop offset="50%" stop-color="#281E1A"/>
+      <stop offset="100%" stop-color="#19120F"/>
     </linearGradient>
-    <radialGradient id="haloA" cx="0.24" cy="0.22" r="0.65">
-      <stop offset="0%" stop-color="#C69468" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#C69468" stop-opacity="0"/>
+    <radialGradient id="haloA" cx="0.24" cy="0.20" r="0.68">
+      <stop offset="0%" stop-color="#D49E6E" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#D49E6E" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="haloB" cx="0.82" cy="0.80" r="0.62">
-      <stop offset="0%" stop-color="#B68A69" stop-opacity="0.36"/>
+    <radialGradient id="haloB" cx="0.80" cy="0.82" r="0.65">
+      <stop offset="0%" stop-color="#B68A69" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#B68A69" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="lensGrad" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
-      <stop offset="0%" stop-color="#E6C39A"/>
-      <stop offset="48%" stop-color="#C69A61"/>
-      <stop offset="100%" stop-color="#9B6E4C"/>
+    <radialGradient id="centerGlow" cx="0.5" cy="0.52" r="0.42">
+      <stop offset="0%" stop-color="#E6C39A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#E6C39A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lensGrad" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#F0D0A8"/>
+      <stop offset="50%" stop-color="#C69A61"/>
+      <stop offset="100%" stop-color="#9A6D4A"/>
     </linearGradient>
-    <linearGradient id="kingGrad" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0%" stop-color="#FFF9F0"/>
-      <stop offset="55%" stop-color="#F0DEC8"/>
-      <stop offset="100%" stop-color="#D4B898"/>
+    <linearGradient id="kingGrad" x1="0.22" y1="0" x2="0.78" y2="1">
+      <stop offset="0%" stop-color="#FFFBF4"/>
+      <stop offset="48%" stop-color="#F0DFC9"/>
+      <stop offset="100%" stop-color="#CEB08E"/>
     </linearGradient>
     <clipPath id="tile">
       <rect x="0" y="0" width="120" height="120" rx="28"/>
@@ -29,19 +33,28 @@
   </defs>
 
   <g clip-path="url(#tile)">
+    <!-- Full-bleed smooth ambient Cocoa & Caramel gradient -->
     <rect x="0" y="0" width="120" height="120" fill="url(#bgFlow)"/>
     <rect x="0" y="0" width="120" height="120" fill="url(#haloA)"/>
     <rect x="0" y="0" width="120" height="120" fill="url(#haloB)"/>
+    <rect x="0" y="0" width="120" height="120" fill="url(#centerGlow)"/>
 
-    <!-- Focus lens ring (slightly wider & subtly lighter so the king commands the frame) -->
-    <circle cx="60" cy="60" r="41" fill="none" stroke="url(#lensGrad)" stroke-width="4.5" stroke-opacity="0.88"/>
-    <line x1="60" y1="10" x2="60" y2="23" stroke="url(#lensGrad)" stroke-width="4.5" stroke-linecap="round"/>
-    <line x1="60" y1="97" x2="60" y2="110" stroke="url(#lensGrad)" stroke-width="4.5" stroke-linecap="round"/>
-    <line x1="10" y1="60" x2="23" y2="60" stroke="url(#lensGrad)" stroke-width="4.5" stroke-linecap="round"/>
-    <line x1="97" y1="60" x2="110" y2="60" stroke="url(#lensGrad)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Smooth gradient Focus Lens Ring + N/S/E/W crosshair ticks -->
+    <circle cx="60" cy="60" r="41" fill="none" stroke="url(#lensGrad)" stroke-width="5"/>
+    <line x1="60" y1="9" x2="60" y2="23" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="60" y1="97" x2="60" y2="111" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="9" y1="60" x2="23" y2="60" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="97" y1="60" x2="111" y2="60" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
 
-    <!-- Bold, prominent gradient king crown -->
-    <path d="M51 35.5h18M60 27v24" stroke="url(#kingGrad)" stroke-width="6.6" stroke-linecap="round"/>
-    <path d="M33 82.5l6.6-29.5 20.4 12.5L80.4 53 87 82.5a5 5 0 0 1-4.9 6.1H37.9a5 5 0 0 1-4.9-6.1z" fill="url(#kingGrad)"/>
+    <!-- Classic prominent Staunton-style chess King piece -->
+    <!-- Cross finial -->
+    <path d="M54 29h12M60 23v14" stroke="url(#kingGrad)" stroke-width="5.2" stroke-linecap="round"/>
+    <!-- Rounded crown dome & body -->
+    <path d="M60 35.5c-8.5 0-15.5 5.4-16.5 13.3-.6 4.8 1.5 9.2 4.9 12.1L43.5 78h33l-4.9-17.1c3.4-2.9 5.5-7.3 4.9-12.1-1-7.9-8-13.3-16.5-13.3z" fill="url(#kingGrad)"/>
+    <!-- Sculpted collar band -->
+    <rect x="44" y="61" width="32" height="5" rx="2.5" fill="#2A1F1A" fill-opacity="0.28"/>
+    <!-- Wide sculpted base -->
+    <rect x="37" y="77" width="46" height="7" rx="3.5" fill="url(#kingGrad)"/>
+    <rect x="33" y="84.5" width="54" height="6.5" rx="3.25" fill="url(#kingGrad)"/>
   </g>
 </svg>
