@@ -1048,6 +1048,8 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 #page-analysis.mode-tutor .tutor-collapse{display:none!important}
 .google-auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;border-radius:11px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:700 13px 'Manrope',sans-serif;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,transform .16s ease}
 .google-auth-btn:hover{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 14%,var(--pale));transform:translateY(-1px)}
+.lichess-auth-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:600 13px 'Manrope',sans-serif;cursor:pointer;transition:border-color .16s ease,transform .16s ease}
+.lichess-auth-btn:hover{border-color:var(--navy);transform:translateY(-1px)}
 .auth-divider{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:var(--line)}
 .forgot-link{border:0;background:transparent;color:var(--muted);font:600 11px 'Manrope',sans-serif;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px;transition:color .16s ease}
@@ -1525,6 +1527,8 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="eyebrow" style="margin-bottom:6px">ONE QUICK STEP</div>
     <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">Welcome to chesslab</h2>
     <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.55">Link your Chess.com or Lichess username to finish setting up your chesslab account and unlock instant game reviews.</p>
+    <button type="button" class="lichess-auth-btn" id="onboardLichessOauthBtn" style="margin-bottom:10px"><span>♞</span><span>Connect with Lichess</span></button>
+    <div class="auth-divider" style="margin:6px 0 12px"><span>Or enter your username</span></div>
     <form id="clOnboardForm" class="gr-form">
       <label>CHESS PLATFORM</label>
       <div class="platform-switch" id="clOnboardPlatform">
@@ -1546,6 +1550,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
         <button type="button" class="platform-btn active" data-platform="chesscom">Chess.com</button>
         <button type="button" class="platform-btn" data-platform="lichess">Lichess</button>
       </div>
+      <button type="button" class="lichess-auth-btn" id="accountLichessOauthBtn" style="margin-top:8px"><span>♞</span><span>Connect with Lichess</span></button>
     </div>
     <form id="chesscomForm" class="cc-form" style="margin-top:6px">
       <input id="chesscomUsername" placeholder="chess.com username" autocomplete="off">
@@ -4996,6 +5001,93 @@ function syncAccountPlatformUI(plat){
   document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b.classList.toggle('active',b.dataset.platform===activePlatform));
   if($('chesscomUsername'))$('chesscomUsername').placeholder=activePlatform==='lichess'?'lichess username':'chess.com username';
 }
+// Lichess public OAuth 2.0 PKCE (zero client secret required)
+const LICHESS_CLIENT_ID='chesslab-studio';
+const LICHESS_PKCE_KEY='chesslabLichessPkce';
+function b64UrlEncode(buf){
+  const bytes=new Uint8Array(buf);
+  let bin='';
+  for(const b of bytes)bin+=String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function startLichessOAuth(){
+  try{
+    const rand=new Uint8Array(48);
+    crypto.getRandomValues(rand);
+    const verifier=b64UrlEncode(rand);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    const challenge=b64UrlEncode(digest);
+    const stateBytes=new Uint8Array(16);
+    crypto.getRandomValues(stateBytes);
+    const state=b64UrlEncode(stateBytes);
+    const redirectUri=window.location.origin+window.location.pathname;
+    sessionStorage.setItem(LICHESS_PKCE_KEY,JSON.stringify({verifier,state,redirectUri}));
+    const authUrl=`https://lichess.org/oauth?response_type=code&client_id=${encodeURIComponent(LICHESS_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirectUri)}&code_challenge_method=S256&code_challenge=${encodeURIComponent(challenge)}&state=${encodeURIComponent(state)}`;
+    window.location.href=authUrl;
+  }catch(err){
+    toast(err?.message||'Could not start Lichess sign-in.');
+  }
+}
+async function handleLichessOAuthCallback(){
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get('code');
+  const state=params.get('state');
+  if(!code||!state)return;
+  const savedRaw=sessionStorage.getItem(LICHESS_PKCE_KEY);
+  sessionStorage.removeItem(LICHESS_PKCE_KEY);
+  // Clean query params immediately so a refresh cannot replay the auth code
+  try{window.history.replaceState({},document.title,window.location.pathname+window.location.hash);}catch{}
+  if(!savedRaw)return;
+  let saved;
+  try{saved=JSON.parse(savedRaw);}catch{return;}
+  if(!saved||saved.state!==state){toast('Lichess sign-in could not be verified. Please try again.');return;}
+  try{
+    const body=new URLSearchParams({
+      grant_type:'authorization_code',
+      code,
+      code_verifier:saved.verifier,
+      redirect_uri:saved.redirectUri,
+      client_id:LICHESS_CLIENT_ID
+    });
+    const tRes=await fetch('https://lichess.org/api/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body
+    });
+    if(!tRes.ok)throw Error('Could not complete Lichess sign-in.');
+    const tData=await tRes.json();
+    if(!tData.access_token)throw Error('No access token returned from Lichess.');
+    const aRes=await fetch('https://lichess.org/api/account',{
+      headers:{Authorization:`Bearer ${tData.access_token}`}
+    });
+    if(!aRes.ok)throw Error('Could not read your Lichess profile.');
+    const acct=await aRes.json();
+    const uname=(acct.username||'').trim();
+    if(!uname)throw Error('Could not read your Lichess username.');
+    const session=getClSession();
+    if(session){
+      const links=getClLinks();
+      links[`sb:${session.id}`]={linkedPlatform:'lichess',linkedUsername:uname};
+      saveClLinks(links);
+      try{
+        const {data}=await sb.auth.updateUser({data:{linked_platform:'lichess',linked_username:uname}});
+        if(data?.user)currentSbUser=data.user;
+      }catch{}
+    }
+    clOnboardSkipped=false;
+    toast(`Connected Lichess account: ${uname}.`);
+    showPage('chesscom');
+    initChesscomView();
+    if(typeof initGameReviewView==='function')initGameReviewView();
+  }catch(err){
+    toast(err?.message||'Could not connect Lichess account.');
+  }
+}
+['onboardLichessOauthBtn','accountLichessOauthBtn'].forEach(id=>{
+  const b=$(id);
+  if(b)b.addEventListener('click',startLichessOAuth);
+});
+handleLichessOAuthCallback();
 let clOnboardPlat='chesscom', clOnboardSkipped=false;
 document.querySelectorAll('[data-onboard-plat]').forEach(b=>b.addEventListener('click',()=>{
   clOnboardPlat=b.dataset.onboardPlat;
