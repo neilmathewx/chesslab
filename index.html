@@ -1202,6 +1202,42 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 .solved-pop-card p{margin:0;font:600 10.5px 'JetBrains Mono',monospace;color:#C69A61;letter-spacing:.08em;text-transform:uppercase}
 .solved-pop-actions{display:flex;gap:10px;margin-top:8px}
 .solved-pop-actions button{padding:9px 16px!important;border-radius:10px!important;font-size:12px!important}
+
+/* Final 18-item polish batch */
+/* #9 Disable accidental text selection globally (keep inputs/textareas usable) */
+body,.app,.sidebar,.content,.card,.board,.boardwrap,.home-screen{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+
+/* #3 Equal-height Game Review cards */
+.gr-grid{align-items:stretch!important}
+.gr-card{display:flex!important;flex-direction:column!important;height:100%!important}
+.gr-account-list{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+
+/* #5 Remove empty gap above board controls when player labels hidden */
+#page-analysis.is-puzzle-mode .boardtop .player{display:none!important}
+#page-analysis.is-puzzle-mode .boardtop{justify-content:flex-end!important;margin:6px 0 4px!important;min-height:0!important}
+#page-analysis.is-puzzle-mode .boardcontrols{margin-top:8px!important}
+
+/* #11 Keep vertical Eval Bar visible during Openings while Puzzles stay spoiler-free */
+#page-analysis.is-opening-mode .eval-rail{display:flex!important}
+
+/* #6 Lock Daily Puzzle board position when revealing solution */
+@media(min-width:900px){
+  #page-daily .daily-feature{align-items:start!important}
+  #page-daily .daily-preview{align-self:start!important;position:sticky!important;top:24px!important}
+}
+
+/* #12 Interactive Elo Worm Graph scrubber & hover tooltip */
+.elo-worm-wrap{position:relative}
+.worm-hover-dot{pointer-events:none;transition:opacity .12s ease}
+.worm-tooltip{position:absolute;z-index:15;pointer-events:none;background:rgba(28,20,17,.94);border:1px solid rgba(230,195,154,.36);color:#F2EAE0;border-radius:8px;padding:5px 9px;font:600 10px 'JetBrains Mono',monospace;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,-115%);transition:opacity .14s ease}
+.worm-tooltip.show{opacity:1}
+
+/* #8 Openings Variations toggle & family cards */
+.op-mode-tabs{display:inline-flex;background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:4px}
+.op-mode-tabs button{border:0;background:transparent;color:var(--muted);font:700 11.5px 'Manrope',sans-serif;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.op-mode-tabs button.active{background:var(--navy);color:#241C19}
+.op-back-btn{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px}
 </style>
 </head>
 <body class="dark-mode">
@@ -1237,11 +1273,11 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 <div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">Accuracy</button><button class="tab" data-rcard="1">Moves</button><button class="tab" data-rcard="2">Categories</button><button class="tab" data-rcard="3">Elo Graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">Evaluating…</small></div></div><div class="moves" id="tabContent"></div></section>
 <section class="card explain"><h3 id="explainTitle">why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
 <div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>chess tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="coaching level" title="coaching level"><option value="beginner">beginner</option><option value="club" selected>club</option><option value="advanced">advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
-<p class="tutor-intro">ask about the position, check your last move, or request a progressive hint. grounded in live Stockfish SAN lines.</p>
+<p class="tutor-intro" hidden></p>
 <div class="tutor-prompts"><button type="button" data-tutor-prompt="give me a hint without revealing the solution">give me a hint</button><button type="button" data-tutor-prompt="check my last move — was it good, or did I miss something better?">check my last move</button><button type="button" data-tutor-prompt="what is the opponent's main threat right now?">what's the threat?</button><button type="button" data-tutor-prompt="what is the best move, and why?">explain best move</button></div>
 <div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>let's understand this position.</b><p>ask about any position on the board. i'll explain the reasoning, not just name a move.</p></div></div></div>
 <form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="ask why a move works or fails…" aria-label="message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="send message">↗</button></form>
-<div class="tutor-foot"><span>powered by Stockfish + AI</span><button type="button" id="clearTutor">clear chat</button></div>
+<div class="tutor-foot" style="justify-content:flex-end"><button type="button" id="clearTutor">Clear chat</button></div>
 </aside>
 <aside class="card pz-side-card" id="puzzlesSideCard" aria-label="Puzzle setup">
   <div>
@@ -1362,6 +1398,12 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   <section class="card" style="padding:18px">
     <div class="pz-controls">
       <div class="pz-row">
+        <div class="op-mode-tabs" id="opModeTabs">
+          <button type="button" class="active" data-op-view="all">All Openings</button>
+          <button type="button" data-op-view="variations">Variations</button>
+        </div>
+      </div>
+      <div class="pz-row">
         <input id="opSearchInput" class="op-search" placeholder="Search by opening name or ECO code (e.g. Najdorf, B90, London)…" autocomplete="off">
       </div>
       <div class="pz-row" id="opColorRow">
@@ -1412,7 +1454,6 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
       <input id="clNewPassInput" type="password" placeholder="new password (min 6 chars)" autocomplete="new-password" minlength="6" required>
       <div class="gr-actions" style="justify-content:flex-end;margin-top:6px"><button class="primary" type="submit" id="clResetSubmit">update password</button></div>
     </form>
-    <small class="cc-note">Your chesslab account uses Supabase Auth — never enter your Chess.com or Lichess password.</small>
   </section>
   <section class="card cc-connect" id="clOnboardingCard" hidden>
     <div class="eyebrow" style="margin-bottom:6px">ONE QUICK STEP</div>
@@ -1518,7 +1559,10 @@ let game=new Chess(), history=[game.fen()], sanHistory=[], cursor=0, selected=nu
 let engine=null, engineReady=false, engineBusy=false, pendingFen=null, activeFen=null, latestLines=new Map();
 const $=id=>document.getElementById(id);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-let soundsEnabled=true, sfxCtx=null, sfxNoise=null;
+// #17 Ensure sound effects are unlocked & enabled everywhere by default
+let soundsEnabled=true;
+['pointerdown','keydown'].forEach(evt=>window.addEventListener(evt,()=>{try{getSfxContext();}catch{}},{once:true,passive:true}));
+let sfxCtx=null, sfxNoise=null;
 function getSfxContext(){
   const C=window.AudioContext||window.webkitAudioContext;
   if(!C)return null;
@@ -1715,7 +1759,8 @@ function renderArrows(){
   }
   layer.innerHTML=parts.join('');
 }
-function updateEvalRail(whiteCp, mate){
+let lastEvalRailKey='';
+function updateEvalRail(whiteCp, mate, force=false){
   const rail=$('evalRail'),fill=$('evalRailFill'),lbl=$('evalRailLabel');
   if(!rail||!fill||!lbl)return;
   rail.classList.toggle('is-flipped',flipped);
@@ -1730,6 +1775,9 @@ function updateEvalRail(whiteCp, mate){
     txt=(pawns>0?'+':'')+pawns.toFixed(1);
     if(Math.abs(pawns)<0.05)txt='0.0';
   }
+  const key=`${game.fen()}|${flipped}|${txt}`;
+  if(!force&&key===lastEvalRailKey)return;
+  lastEvalRailKey=key;
   fill.style.height=wp.toFixed(1)+'%';
   lbl.textContent=txt;
   const whiteAhead=wp>=50;
@@ -2047,6 +2095,19 @@ function cpToWinProb(cp){
 }
 function evalPositionWhiteCp(worker, fen, depth=9){
   return new Promise(resolve=>{
+    try{
+      const chk=new Chess(fen);
+      if(chk.isCheckmate()){
+        // Side to move is checkmated -> the side that delivered mate wins (+1000 for White, -1000 for Black)
+        const whiteCp=chk.turn()==='b'?1000:-1000;
+        resolve({whiteCp,secondWhiteCp:null,bestUci:'',bestSan:'',pvSan:'',mate:chk.turn()==='b'?1:-1});
+        return;
+      }
+      if(chk.isStalemate()||chk.isDraw()){
+        resolve({whiteCp:0,secondWhiteCp:null,bestUci:'',bestSan:'',pvSan:'',mate:undefined});
+        return;
+      }
+    }catch{}
     const turn=(fen.split(' ')[1]==='b')?'b':'w';
     const lines=new Map();
     let bestUci='', finished=false;
@@ -2461,7 +2522,7 @@ function buildEloWormSvg(){
   const xTicks=[1,Math.ceil(maxMv/2),maxMv].filter((v,i,a)=>a.indexOf(v)===i).map(mv=>`<text x="${sx(mv).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">${mv}</text>`).join('');
   const curMv=cursor>0?Math.ceil(cursor/2):1;
   const curX=sx(Math.min(maxMv,Math.max(1,curMv))).toFixed(1);
-  return `<div class="elo-worm-wrap"><svg id="eloWormSvg" data-maxmv="${maxMv}" data-padl="${padL}" data-padr="${padR}" data-w="${W}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="wormGradW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2EAE0" stop-opacity="0.34"/><stop offset="100%" stop-color="#F2EAE0" stop-opacity="0.01"/></linearGradient><linearGradient id="wormGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.36"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0.01"/></linearGradient></defs>${yTicks.join('')}${xTicks}<line class="worm-cursor" x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT+plotH}"/>${wPts.length?`<path class="worm-area" d="${toArea(wPts)}" fill="url(#wormGradW)"/>`:''}${bPts.length?`<path class="worm-area is-black" d="${toArea(bPts)}" fill="url(#wormGradB)"/>`:''}${wPts.length?`<path class="worm-line" pathLength="1" d="${toPath(wPts)}" fill="none" stroke="#F2EAE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}${bPts.length?`<path class="worm-line is-black" pathLength="1" d="${toPath(bPts)}" fill="none" stroke="#C69A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}${wLast?`<circle class="worm-dot" cx="${sx(wLast.mv).toFixed(1)}" cy="${sy(wLast.elo).toFixed(1)}" r="3.6" fill="#F2EAE0" stroke="var(--bg)" stroke-width="1.4"/>`:''}${bLast?`<circle class="worm-dot" cx="${sx(bLast.mv).toFixed(1)}" cy="${sy(bLast.elo).toFixed(1)}" r="3.6" fill="#C69A61" stroke="var(--bg)" stroke-width="1.4"/>`:''}</svg><div class="elo-worm-legend"><span><i style="background:#F2EAE0"></i>${escapeHtml(playerNames.w||'White')}</span><span><i style="background:#C69A61"></i>${escapeHtml(playerNames.b||'Black')}</span></div><div class="worm-hint">Click anywhere on the graph to jump to that move.</div></div>`;
+  return `<div class="elo-worm-wrap" id="eloWormWrap"><div class="worm-tooltip" id="wormTooltip"></div><svg id="eloWormSvg" data-maxmv="${maxMv}" data-padl="${padL}" data-padr="${padR}" data-padt="${padT}" data-ploth="${plotH}" data-minelo="${minElo}" data-span="${spanElo}" data-w="${W}" data-h="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="wormGradW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2EAE0" stop-opacity="0.34"/><stop offset="100%" stop-color="#F2EAE0" stop-opacity="0.01"/></linearGradient><linearGradient id="wormGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.36"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0.01"/></linearGradient></defs>${yTicks.join('')}${xTicks}<line class="worm-cursor" x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT+plotH}"/><line class="worm-cursor" id="wormHoverLine" x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT+plotH}" style="opacity:0;stroke:rgba(230,195,154,.65)"/>${wPts.length?`<path class="worm-area" d="${toArea(wPts)}" fill="url(#wormGradW)"/>`:''}${bPts.length?`<path class="worm-area is-black" d="${toArea(bPts)}" fill="url(#wormGradB)"/>`:''}${wPts.length?`<path class="worm-line" pathLength="1" d="${toPath(wPts)}" fill="none" stroke="#F2EAE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}${bPts.length?`<path class="worm-line is-black" pathLength="1" d="${toPath(bPts)}" fill="none" stroke="#C69A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}${wLast?`<circle class="worm-dot" cx="${sx(wLast.mv).toFixed(1)}" cy="${sy(wLast.elo).toFixed(1)}" r="3.6" fill="#F2EAE0" stroke="var(--bg)" stroke-width="1.4"/>`:''}${bLast?`<circle class="worm-dot" cx="${sx(bLast.mv).toFixed(1)}" cy="${sy(bLast.elo).toFixed(1)}" r="3.6" fill="#C69A61" stroke="var(--bg)" stroke-width="1.4"/>`:''}<circle class="worm-hover-dot" id="wormHoverDotW" cx="-20" cy="-20" r="4.5" fill="#F2EAE0" stroke="#1E1612" stroke-width="1.8" opacity="0"/><circle class="worm-hover-dot" id="wormHoverDotB" cx="-20" cy="-20" r="4.5" fill="#C69A61" stroke="#1E1612" stroke-width="1.8" opacity="0"/></svg><div class="elo-worm-legend"><span><i style="background:#F2EAE0"></i>${escapeHtml(playerNames.w||'White')}</span><span><i style="background:#C69A61"></i>${escapeHtml(playerNames.b||'Black')}</span></div><div class="worm-hint">Hover to inspect a move, or click to jump there.</div></div>`;
 }
 function renderReviewTab(panel){
   if(!panel)return;
@@ -2531,24 +2592,67 @@ function renderReviewTab(panel){
   const revNext=$('revNextBtn');
   if(revNext)revNext.addEventListener('click',()=>{stopReviewAutoPlay();if(cursor<history.length-1){cursor++;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();}});
   const wormSvg=$('eloWormSvg');
-  if(wormSvg)wormSvg.addEventListener('click',e=>{
-    const r=wormSvg.getBoundingClientRect();
-    const maxMv=+wormSvg.dataset.maxmv||1;
-    const padL=+wormSvg.dataset.padl||38;
-    const padR=+wormSvg.dataset.padr||10;
-    const W=+wormSvg.dataset.w||340;
-    const plotW=W-padL-padR;
-    const xSvg=((e.clientX-r.left)/Math.max(1,r.width))*W;
-    const frac=Math.max(0,Math.min(1,(xSvg-padL)/Math.max(1,plotW)));
-    const targetMv=1+Math.round(frac*(maxMv-1));
-    const targetPly=Math.max(1,Math.min(history.length-1,targetMv*2-1));
-    stopReviewAutoPlay();
-    cursor=targetPly;game=new Chess(history[cursor]);
-    const rv=gameReviewResults[cursor];
-    lastMove=rv&&rv.from?[rv.from,rv.to]:null;
-    playSoundForPly(cursor);clearAnnotations();
-    render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();
-  });
+  if(wormSvg){
+    const getMvFromEvent=e=>{
+      const r=wormSvg.getBoundingClientRect();
+      const maxMv=+wormSvg.dataset.maxmv||1;
+      const padL=+wormSvg.dataset.padl||38, padR=+wormSvg.dataset.padr||10;
+      const padT=+wormSvg.dataset.padt||10, plotH=+wormSvg.dataset.ploth||134;
+      const minElo=+wormSvg.dataset.minelo||800, spanElo=+wormSvg.dataset.span||800;
+      const W=+wormSvg.dataset.w||340;
+      const plotW=Math.max(1,W-padL-padR);
+      const xSvg=((e.clientX-r.left)/Math.max(1,r.width))*W;
+      const frac=Math.max(0,Math.min(1,(xSvg-padL)/plotW));
+      const mv=1+Math.round(frac*(maxMv-1));
+      const cx=padL+((mv-1)/Math.max(1,maxMv-1))*plotW;
+      const wRev=gameReviewResults[mv*2-1];
+      const bRev=gameReviewResults[mv*2];
+      const sy=elo=>padT+plotH-((elo-minElo)/Math.max(200,spanElo))*plotH;
+      return {mv,cx,xFrac:(cx/W),wRev,bRev,wY:wRev?.rollingElo?sy(wRev.rollingElo):null,bY:bRev?.rollingElo?sy(bRev.rollingElo):null};
+    };
+    let hoverTimer=null, lastHoverMv=null;
+    const tip=$('wormTooltip'), hLine=$('wormHoverLine'), dotW=$('wormHoverDotW'), dotB=$('wormHoverDotB');
+    wormSvg.addEventListener('pointermove',e=>{
+      const info=getMvFromEvent(e);
+      if(hLine){hLine.setAttribute('x1',info.cx);hLine.setAttribute('x2',info.cx);hLine.style.opacity='1';}
+      if(dotW){if(info.wY!==null){dotW.setAttribute('cx',info.cx);dotW.setAttribute('cy',info.wY);dotW.setAttribute('opacity','1');}else dotW.setAttribute('opacity','0');}
+      if(dotB){if(info.bY!==null){dotB.setAttribute('cx',info.cx);dotB.setAttribute('cy',info.bY);dotB.setAttribute('opacity','1');}else dotB.setAttribute('opacity','0');}
+      if(lastHoverMv!==info.mv){
+        lastHoverMv=info.mv;
+        if(tip)tip.classList.remove('show');
+        clearTimeout(hoverTimer);
+        hoverTimer=setTimeout(()=>{
+          if(!tip)return;
+          const parts=[`Move ${info.mv}`];
+          if(info.wRev?.rollingElo)parts.push(`W ${info.wRev.rollingElo}`);
+          if(info.bRev?.rollingElo)parts.push(`B ${info.bRev.rollingElo}`);
+          tip.textContent=parts.join(' · ');
+          tip.style.left=Math.max(12,Math.min(88,info.xFrac*100))+'%';
+          tip.style.top='18px';
+          tip.classList.add('show');
+        },220);
+      }
+    });
+    wormSvg.addEventListener('pointerleave',()=>{
+      clearTimeout(hoverTimer);lastHoverMv=null;
+      if(tip)tip.classList.remove('show');
+      if(hLine)hLine.style.opacity='0';
+      if(dotW)dotW.setAttribute('opacity','0');
+      if(dotB)dotB.setAttribute('opacity','0');
+    });
+    wormSvg.addEventListener('click',e=>{
+      const info=getMvFromEvent(e);
+      const targetPly=Math.max(1,Math.min(history.length-1,info.mv*2-1));
+      stopReviewAutoPlay();
+      cursor=targetPly;game=new Chess(history[cursor]);
+      const rv=gameReviewResults[cursor];
+      lastMove=rv&&rv.from?[rv.from,rv.to]:null;
+      playSoundForPly(cursor);clearAnnotations();
+      render({from:rv?.from,to:rv?.to});
+      setActiveReviewCard(1);
+      analysePosition();
+    });
+  }
   const showBtn=$('showBestArrowBtn');
   if(showBtn&&curRev&&curRev.bestUci&&curRev.ply>0){
     showBtn.addEventListener('click',()=>{
@@ -2679,7 +2783,7 @@ if(reviewGameBtn)reviewGameBtn.addEventListener('click',runFullGameReview);
 function squareName(file,rank){return 'abcdefgh'[file]+rank}
 function render(animatedMove=null){const board=$('board');const sourceRect=animatedMove?board.querySelector(`[data-square=\"${animatedMove.from}\"]`)?.getBoundingClientRect():null;board.innerHTML='';const files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
 const pieceNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
-for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(correctMoveSq===name){sq.classList.add('is-correct');const cb=document.createElement('span');cb.className='square-badge badge-correct';cb.textContent='✓';cb.title='Correct move';sq.appendChild(cb);}if(hintHighlightSq===name)sq.classList.add('hint-origin');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].to===name){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
+for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(correctMoveSq===name){sq.classList.add('is-correct');const cb=document.createElement('span');cb.className='square-badge badge-correct';cb.textContent='✓';cb.title='Correct move';sq.appendChild(cb);}if(hintHighlightSq===name)sq.classList.add('hint-origin');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()&&gameReviewResults[cursor].to===name&&piece){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
 if(animatedMove&&sourceRect){const destination=board.querySelector(`[data-square=\"${animatedMove.to}\"] .piece`);const targetRect=board.querySelector(`[data-square=\"${animatedMove.to}\"]`)?.getBoundingClientRect();if(destination&&targetRect){const dx=sourceRect.left-targetRect.left,dy=sourceRect.top-targetRect.top;destination.animate([{transform:`translate(${dx}px,${dy}px) scale(.96)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'})}}
 if(animatedMove&&game.isCheck()){const mate=game.isCheckmate(),kingColor=game.turn();let kingAt=null;for(let r=0;r<8&&!kingAt;r++)for(let f=0;f<8;f++){const name=squareName(f,8-r),piece=game.get(name);if(piece?.type==='k'&&piece.color===kingColor){kingAt=name;break}}const kingCell=kingAt&&board.querySelector(`[data-square=\"${kingAt}\"]`);board.classList.remove('check-feedback','mate-feedback');void board.offsetWidth;board.classList.add(mate?'mate-feedback':'check-feedback');if(kingCell){kingCell.classList.add(mate?'mate-flash':'check-flash');setTimeout(()=>kingCell.classList.remove('check-flash','mate-flash'),1000)}setTimeout(()=>board.classList.remove('check-feedback','mate-feedback'),1000)}
 if($('topPlayerDot')){const topC=flipped?'w':'b',botC=flipped?'b':'w';$('topPlayerDot').textContent=flipped?'♔':'♚';$('topPlayerName').textContent=playerNames[topC]|| (flipped?'white':'black');$('topPlayerRole').textContent=flipped?'white':'black';$('botPlayerDot').textContent=flipped?'♚':'♔';$('botPlayerName').textContent=playerNames[botC]|| (flipped?'black':'white');$('botPlayerRole').textContent=flipped?'black':'white';}
@@ -2707,7 +2811,7 @@ function renderMoveGrid(){
   }));
 }
 renderMoveGrid();document.querySelectorAll('.boardcoords span').forEach((el,i)=>el.textContent='abcdefgh'[flipped?7-i:i]);
-$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewResults&&gameReviewResults[cursor]){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate);}else if(latestLines.has(1)){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate));}else{updateEvalRail(0,undefined);}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
+$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');const curEvalFenKey=game.fen()+'|'+flipped;if(curEvalFenKey!==window.__lastRenderEvalFen){window.__lastRenderEvalFen=curEvalFenKey;if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate,true);}else if(latestLines.has(1)&&activeFen===game.fen()){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate),true);}}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
 function rememberPosition(){const arr=JSON.parse(localStorage.getItem('chesslabRecent')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-4).join(' ')||'starting position',date:new Date().toISOString()};const filtered=[item,...arr.filter(x=>x.fen!==item.fen)].slice(0,30);localStorage.setItem('chesslabRecent',JSON.stringify(filtered))}
 function promptPromotion(color){
   return new Promise(resolve=>{
@@ -2746,6 +2850,13 @@ if(dailySolveMode&&!puzzleEditMode){
     if(dailySolveMode?.source==='opening'){
       coachOpeningMove(m,expected,false,activeOpeningObj);
       toast('Not quite — check the Chess Tutor for why.');
+    }else if(dailySolveMode?.source==='retry'){
+      const rv=retryQueue[retryIdx];
+      const msg=m.san===rv?.san
+        ?`You played **${m.san}** again — that's the original **${MV_META[rv.label].title}**. Undo it and try finding a safer or more forcing option!`
+        :`**${m.san}** isn't quite the strongest option here either. It leaves the initiative on the table — undo it and look again (or ask me for a hint)!`;
+      tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+      toast('Not quite — check the Chess Tutor.');
     }else{
       toast(usingSolution?'✕ Wrong move — opponent stopped.':'✕ Not the best move — opponent stopped.');
     }
@@ -2762,6 +2873,11 @@ if(dailySolveMode&&!puzzleEditMode){
       puzzleHintState='solved';
       if(dailySolveMode?.source==='trainer'){const st=getPzStats();st.solved=(st.solved||0)+1;st.streak=(st.streak||0)+1;savePzStats(st);}
       if(dailySolveMode?.source==='opening')coachOpeningMove(m,m.san,true,activeOpeningObj,true);
+      if(dailySolveMode?.source==='retry'){
+        const rv=retryQueue[retryIdx];
+        const msg=`**You got it!** **${m.san}** is a **much better move** than **${rv?.san||'the original mistake'}** — it fixes the mistake completely and puts your position right back on track.`;
+        tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+      }
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
       showSolvedCelebration();
     }else{
@@ -2782,7 +2898,7 @@ if(selected===name){selected=null;targets=[];}else if(p&&p.color===game.turn()){
 function scoreText(cp,mate){if(mate!==undefined)return (mate>0?'+':'')+'#'+mate;const n=cp/100;return (n>0?'+':'')+n.toFixed(2)}
 function uciToSan(fen,uci){try{const c=new Chess(fen),from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4];const m=c.move({from,to,...(promotion?{promotion}: {})});return m?.san||uci}catch{return uci}}
 function pvToSan(fen,pv){try{const c=new Chess(fen);return pv.split(/\s+/).slice(0,8).map(u=>{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),...(u[4]?{promotion:u[4]}:{})});return m?.san||u}).join(' ')}catch{return pv}}
-function updateLineDisplay(){const lines=[...latestLines.values()].sort((a,b)=>a.multipv-b.multipv);if(!lines.length)return;const best=lines[0];const whiteScore=best.turn==='w'?best.cp/100:-best.cp/100;$('evalNum').innerHTML=scoreText(whiteScore*100,best.mate===undefined?undefined:(best.turn==='w'?best.mate:-best.mate))+' <small>'+(best.mate!==undefined?'mate':'eval')+'</small>';$('evalNote').textContent=Math.abs(whiteScore)<.25?'the position is close to equal':whiteScore>0?'white has the advantage':'black has the advantage';$('depthTag').textContent='DEPTH '+best.depth;$('evalFill').style.width=(50+Math.max(-5,Math.min(5,whiteScore))*9)+'%';updateEvalRail(whiteScore*100,best.mate===undefined?undefined:(best.turn==='w'?best.mate:-best.mate));$('bestMove').textContent=best.pvSan.split(' ')[0]||'—';$('bestText').textContent=best.pvSan||'calculating a principal variation…';$('explainTitle').textContent='engine recommendation';$('explainText').textContent='Stockfish is evaluating this position. The line below is its current principal variation. Use it as a calculation reference, then test candidate moves on the board.';$('bestTag').textContent='STOCKFISH PICK';$('branches').innerHTML=lines.map(l=>`<button class="branch" data-engine-move="${l.pv.split(' ')[0]||''}"><span><b>${l.pvSan.split(' ').slice(0,3).join(' ')||'line '+l.multipv}</b><small>${l.pvSan}</small></span><em>${scoreText(l.turn==='w'?l.cp:-l.cp,l.mate===undefined?undefined:(l.turn==='w'?l.mate:-l.mate))}</em></button>`).join('');$('branches').querySelectorAll('[data-engine-move]').forEach(b=>b.addEventListener('click',()=>playUci(b.dataset.engineMove,'self')))}
+function updateLineDisplay(){const allLines=[...latestLines.values()].sort((a,b)=>a.multipv-b.multipv);const lines=allLines.slice(0,engineMultiPv);if(!lines.length)return;const best=lines[0];const whiteScore=best.turn==='w'?best.cp/100:-best.cp/100;$('evalNum').innerHTML=scoreText(whiteScore*100,best.mate===undefined?undefined:(best.turn==='w'?best.mate:-best.mate))+' <small>'+(best.mate!==undefined?'mate':'eval')+'</small>';$('evalNote').textContent=Math.abs(whiteScore)<.25?'The position is close to equal.':whiteScore>0?'White has the advantage.':'Black has the advantage.';$('depthTag').textContent='DEPTH '+best.depth;$('evalFill').style.width=(50+Math.max(-5,Math.min(5,whiteScore))*9)+'%';updateEvalRail(whiteScore*100,best.mate===undefined?undefined:(best.turn==='w'?best.mate:-best.mate));$('bestMove').textContent=best.pvSan.split(' ')[0]||'—';$('bestText').textContent=best.pvSan||'Calculating a principal variation…';$('explainTitle').textContent='Engine recommendation';$('explainText').textContent='Stockfish is evaluating this position. The line below is its current principal variation.';$('bestTag').textContent='STOCKFISH PICK';$('branches').innerHTML=lines.map(l=>`<button class="branch" data-engine-move="${l.pv.split(' ')[0]||''}"><span><b>${l.pvSan.split(' ').slice(0,3).join(' ')||'Line '+l.multipv}</b><small>${l.pvSan}</small></span><em>${scoreText(l.turn==='w'?l.cp:-l.cp,l.mate===undefined?undefined:(l.turn==='w'?l.mate:-l.mate))}</em></button>`).join('');$('branches').querySelectorAll('[data-engine-move]').forEach(b=>b.addEventListener('click',()=>playUci(b.dataset.engineMove,'self')))}
 function playUci(uci,source="opponent"){if(!uci||uci.length<4)return;if(dailySolveMode&&!puzzleEditMode&&game.turn()===dailySolveMode.userColor)return;try{const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});if(!m)return;lastMove=[m.from,m.to];history=history.slice(0,cursor+1);sanHistory=sanHistory.slice(0,cursor);sanHistory.push(m.san);history.push(game.fen());cursor++;selected=null;targets=[];playMoveSound(m,source);render({from:m.from,to:m.to});rememberPosition();analysePosition()}catch{}}
 function startSearch(fen){activeFen=fen;engineBusy=true;latestLines.clear();$('engineStatus').textContent='STOCKFISH · ANALYSING';$('enginePulse').style.background='#d5a45d';$('depthTag').textContent='DEPTH …';engine.postMessage('position fen '+fen);engine.postMessage('go depth 15');}
 function analysePosition(){if(!engineReady||!engine)return;const fen=game.fen();if(engineBusy){pendingFen=fen;engine.postMessage('stop');return}startSearch(fen);}
@@ -2790,11 +2906,13 @@ let engineMultiPv=3;
 function setEngineMultiPv(n){
   engineMultiPv=n===1?1:3;
   document.querySelectorAll('#mpvToggle [data-mpv]').forEach(b=>b.classList.toggle('active',+b.dataset.mpv===engineMultiPv));
+  latestLines.clear();
   if(engine&&engineReady){
     try{
       if(engineBusy){engine.postMessage('stop');engineBusy=false;}
       engine.postMessage(`setoption name MultiPV value ${engineMultiPv}`);
-      analysePosition();
+      engine.postMessage('isready');
+      pendingFen=game.fen();
     }catch{}
   }
 }
@@ -2814,20 +2932,24 @@ function loadRetryMistakeAt(idx){
   stopReviewAutoPlay();stopDailyOpponent();
   game=new Chess(rv.beforeFen);
   history=[rv.beforeFen];sanHistory=[];cursor=0;
-  selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
+  selected=null;targets=[];lastMove=null;wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';
   clearAnnotations();
   positionLoaded=true;puzzleEditMode=false;
   dailySolveMode={userColor:rv.color,source:'retry'};
   puzzleSolutionMoves=[rv.bestSan];puzzleStep=0;puzzleSolved=false;
   flipped=rv.color==='b';
   activeTutorPuzzle={title:`Retry mistake (${MV_META[rv.label].title})`,fen:rv.beforeFen,pgn:rv.bestSan,url:''};
+  const pa=$('page-analysis');if(pa){pa.classList.add('is-puzzle-mode');pa.classList.remove('is-opening-mode');}
   const banner=$('retryBanner');
   if(banner){
     banner.hidden=false;
-    $('retryLabel').textContent=`MISTAKE ${retryIdx+1} / ${retryQueue.length} · ${MV_META[rv.label].title.toUpperCase()}`;
-    $('retryDesc').textContent=`Move ${Math.ceil(rv.ply/2)} · you played ${rv.san} — find the better move`;
+    $('retryLabel').textContent=`${rv.color==='w'?'WHITE TO MOVE':'BLACK TO MOVE'}  ·  MISTAKE ${retryIdx+1} / ${retryQueue.length}`;
+    if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
   }
-  resetTutorChat();render();analysePosition();
+  resetTutorChat();render();showPage('tutor');analysePosition();
+  const intro=`On **move ${Math.ceil(rv.ply/2)}**, playing **${rv.san}** was rated a **${MV_META[rv.label].title}** because it dropped your advantage sharply. What move would you play here instead? Make a move on the board and I'll react to it!`;
+  tutorAddMessage('assistant',intro);
+  tutorHistory.push({role:'assistant',content:intro});
 }
 function startRetryMistakes(){
   const list=getRetryMistakeList();
@@ -3018,7 +3140,7 @@ document.querySelectorAll('[data-pz-topic]').forEach(b=>b.addEventListener('clic
 if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',loadNextLivePuzzle);
 
 // 50-Opening Repertoire Library (Drill move-by-move or Spar from position)
-let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='', activeOpeningObj=null;
+let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='', opViewMode='all', opActiveFamily=null, activeOpeningObj=null;
 async function initOpeningsView(){
   if(!opLoaded){
     opLoaded=true;
@@ -3029,9 +3151,36 @@ async function initOpeningsView(){
   }
   renderOpeningsGrid();
 }
+function getOpeningFamily(name){
+  return String(name||'').split(':')[0].trim();
+}
 function renderOpeningsGrid(){
   const grid=$('opGrid');
   if(!grid)return;
+  if(opViewMode==='variations'){
+    const groups=new Map();
+    for(const o of opLibrary){
+      const fam=getOpeningFamily(o.name);
+      if(!groups.has(fam))groups.set(fam,[]);
+      groups.get(fam).push(o);
+    }
+    const families=[...groups.entries()].filter(([,arr])=>arr.length>=2);
+    if(opActiveFamily&&groups.has(opActiveFamily)){
+      const vars=groups.get(opActiveFamily);
+      if($('opCountStat'))$('opCountStat').textContent=`${vars.length} VARIATIONS`;
+      grid.innerHTML=`<div style="grid-column:1/-1"><button type="button" class="secondary op-back-btn" id="opBackToFamilies">← All variation families</button></div>`+
+        vars.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${i}">Learn</button><button type="button" class="secondary" data-op-spar="${i}">Practise</button></div></article>`).join('');
+      const backBtn=$('opBackToFamilies');
+      if(backBtn)backBtn.addEventListener('click',()=>{opActiveFamily=null;renderOpeningsGrid();});
+      grid.querySelectorAll('[data-op-drill]').forEach(b=>b.addEventListener('click',()=>{const o=vars[+b.dataset.opDrill];if(o)startOpeningDrill(o);}));
+      grid.querySelectorAll('[data-op-spar]').forEach(b=>b.addEventListener('click',()=>{const o=vars[+b.dataset.opSpar];if(o)startOpeningSpar(o);}));
+      return;
+    }
+    if($('opCountStat'))$('opCountStat').textContent=`${families.length} FAMILIES`;
+    grid.innerHTML=families.map(([fam,arr],i)=>`<article class="op-card" style="cursor:pointer" data-op-fam="${i}"><div class="op-card-top"><span class="op-eco">${arr.length} LINES</span><span class="op-meta">VARIATIONS</span></div><h3>${escapeHtml(fam)}</h3><div class="op-moves">${escapeHtml(arr.map(x=>x.name.includes(':')?x.name.split(':')[1].trim():x.eco).join(' · '))}</div></article>`).join('');
+    grid.querySelectorAll('[data-op-fam]').forEach(c=>c.addEventListener('click',()=>{opActiveFamily=families[+c.dataset.opFam][0];renderOpeningsGrid();}));
+    return;
+  }
   const q=opQuery.trim().toLowerCase();
   const list=opLibrary.filter(o=>{
     if(opColor!=='all'&&o.color!==opColor)return false;
@@ -3054,6 +3203,11 @@ function renderOpeningsGrid(){
     if(o)startOpeningSpar(o);
   }));
 }
+document.querySelectorAll('[data-op-view]').forEach(b=>b.addEventListener('click',()=>{
+  opViewMode=b.dataset.opView||'all';opActiveFamily=null;
+  document.querySelectorAll('[data-op-view]').forEach(x=>x.classList.toggle('active',x===b));
+  renderOpeningsGrid();
+}));
 function openingStyleExplain(style){
   const map={
     aggressive:'It aims for fast development, sharp attacks, and immediate pressure on the opponent’s king.',
@@ -3121,7 +3275,7 @@ function startOpeningDrill(o){
   dailySolveMode={userColor:o.color,source:'opening'};
   puzzleSolutionMoves=(o.moves||[]).slice();puzzleStep=0;puzzleSolved=false;
   activeTutorPuzzle={title:`${o.eco} ${o.name}`,fen:game.fen(),pgn:puzzleSolutionMoves.join(' '),url:''};
-  const pa=$('page-analysis');if(pa)pa.classList.add('is-puzzle-mode');
+  const pa=$('page-analysis');if(pa){pa.classList.add('is-puzzle-mode','is-opening-mode');}
   const banner=$('retryBanner');
   if(banner){
     banner.hidden=false;
@@ -3354,7 +3508,7 @@ function handleEngineMessage(line){if(typeof line!=='string')return;if(line==='u
 const info=line.match(/^info depth (\d+).*?multipv (\d+).*?score (cp|mate) (-?\d+).*? pv (.+)$/);if(info){const depth=+info[1],multipv=+info[2],kind=info[3],score=+info[4],pv=info[5].trim();const entry={depth,multipv,cp:kind==='cp'?score:score*100,mate:kind==='mate'?score:undefined,pv,pvSan:pvToSan(activeFen||game.fen(),pv),turn:(activeFen||game.fen()).split(' ')[1]};latestLines.set(multipv,entry);updateLineDisplay();return}
 if(line.startsWith('bestmove')){engineBusy=false;if(pendingFen){const next=pendingFen;pendingFen=null;startSearch(next);return}$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';const uci=line.split(/\s+/)[1];if(uci&&uci!=='(none)'&&!latestLines.size){$('bestMove').textContent=uciToSan(activeFen||game.fen(),uci);$('bestText').textContent='Stockfish has selected this move. Increase the search depth for a more detailed analysis.'}return}}
 function initEngine(){try{engine=new Worker('assets/engine/stockfish-19-lite-single.js');engine.onmessage=e=>handleEngineMessage(e.data);engine.onerror=e=>{$('engineStatus').textContent='ENGINE LOAD FAILED';$('enginePulse').style.background='#b96b68';$('bestText').textContent='Could not load the local Stockfish files. Check that both engine files are in assets/engine, then refresh.';toast('could not load local Stockfish files')};engine.postMessage('uci')}catch(e){$('engineStatus').textContent='ENGINE UNAVAILABLE';$('bestText').textContent='The browser could not start the Stockfish worker. Check that this page is running on localhost.'}}
-$('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode||dailySolveMode.source==='opening')return;puzzleEditMode=!puzzleEditMode;if(puzzleEditMode){stopDailyOpponent();toast('edit mode · both sides are playable')}else{toast('puzzle mode restored');if(game.turn()!==dailySolveMode.userColor)scheduleDailyOpponent()}selected=null;targets=[];render()});$('backBtn').addEventListener('click',()=>{if(cursor>0){if(dailySolveMode?.source==='opening'){stopDailyOpponent();cursor--;game=new Chess(history[cursor]);selected=null;targets=[];wrongMoveSq=null;puzzleHintState='';const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition();return;}if(dailySolveMode){puzzleEditMode=true;stopDailyOpponent()}cursor--;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});$('forwardBtn').addEventListener('click',()=>{if(cursor<history.length-1){if(dailySolveMode){puzzleEditMode=true;stopDailyOpponent()}cursor++;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});const clearBoardBtn=$('clearBoardBtn');
+$('editModeBtn').addEventListener('click',()=>{if(!dailySolveMode||dailySolveMode.source==='opening'||dailySolveMode.source==='trainer'||dailySolveMode.source==='daily'||dailySolveMode.source==='retry')return;puzzleEditMode=!puzzleEditMode;wrongMoveSq=null;correctMoveSq=null;if(puzzleEditMode){stopDailyOpponent();toast('Edit mode enabled.');}else{toast('Puzzle mode restored.');if(game.turn()!==dailySolveMode.userColor)scheduleDailyOpponent()}selected=null;targets=[];render()});$('backBtn').addEventListener('click',()=>{if(cursor>0){if(dailySolveMode){stopDailyOpponent();cursor--;game=new Chess(history[cursor]);selected=null;targets=[];wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition();return;}cursor--;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();render();analysePosition()}});$('forwardBtn').addEventListener('click',()=>{if(cursor<history.length-1){if(dailySolveMode){stopDailyOpponent();}cursor++;game=new Chess(history[cursor]);selected=null;targets=[];const rv=gameReviewResults&&gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;clearAnnotations();if(gameReviewSummary&&!gameReviewRunning&&activeReviewCard!==1)setActiveReviewCard(1);playSoundForPly(cursor);render({from:rv?.from,to:rv?.to});analysePosition()}});const clearBoardBtn=$('clearBoardBtn');
 if(clearBoardBtn)clearBoardBtn.addEventListener('click',()=>{
   stopDailyOpponent();
   dailySolveMode=null;puzzleEditMode=false;positionLoaded=false;
