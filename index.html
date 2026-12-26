@@ -2651,7 +2651,7 @@ function launchTrainerPuzzle(p){
     activeBannerMode='trainer';
     const g=new Chess(p.fen);
     game=g;history=[p.fen];sanHistory=[];cursor=0;
-    selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
+    selected=null;targets=[];lastMove=p.setupMove?[p.setupMove.from,p.setupMove.to]:null;wrongMoveSq=null;puzzleHintState='';
     clearAnnotations();
     const uColor=g.turn();
     dailySolveMode={userColor:uColor,source:'trainer'};
@@ -2660,17 +2660,48 @@ function launchTrainerPuzzle(p){
     puzzleSolutionMoves=(p.solution||[]).map(s=>String(s).trim()).filter(Boolean);
     puzzleStep=0;puzzleSolved=false;
     activeTutorPuzzle={title:p.title||'Tactical puzzle',fen:p.fen,pgn:puzzleSolutionMoves.join(' '),url:''};
+    const sideWord=uColor==='w'?'WHITE TO MOVE':'BLACK TO MOVE';
+    const afterNote=p.setupMove?.san?` · after ${p.setupMove.san}`:'';
     const banner=$('retryBanner');
     if(banner){
       banner.hidden=false;
-      $('retryLabel').textContent=`${(p.difficulty||'MIXED').toUpperCase()} · ELO ${p.rating||'—'}`;
-      $('retryDesc').textContent=`${p.title||'Find the best move'}${p.themes?.length?' · '+p.themes.join(', '):''}`;
+      $('retryLabel').textContent=`${sideWord} · ${(p.difficulty||'MIXED').toUpperCase()} · ELO ${p.rating||'—'}`;
+      $('retryDesc').textContent=`${p.title||'Find the best move'}${afterNote}${p.themes?.length?' · '+p.themes.join(', '):''}`;
     }
-    resetTutorChat();render();showPage('analysis');analysePosition();
-    toast(`${p.title||'puzzle loaded'} — ${uColor==='w'?'white':'black'} to move`);
+    resetTutorChat();render(p.setupMove?{from:p.setupMove.from,to:p.setupMove.to}:null);showPage('analysis');analysePosition();
+    if(p.setupMove)try{playMoveSound(p.setupMove,'opponent');}catch{}
+    toast(`${uColor==='w'?'White':'Black'} to move${afterNote} — find the winning tactic!`);
   }catch(err){
     toast(err?.message||'could not load puzzle');
   }
+}
+function resolvePuzzleStartFromPgn(pgn, initialPly, uciSolution){
+  const buildAt=(targetPly)=>{
+    const r=new Chess();
+    r.loadPgn(pgn||'');
+    const histLen=r.history().length;
+    const clamped=Math.max(0,Math.min(histLen,targetPly));
+    while(r.history().length>clamped)r.undo();
+    const setupMove=r.history({verbose:true}).slice(-1)[0]||null;
+    const fen=r.fen();
+    const sg=new Chess(fen);
+    let firstValid=false;
+    const solSan=(uciSolution||[]).map((uci,idx)=>{
+      try{
+        const mv=sg.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});
+        if(idx===0&&mv)firstValid=true;
+        return mv?mv.san:uci;
+      }catch{return uci;}
+    });
+    return {fen,setupMove,solSan,firstValid};
+  };
+  const base=initialPly||0;
+  // Lichess initialPly is 0-indexed before the blunder; actual puzzle starts at initialPly + 1
+  const post=buildAt(base+1);
+  if(post.firstValid)return post;
+  const pre=buildAt(base);
+  if(pre.firstValid)return pre;
+  return post;
 }
 async function loadNextLivePuzzle(){
   const btn=$('pzStartTrainerBtn');
@@ -2679,19 +2710,13 @@ async function loadNextLivePuzzle(){
     const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(pzTopic)}&difficulty=${encodeURIComponent(pzDiff)}`);
     const data=await r.json();
     if(!r.ok)throw Error(data.error||'could not load a new puzzle');
-    const replay=new Chess();
-    replay.loadPgn(data.pgn||'');
-    const initPly=data.initialPly||0;
-    while(replay.history().length>initPly)replay.undo();
-    const solGame=new Chess(replay.fen());
-    const solSan=(data.solution||[]).map(uci=>{
-      try{const mv=solGame.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});return mv?mv.san:uci;}catch{return uci;}
-    });
+    const resolved=resolvePuzzleStartFromPgn(data.pgn||'',data.initialPly||0,data.solution||[]);
     const pz={
       id:data.id,
       title:`Puzzle #${data.id}`,
-      fen:replay.fen(),
-      solution:solSan,
+      fen:resolved.fen,
+      setupMove:resolved.setupMove?{from:resolved.setupMove.from,to:resolved.setupMove.to,san:resolved.setupMove.san,color:resolved.setupMove.color,flags:resolved.setupMove.flags,captured:resolved.setupMove.captured}:null,
+      solution:resolved.solSan,
       rating:data.rating,
       difficulty:pzDiff==='all'?'mixed':pzDiff,
       themes:(data.themes||[]).slice(0,3),
@@ -2943,16 +2968,9 @@ $('loadPosition').addEventListener('click',async()=>{
       const data=await res.json();
       if(!res.ok)throw Error(data.error||'Could not import that puzzle link.');
       if(data.source==='lichess'){
-        next=new Chess();
-        next.loadPgn(data.pgn||'');
-        const initialPly=data.initialPly||0;
-        while(next.history().length>initialPly)next.undo();
-        // Convert UCI solution moves into SAN PGN so the tutor knows the exact secret solution
-        let solSan='';
-        try{
-          const solGame=new Chess(next.fen());
-          solSan=(data.solution||[]).map(uci=>{const mv=solGame.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});return mv?mv.san:uci}).join(' ');
-        }catch{}
+        const resolved=resolvePuzzleStartFromPgn(data.pgn||'',data.initialPly||0,data.solution||[]);
+        next=new Chess(resolved.fen);
+        const solSan=resolved.solSan.join(' ');
         puzzleMeta={title:data.title||'Lichess puzzle',fen:next.fen(),pgn:solSan||data.pgn||'',url:data.url||source};
       }else{
         next=new Chess(data.fen);
