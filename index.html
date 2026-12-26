@@ -991,6 +991,10 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 #page-analysis.mode-tutor .panel-slot-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 #page-analysis.mode-tutor .tutor-head{padding-right:0!important}
 #page-analysis.mode-tutor .tutor-collapse{display:none!important}
+.google-auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;border-radius:11px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:700 13px 'Manrope',sans-serif;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,transform .16s ease}
+.google-auth-btn:hover{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 14%,var(--pale));transform:translateY(-1px)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1038,6 +1042,8 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>log out</button></div></div>
 <div class="cc-layout">
   <section class="card cc-connect" id="clAuthCard">
+    <button type="button" class="google-auth-btn" id="googleSignInBtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>continue with Google</span></button>
+    <div class="auth-divider"><span>or use a chesslab account</span></div>
     <div class="acc-mode-tabs"><button type="button" class="acc-mode-tab active" data-auth-mode="signin">sign in</button><button type="button" class="acc-mode-tab" data-auth-mode="signup">create account</button></div>
     <form id="clAuthForm" class="gr-form">
       <label for="clUserInput">CHESSLAB USERNAME</label>
@@ -1078,6 +1084,10 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#analysis" data-page="analysis"><span class="navicon">▦</span><span>studio</span></a><a href="#tutor" data-page="tutor"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>daily</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>account</span></a><a href="#notes" data-page="notes"><span class="navicon">▤</span><span>notes</span></a></nav><div class="toast" id="toast"></div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://kjynqkbccaxhuvukuefm.supabase.co';
+const SUPABASE_KEY='sb_publishable_gdle2U2DafhawnQ_0Q8oKQ_-_s9eLbT';
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 let playerNames={w:'white',b:'black'};
 function extractPlayerNames(pgn, title=''){
@@ -2813,7 +2823,7 @@ function initChesscomView(){
     return;
   }
   authCard.hidden=true;accBar.hidden=false;logoutBtn.hidden=false;
-  $('clSignedInName').textContent=session.username;
+  $('clSignedInName').textContent=session.displayName||session.username;
   const plat=session.linkedPlatform==='lichess'?'lichess':'chesscom';
   syncAccountPlatformUI(plat);
   $('clSignedInMeta').textContent=session.linkedUsername?`linked: ${plat==='lichess'?'Lichess':'Chess.com'} · ${session.linkedUsername}`:'no chess platform linked yet';
@@ -2873,7 +2883,8 @@ if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
   initChesscomView();
 });
 const clLogoutBtn=$('clLogoutBtn');
-if(clLogoutBtn)clLogoutBtn.addEventListener('click',()=>{
+if(clLogoutBtn)clLogoutBtn.addEventListener('click',async()=>{
+  try{await sb.auth.signOut();}catch{}
   localStorage.removeItem('chesslabSessionUser');
   localStorage.removeItem('chesslabChesscomUser');
   ccLoadedKey='';ccGamesCache=[];
@@ -2881,6 +2892,49 @@ if(clLogoutBtn)clLogoutBtn.addEventListener('click',()=>{
   $('chesscomProfile').hidden=true;
   initChesscomView();
   toast('logged out · chess account disconnected');
+});
+const googleSignInBtn=$('googleSignInBtn');
+if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
+  googleSignInBtn.disabled=true;
+  try{
+    const {error}=await sb.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:window.location.origin+'/#chesscom'}
+    });
+    if(error)throw error;
+  }catch(err){
+    toast(err?.message||'could not start Google sign-in');
+    googleSignInBtn.disabled=false;
+  }
+});
+// Automatically sync Supabase Google OAuth session into chesslab account state
+function syncSupabaseUser(user){
+  if(!user||!user.email)return;
+  const key=`google:${user.email.toLowerCase()}`;
+  const map=getClAccounts();
+  if(!map[key]){
+    map[key]={
+      provider:'google',
+      displayName:user.user_metadata?.full_name||user.email.split('@')[0],
+      email:user.email,
+      avatar:user.user_metadata?.avatar_url||'',
+      linkedPlatform:'chesscom',
+      linkedUsername:'',
+      createdAt:new Date().toISOString()
+    };
+    saveClAccounts(map);
+  }
+  localStorage.setItem('chesslabSessionUser',key);
+  initChesscomView();
+}
+sb.auth.getSession().then(({data})=>{
+  if(data?.session?.user)syncSupabaseUser(data.session.user);
+}).catch(()=>{});
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN'&&session?.user){
+    syncSupabaseUser(session.user);
+    toast(`signed in with Google as ${session.user.user_metadata?.full_name||session.user.email}`);
+  }
 });
 const ccForm=$('chesscomForm');
 if(ccForm)ccForm.addEventListener('submit',e=>{
