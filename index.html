@@ -2151,7 +2151,7 @@ function estimateEloFromAccuracy(acc, opts={}){
   }
   return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
 }
-let activeReviewCard=0, activeReviewSession=false, reviewRunId=0, savedReviewReturn=null, suppressReviewReset=false;
+let activeReviewCard=0, activeReviewSession=false, reviewRunId=0, savedReviewReturn=null, suppressReviewReset=false, currentBoardOwner='tutor', suppressBoardIsolationOnce=false;
 function syncReturnToReviewBtn(){
   const b=$('returnToReviewBtn');
   if(!b)return;
@@ -2159,6 +2159,7 @@ function syncReturnToReviewBtn(){
 }
 function exitReviewSessionAndReset(){
   reviewRunId++;
+  stopDailyOpponent();
   stopBestPreview(false);
   stopReviewAutoPlay();
   gameReviewRunning=false;
@@ -2168,7 +2169,7 @@ function exitReviewSessionAndReset(){
   savedReviewReturn=null;
   suppressReviewReset=false;
   activeReviewCard=0;
-  syncReturnToReviewBtn();
+  activeBannerMode=null;
   game=new Chess();
   history=[game.fen()];
   sanHistory=[];
@@ -2179,6 +2180,7 @@ function exitReviewSessionAndReset(){
   wrongMoveSq=null;
   correctMoveSq=null;
   hintHighlightSq=null;
+  puzzleHintState='';
   clearAnnotations();
   dailySolveMode=null;
   puzzleEditMode=false;
@@ -2187,10 +2189,14 @@ function exitReviewSessionAndReset(){
   puzzleStep=0;
   puzzleSolved=false;
   flipped=false;
+  if($('flipBtn'))$('flipBtn').disabled=false;
   playerNames={w:'White',b:'Black'};
   playerRatings={w:null,b:null};
   activeTutorPuzzle=null;
+  const banner=$('retryBanner');if(banner)banner.hidden=true;
   const prog=$('reviewProgress');if(prog)prog.hidden=true;
+  const pa=$('page-analysis');if(pa){pa.classList.remove('is-puzzle-mode','is-opening-mode','hide-eval-header');}
+  syncReturnToReviewBtn();
   syncReviewEvalVisibility();
   resetTutorChat();
   render();
@@ -2213,6 +2219,7 @@ if(returnToReviewBtn)returnToReviewBtn.addEventListener('click',()=>{
   flipped=!!snap.flipped;
   activeReviewCard=snap.activeReviewCard??1;
   syncReturnToReviewBtn();
+  suppressBoardIsolationOnce=true;
   showPage('review-board');
   document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rcard,10)===activeReviewCard));
   clearAnnotations();
@@ -2492,6 +2499,7 @@ function openArchivedReview(entry){
   savedReviewReturn=null;
   suppressReviewReset=false;
   resetTutorChat();
+  suppressBoardIsolationOnce=true;
   showPage('review-board');
   const aTabBtn=document.querySelector('[data-workspace="analysis"]');
   if(aTabBtn)aTabBtn.click();
@@ -3124,7 +3132,7 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor='', rati
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
     activeReviewSession=true;
-    resetTutorChat();render();showPage('review-board');
+    resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('review-board');
     const aTabBtn=document.querySelector('[data-workspace="analysis"]');
     if(aTabBtn)aTabBtn.click();
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='review'));
@@ -3384,7 +3392,7 @@ function loadRetryMistakeAt(idx){
     $('retryLabel').textContent=`${rv.color==='w'?'WHITE TO MOVE':'BLACK TO MOVE'}  ·  MISTAKE ${retryIdx+1} / ${retryQueue.length}`;
     if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
   }
-  resetTutorChat();render();showPage('tutor');analysePosition();
+  resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('tutor');analysePosition();
   const intro=`On **move ${Math.ceil(rv.ply/2)}**, playing **${rv.san}** was rated a **${MV_META[rv.label].title}** because it dropped your advantage sharply. What move would you play here instead? Make a move on the board and I'll react to it!`;
   tutorAddMessage('assistant',intro);
   tutorHistory.push({role:'assistant',content:intro});
@@ -3457,7 +3465,7 @@ function launchTrainerPuzzle(p){
     }
     const pa=$('page-analysis');
     if(pa)pa.classList.add('is-puzzle-mode');
-    resetTutorChat();render(p.setupMove?{from:p.setupMove.from,to:p.setupMove.to}:null);showPage('tutor');analysePosition();
+    resetTutorChat();render(p.setupMove?{from:p.setupMove.from,to:p.setupMove.to}:null);suppressBoardIsolationOnce=true;showPage('tutor');analysePosition();
     if(p.setupMove)try{playMoveSound(p.setupMove,'opponent');}catch{}
     toast(`${uColor==='w'?'White':'Black'} to move. Find the best move!`);
   }catch(err){
@@ -3720,7 +3728,7 @@ function startOpeningDrill(o){
     $('retryLabel').textContent=`${o.eco} · ${o.name.toUpperCase()}`;
     if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
   }
-  resetTutorChat();render();showPage('tutor');analysePosition();
+  resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('tutor');analysePosition();
   sendOpeningIntro(o);
   if(o.color==='b'&&puzzleSolutionMoves.length){
     setTimeout(()=>playOpeningReplyIfNeeded(),650);
@@ -3757,7 +3765,7 @@ function startOpeningSpar(o){
   activeTutorPuzzle={title:`${o.eco} ${o.name}`,fen:g.fen(),pgn:sans.join(' '),url:''};
   const pa=$('page-analysis');if(pa)pa.classList.remove('is-puzzle-mode');
   const banner=$('retryBanner');if(banner)banner.hidden=true;
-  resetTutorChat();render();showPage('analysis');analysePosition();
+  resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('analysis');analysePosition();
   toast(`Loaded ${o.eco} ${o.name}. Explore freely or ask the tutor!`);
 }
 const opSearchInput=$('opSearchInput');
@@ -4219,7 +4227,7 @@ function renderDailyPuzzle(data,cached=false){dailyPuzzle=data;$('dailyTitle').t
 function fetchDailyPuzzleJsonp(){return new Promise((resolve,reject)=>{const callback='chesslabDailyCallback';const script=document.createElement('script');let timer=setTimeout(()=>{cleanup();reject(Error('Chess.com JSONP request timed out.'))},12000);function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}window[callback]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(Error('Chess.com API request was blocked.'))};script.src='https://api.chess.com/pub/puzzle?callback='+callback;document.head.appendChild(script)})}
 async function requestDailyPuzzle(){try{const response=await fetch('https://api.chess.com/pub/puzzle',{headers:{'Accept':'application/json'}});if(!response.ok)throw Error('Chess.com returned HTTP '+response.status);return await response.json()}catch(fetchError){return await fetchDailyPuzzleJsonp()}}
 async function loadDailyPuzzle(force=false){const refreshBtn=$('refreshDaily');if(refreshBtn){refreshBtn.disabled=true;refreshBtn.innerHTML='<span class="refresh-spin">↻</span> &nbsp;refreshing…';}const hasExisting=!!dailyPuzzle;$('dailyStatus').textContent=hasExisting?'REFRESHING…':'LOADING PUZZLE';if(!hasExisting){$('solveDaily').disabled=true;$('toggleDailySolution').disabled=true;}const key='chesslabDailyPuzzle:'+localDateKey();if(!force){try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&cached.fen&&cached.pgn){renderDailyPuzzle(cached,true);if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}return}}catch{}}try{const data=await requestDailyPuzzle();if(!data.fen||!data.pgn)throw Error('The puzzle response did not include a FEN and PGN.');localStorage.setItem(key,JSON.stringify(data));renderDailyPuzzle(data,false)}catch(error){let cached=null;try{cached=JSON.parse(localStorage.getItem(key)||'null')}catch{}if(cached){renderDailyPuzzle(cached,true);$('dailyDescription').textContent='Could not refresh today’s puzzle. Showing the saved copy instead.'}else{$('dailyStatus').textContent='COULD NOT LOAD';$('dailyTitle').textContent='the daily puzzle could not be reached.';$('dailyDescription').textContent='The Chess.com API request failed. Check your internet connection, then try refresh. If this repeats, the browser may be blocking the API request.';$('dailyPreview').innerHTML='<div class="daily-loader">♞</div>';toast('Could not load the daily puzzle.')}}if(refreshBtn){refreshBtn.disabled=false;refreshBtn.innerHTML='↻ &nbsp;refresh puzzle';}}
-$('refreshDaily').addEventListener('click',()=>loadDailyPuzzle(true));$('solveDaily').addEventListener('click',()=>{if(!dailyPuzzle)return;try{stopDailyOpponent();activeTutorPuzzle=dailyPuzzle;resetTutorChat();const next=new Chess(dailyPuzzle.fen);game=next;history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;dailySolveMode={userColor:next.turn(),source:'daily'};positionLoaded=true;puzzleEditMode=false;flipped=next.turn()==='b';$('flipBtn').disabled=true;puzzleSolutionMoves=parseSolutionMoves(dailyPuzzle.pgn,next.fen());puzzleStep=0;puzzleSolved=false;const pa=$('page-analysis');if(pa)pa.classList.add('is-puzzle-mode');const banner=$('retryBanner');if(banner){banner.hidden=false;$('retryLabel').textContent=(next.turn()==='w'?'WHITE TO MOVE':'BLACK TO MOVE')+'  ·  DAILY PUZZLE';if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}}activeBannerMode='daily';render();rememberPosition();analysePosition();showPage('tutor');toast('Daily puzzle loaded. Ask the tutor for hints anytime!');}catch(e){toast('Could not load the daily puzzle position.');}});$('toggleDailySolution').addEventListener('click',()=>{if(!dailyPuzzle)return;const panel=$('dailySolution');panel.hidden=!panel.hidden;if(!panel.hidden){try{const solutionGame=new Chess();solutionGame.loadPgn(dailyPuzzle.pgn||'');const san=solutionGame.history();const rows=[];for(let i=0;i<san.length;i+=2)rows.push(`<div class="solution-row"><span class="solution-number">${Math.floor(i/2)+1}.</span><span>${san[i]||'—'}</span><span>${san[i+1]||'—'}</span></div>`);panel.innerHTML=rows.length?`<div class="solution-heading"><span>MOVE</span><span>WHITE</span><span>BLACK</span></div>${rows.join('')}`:'<p>no solution moves were provided.</p>'}catch{panel.textContent=dailyPuzzle.pgn||'No solution PGN was provided.'}$('toggleDailySolution').textContent='hide solution'}else $('toggleDailySolution').textContent='reveal solution'});
+$('refreshDaily').addEventListener('click',()=>loadDailyPuzzle(true));$('solveDaily').addEventListener('click',()=>{if(!dailyPuzzle)return;try{stopDailyOpponent();activeTutorPuzzle=dailyPuzzle;resetTutorChat();const next=new Chess(dailyPuzzle.fen);game=next;history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;dailySolveMode={userColor:next.turn(),source:'daily'};positionLoaded=true;puzzleEditMode=false;flipped=next.turn()==='b';$('flipBtn').disabled=true;puzzleSolutionMoves=parseSolutionMoves(dailyPuzzle.pgn,next.fen());puzzleStep=0;puzzleSolved=false;const pa=$('page-analysis');if(pa)pa.classList.add('is-puzzle-mode');const banner=$('retryBanner');if(banner){banner.hidden=false;$('retryLabel').textContent=(next.turn()==='w'?'WHITE TO MOVE':'BLACK TO MOVE')+'  ·  DAILY PUZZLE';if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}}activeBannerMode='daily';render();rememberPosition();analysePosition();suppressBoardIsolationOnce=true;showPage('tutor');toast('Daily puzzle loaded. Ask the tutor for hints anytime!');}catch(e){toast('Could not load the daily puzzle position.');}});$('toggleDailySolution').addEventListener('click',()=>{if(!dailyPuzzle)return;const panel=$('dailySolution');panel.hidden=!panel.hidden;if(!panel.hidden){try{const solutionGame=new Chess();solutionGame.loadPgn(dailyPuzzle.pgn||'');const san=solutionGame.history();const rows=[];for(let i=0;i<san.length;i+=2)rows.push(`<div class="solution-row"><span class="solution-number">${Math.floor(i/2)+1}.</span><span>${san[i]||'—'}</span><span>${san[i+1]||'—'}</span></div>`);panel.innerHTML=rows.length?`<div class="solution-heading"><span>MOVE</span><span>WHITE</span><span>BLACK</span></div>${rows.join('')}`:'<p>no solution moves were provided.</p>'}catch{panel.textContent=dailyPuzzle.pgn||'No solution PGN was provided.'}$('toggleDailySolution').textContent='hide solution'}else $('toggleDailySolution').textContent='reveal solution'});
 // Daily-puzzle tutor: a separate Stockfish worker analyses the puzzle without interrupting the main board engine.
 const tutorHistory=[];
 let tutorChatGeneration=0;
@@ -4748,13 +4756,20 @@ function showPage(name){
   const isTutorMode=(name==='tutor');
   const isPuzzlesMode=(name==='puzzles');
   const isReviewBoardMode=(name==='review-board');
-  // Exiting an active game review to Chess Tutor (or back to the Game Review picker) resets board & AI chat cleanly
-  if(activeReviewSession&&!isReviewBoardMode&&(isTutorMode||name==='review')){
+  // Strictly isolate chessboards across Puzzles, Openings, Chess Tutor, Game Review, Daily Puzzle & Analysis
+  const ownerMap={tutor:'tutor',puzzles:'puzzles',openings:'openings',review:'review','review-board':'review',daily:'daily',analysis:'analysis'};
+  const targetOwner=ownerMap[name]||null;
+  if(targetOwner&&targetOwner!==currentBoardOwner){
     if(isTutorMode&&suppressReviewReset){
       suppressReviewReset=false;
+    }else if(suppressBoardIsolationOnce){
+      suppressBoardIsolationOnce=false;
     }else{
       exitReviewSessionAndReset();
     }
+    currentBoardOwner=targetOwner;
+  }else if(suppressBoardIsolationOnce){
+    suppressBoardIsolationOnce=false;
   }
   const viewKey=(isTutorMode||isPuzzlesMode||isReviewBoardMode)?'analysis':name;
   const target=$(`page-${viewKey}`);
