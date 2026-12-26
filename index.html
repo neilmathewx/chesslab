@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><base href="/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Yatra+One&display=swap" rel="stylesheet">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>chatranj</title>
 <link rel="icon" type="image/png" href="assets/logo.png">
@@ -907,6 +908,13 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 #page-review > .gr-grid{margin-top:auto!important}
 #page-review:has(#grArchiveCard[hidden]) > .gr-link-card:not(#grArchiveCard),
 #page-review > #grArchiveCard:not([hidden]){margin-bottom:auto!important}
+/* Zero-jitter inline-grid Devanagari hover morph for landing wordmark (chatranj -> शतरंज in Yatra One) */
+.cj-slot{display:inline-grid;place-items:center;vertical-align:baseline;padding:0 .02em}
+.cj-slot > .cj-en,.cj-slot > .cj-hi{grid-area:1/1;transition:opacity .28s cubic-bezier(.22,.75,.25,1),transform .28s cubic-bezier(.22,.75,.25,1);line-height:1.05;white-space:nowrap}
+.cj-slot > .cj-en{opacity:1;transform:translateY(0) scale(1)}
+.cj-slot > .cj-hi{font-family:'Yatra One',serif;font-weight:400;font-size:.94em;opacity:0;transform:translateY(8px) scale(.94);color:#E6C5A7}
+.cj-slot.is-hi > .cj-en,.cj-slot:hover > .cj-en{opacity:0;transform:translateY(-8px) scale(.94)}
+.cj-slot.is-hi > .cj-hi,.cj-slot:hover > .cj-hi{opacity:1;transform:translateY(0) scale(1)}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
@@ -5681,29 +5689,21 @@ function initWordmarkAnimation(){
   const wordmarkEl=document.querySelector('#enterChesslab .emerge-word');
   const emblemBtn=$('enterChesslab');
   if(!wordmarkEl||!emblemBtn)return;
-  const text=wordmarkEl.textContent.trim();
-  wordmarkEl.innerHTML=[...text].map(ch=>`<span class="vf-char">${ch}</span>`).join('');
-  // Weight Bloom entrance: whole word starts thick ("EXPO" 80) and relaxes smoothly into -20.
-  vfChars=[...wordmarkEl.querySelectorAll('.vf-char')];
+  const pairs=[['ch','श'],['at','त'],['ran','रं'],['j','ज']];
+  wordmarkEl.innerHTML=pairs.map(([en,hi])=>`<span class="cj-slot vf-char is-shown"><span class="cj-en">${en}</span><span class="cj-hi" lang="hi">${hi}</span></span>`).join('');
+  vfChars=[...wordmarkEl.querySelectorAll('.cj-slot')];
+  vfHoverReady=true;
   emblemBtn.addEventListener('pointermove',e=>{
-    if(!vfHoverReady||!vfChars.length||e.pointerType==='touch')return;
-    const radius=Math.max(150,emblemBtn.getBoundingClientRect().width*0.26);
-    for(let i=0;i<vfChars.length;i++){
-      const r=vfChars[i].getBoundingClientRect();
-      const cx=r.left+r.width*0.5;
-      const dist=Math.abs(e.clientX-cx);
-      const t=Math.max(0,1-dist/radius);
-      const eased=t*t*(3-2*t);
-      vfTargets[i]=-20+eased*60;
+    if(e.pointerType==='touch')return;
+    for(const slot of vfChars){
+      const r=slot.getBoundingClientRect();
+      const hit=e.clientX>=r.left-10&&e.clientX<=r.right+10&&e.clientY>=r.top-24&&e.clientY<=r.bottom+24;
+      slot.classList.toggle('is-hi',hit);
     }
-    vfWake();
   },{passive:true});
   emblemBtn.addEventListener('pointerleave',()=>{
-    if(!vfChars.length)return;
-    vfTargets=vfChars.map(()=>-20);
-    vfWake();
+    vfChars.forEach(slot=>slot.classList.remove('is-hi'));
   },{passive:true});
-  playWordmarkBloom();
 }
 initWordmarkAnimation();
 document.body.classList.remove('light-mode');document.documentElement.style.colorScheme='dark';localStorage.setItem('chesslabTheme','dark');
