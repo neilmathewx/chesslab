@@ -1206,7 +1206,7 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://kjynqkbccaxhuvukuefm.supabase.co';
 const SUPABASE_KEY='sb_publishable_gdle2U2DafhawnQ_0Q8oKQ_-_s9eLbT';
-const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 let playerNames={w:'white',b:'black'};
 let playerRatings={w:null,b:null};
@@ -3583,7 +3583,7 @@ if(clForgotBtn)clForgotBtn.addEventListener('click',async()=>{
   if(!email){toast('enter your email address first, then click forgot password');$('clEmailInput').focus();return;}
   clForgotBtn.disabled=true;
   try{
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/#chesscom'});
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});
     if(error)throw error;
     toast('password reset link sent — check your email inbox!');
   }catch(err){
@@ -3678,7 +3678,7 @@ if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
   try{
     const {error}=await sb.auth.signInWithOAuth({
       provider:'google',
-      options:{redirectTo:window.location.origin+'/#chesscom'}
+      options:{redirectTo:window.location.origin+'/'}
     });
     if(error)throw error;
   }catch(err){
@@ -3686,7 +3686,9 @@ if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
     googleSignInBtn.disabled=false;
   }
 });
-const isOAuthReturn=/access_token=|refresh_token=|type=recovery/.test(window.location.hash)||/[?&]code=/.test(window.location.search);
+const rawHash=window.location.hash||'';
+const rawSearch=window.location.search||'';
+const isOAuthReturn=/access_token=|refresh_token=|type=recovery/.test(rawHash)||/[?&]code=/.test(rawSearch);
 function openAccountAfterAuth(){
   const home=$('homeScreen'),app=$('app');
   if(home&&home.style.display!=='none'){
@@ -3694,19 +3696,52 @@ function openAccountAfterAuth(){
     if(app)app.style.display='';
   }
   showPage('chesscom');
+  if(!engine)initEngine();
 }
 function syncSupabaseUser(user, fromOAuth=false){
   if(!user||!user.email)return;
   currentSbUser=user;
   localStorage.setItem('chesslabSessionUser',`sb:${user.id}`);
-  if(fromOAuth||isOAuthReturn){
+  if(fromOAuth){
     openAccountAfterAuth();
+    try{history.replaceState(null,'',window.location.pathname+'#chesscom');}catch{}
   }
   initChesscomView();
 }
-sb.auth.getSession().then(({data})=>{
-  if(data?.session?.user)syncSupabaseUser(data.session.user,isOAuthReturn);
-}).catch(()=>{});
+// Manually rescue tokens even if a redirect produced a double-hash like #chesscom#access_token=...
+(async()=>{
+  try{
+    if(/access_token=/.test(rawHash)){
+      const tokenPart=rawHash.slice(rawHash.indexOf('access_token='));
+      const params=new URLSearchParams(tokenPart);
+      const access_token=params.get('access_token');
+      const refresh_token=params.get('refresh_token');
+      if(access_token&&refresh_token){
+        const {data}=await sb.auth.setSession({access_token,refresh_token});
+        if(data?.session?.user){
+          if(params.get('type')==='recovery'){
+            openAccountAfterAuth();
+            $('clAuthCard').hidden=false;
+            if($('clOnboardingCard'))$('clOnboardingCard').hidden=true;
+            $('clAccountBar').hidden=true;
+            $('clAuthForm').hidden=true;
+            $('clResetForm').hidden=false;
+            try{history.replaceState(null,'',window.location.pathname+'#chesscom');}catch{}
+            toast('enter your new password below');
+            return;
+          }
+          syncSupabaseUser(data.session.user,true);
+          syncSavedPositionsFromCloud();
+          syncNotesFromCloud();
+          loadReviewHistory();
+          return;
+        }
+      }
+    }
+    const {data}=await sb.auth.getSession();
+    if(data?.session?.user)syncSupabaseUser(data.session.user,isOAuthReturn);
+  }catch{}
+})();
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
     openAccountAfterAuth();
@@ -3718,11 +3753,13 @@ sb.auth.onAuthStateChange((event,session)=>{
     toast('enter your new password below');
     return;
   }
-  if((event==='SIGNED_IN'||event==='USER_UPDATED')&&session?.user){
+  if((event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED')&&session?.user){
     syncSupabaseUser(session.user,event==='SIGNED_IN'&&isOAuthReturn);
-    syncSavedPositionsFromCloud();
-    syncNotesFromCloud();
-    loadReviewHistory();
+    if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+      syncSavedPositionsFromCloud();
+      syncNotesFromCloud();
+      loadReviewHistory();
+    }
   }else if(event==='SIGNED_OUT'){
     currentSbUser=null;
     initChesscomView();
