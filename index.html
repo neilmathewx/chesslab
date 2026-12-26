@@ -916,6 +916,11 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .cj-word-stack > .cj-hi-word{font-family:'Yatra One',serif;font-weight:400;font-size:.92em;line-height:1.05;color:#E6C5A7;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none}
 .cj-word-stack.show-hi > .cj-en-word{opacity:0;transform:translateY(-10px) scale(.96)}
 .cj-word-stack.show-hi > .cj-hi-word{opacity:1;transform:translateY(0) scale(1)}
+.cj-chat-tint{color:#E6C5A7!important}
+.tutor-welcome{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:14px!important;margin:auto!important;padding:18px 12px!important;max-width:100%!important}
+.tutor-royal-pair{display:flex;align-items:flex-end;justify-content:center;gap:6px;opacity:.78}
+.tutor-royal-pair img{height:132px;width:auto;object-fit:contain;pointer-events:none;user-select:none}
+.tutor-royal-pair img.is-queen{height:122px}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
@@ -1429,7 +1434,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 <div class="tutor-head"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h3>Chess Tutor</h3></div><div class="tutor-head-meta"><select id="tutorLevel" class="tutor-level" aria-label="Coaching level" title="Coaching level"><option value="beginner">Beginner</option><option value="club" selected>Club</option><option value="advanced">Advanced</option></select><span class="tutor-status"><i></i> READY</span></div></div>
 <p class="tutor-intro" hidden></p>
 <div class="tutor-prompts"><button type="button" data-tutor-prompt="Give me a hint without revealing the solution.">Give me a hint</button><button type="button" data-tutor-prompt="Check my last move — was it good, or did I miss something better?">Check my last move</button><button type="button" data-tutor-prompt="What is the opponent's main threat right now?">What’s the threat?</button><button type="button" data-tutor-prompt="What is the best move, and why?">Explain best move</button></div>
-<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>Let’s understand this position.</b></div></div></div>
+<div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><div class="tutor-royal-pair" aria-hidden="true"><img src="assets/logo.png" alt=""><img class="is-queen" src="assets/queen-wireframe.png" alt=""></div><div><b>Let’s understand this position.</b></div></div></div>
 <form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="Ask why a move works or fails…" aria-label="Message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="Send message">↗</button></form>
 <div class="tutor-foot" style="justify-content:flex-end"><button type="button" id="clearTutor">Clear chat</button></div>
 </aside>
@@ -4443,7 +4448,7 @@ function resetTutorChat(){hintHighlightSq=null;hintArrow=null;hintClickCount=0;h
   $('tutorSend').disabled=false;
   tutorHistory.length=0;
   $('tutorInput').value='';
-  $('tutorMessages').innerHTML='<div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>New puzzle, fresh start.</b></div></div>';
+  $('tutorMessages').innerHTML='<div class="tutor-welcome"><div class="tutor-royal-pair" aria-hidden="true"><img src="assets/logo.png" alt=""><img class="is-queen" src="assets/queen-wireframe.png" alt=""></div><div><b>New puzzle, fresh start.</b></div></div>';
 }
 function getTutorEngineLine(fen){
   return new Promise(resolve=>{
@@ -5737,7 +5742,7 @@ function initWordmarkAnimation(){
   const emblemBtn=$('enterChesslab');
   if(!wordmarkEl||!emblemBtn)return;
   const text='chatranj';
-  wordmarkEl.innerHTML=`<span class="cj-word-stack" id="cjWordStack"><span class="cj-en-word">${[...text].map(ch=>`<span class="vf-char">${ch}</span>`).join('')}</span><span class="cj-hi-word" lang="hi">शतरंज</span></span>`;
+  wordmarkEl.innerHTML=`<span class="cj-word-stack" id="cjWordStack"><span class="cj-en-word">${[...text].map((ch,i)=>`<span class="vf-char${i<4?' cj-chat-tint':''}">${ch}</span>`).join('')}</span><span class="cj-hi-word" lang="hi">शतरंज</span></span>`;
   const stack=$('cjWordStack');
   vfChars=[...wordmarkEl.querySelectorAll('.vf-char')];
   emblemBtn.addEventListener('pointermove',e=>{
