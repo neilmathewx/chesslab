@@ -897,6 +897,9 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-pager button:hover,.card-deck-nav button:hover,.review-move-actions button:hover,.list-actions button:hover{transform:translateY(-1px)!important;box-shadow:0 4px 12px rgba(28,17,12,.16)!important}
 .gr-pager button:active,.card-deck-nav button:active,.review-move-actions button:active,.list-actions button:active{transform:scale(.97)!important}
 .gr-account-list,.gr-archive-list{padding-bottom:4px!important}
+.empty-note{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:14px!important;padding:42px 24px!important;min-height:140px}
+.empty-note p{margin:0!important;max-width:440px;color:var(--muted)}
+#page-notes.is-signed-out .note-editor,#page-notes.is-signed-out .notes-history-head,#page-notes.is-signed-out #newNote{display:none!important}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
@@ -4752,13 +4755,18 @@ async function syncNotesFromCloud(){
 }
 function renderNotes(){
   const log=$('notesLog');if(!log)return;
+  const page=$('page-notes');
   const count=$('noteEntryCount');
   if(!currentSbUser){
+    if(page)page.classList.add('is-signed-out');
     if(count)count.textContent='Sign in required';
     if($('noteStatus'))$('noteStatus').textContent='Sign in to save notes to the cloud.';
-    log.innerHTML='<div class="card note-entry empty-note"><p>Sign in to view and save your study notes in the cloud.</p></div>';
+    log.innerHTML='<div class="card note-entry empty-note"><p>Sign in to add new study notes and view previously added records.</p><button type="button" class="primary" id="notesSignInBtn">Sign in</button></div>';
+    const si=$('notesSignInBtn');
+    if(si)si.addEventListener('click',()=>{if(typeof setClAuthMode==='function')setClAuthMode('signin');showPage('chesscom');});
     return;
   }
+  if(page)page.classList.remove('is-signed-out');
   const notes=cloudNotesCache;
   if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');
   if($('noteStatus')&&!activeNoteId)$('noteStatus').textContent='Cloud synced.';
