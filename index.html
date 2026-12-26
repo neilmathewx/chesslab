@@ -1082,6 +1082,10 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 /* Puzzles Trainer section */
 .pz-controls{display:grid;gap:12px;margin-bottom:16px}
 .pz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pzTopicRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#pzTopicRow::-webkit-scrollbar{display:none}
+#pzTopicRow .pz-chip{flex:0 0 auto;white-space:nowrap;padding:5px 10px;font-size:10.5px}
+#pzTopicRow .pz-lbl{flex:0 0 auto}
 .pz-row .pz-lbl{font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;min-width:74px}
 .pz-chip{border:1px solid var(--line);background:var(--pale);color:var(--ink);font:600 11px 'Manrope',sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
 .pz-chip:hover{border-color:var(--navy)}
