@@ -877,7 +877,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .review-move-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .review-move-head strong{font:600 12px 'Manrope',sans-serif;color:var(--ink)}
 .review-move-card small{font:500 11px 'Manrope',sans-serif;color:var(--muted);line-height:1.5}
-.review-move-actions{display:flex;gap:7px;flex-wrap:wrap}
+.review-move-actions{display:flex;gap:7px;flex-wrap:wrap;padding:3px 2px 4px}
 .review-move-actions button{font-size:10px!important;padding:6px 10px!important;border-radius:8px!important}
 .movegrid .move-btn{display:flex;align-items:center;justify-content:space-between;gap:4px}
 /* Dedicated Game Review section */
@@ -892,8 +892,11 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-archive-list::-webkit-scrollbar{width:6px}
 .gr-archive-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
 .list-actions button.instant-btn{border-color:color-mix(in srgb,var(--accent) 65%,transparent);color:var(--accent)}
-.gr-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;margin-top:6px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
+.gr-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 6px;margin-top:6px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
 .gr-pager button{padding:5px 10px;font-size:11px;border-radius:8px}
+.gr-pager button:hover,.card-deck-nav button:hover,.review-move-actions button:hover,.list-actions button:hover{transform:translateY(-1px)!important;box-shadow:0 4px 12px rgba(28,17,12,.16)!important}
+.gr-pager button:active,.card-deck-nav button:active,.review-move-actions button:active,.list-actions button:active{transform:scale(.97)!important}
+.gr-account-list,.gr-archive-list{padding-bottom:4px!important}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
