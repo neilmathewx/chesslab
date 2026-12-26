@@ -2,7 +2,7 @@
 <html lang="en">
 <head><base href="/">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>chesslab</title>
+<title>chatranj</title>
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preload" href="assets/fonts/exposure-var.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-var.ttf" as="font" type="font/ttf" crossorigin>
@@ -1354,12 +1354,12 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 </head>
 <body class="dark-mode">
 
-<section id="homeScreen" class="home-screen" aria-label="chesslab welcome">
+<section id="homeScreen" class="home-screen" aria-label="chatranj welcome">
   <div class="home-grain" aria-hidden="true"></div>
   <div class="chess-geometry" aria-hidden="true"><span class="geo-board"></span><span class="geo-knight">♞</span><span class="geo-diagonal"></span></div>
   <div class="home-center">
-    <button class="home-emblem" id="enterChesslab" type="button" aria-label="enter chesslab">
-      <span class="emerge-word">chesslab</span>
+    <button class="home-emblem" id="enterChesslab" type="button" aria-label="enter chatranj">
+      <span class="emerge-word">chatranj</span>
       <span class="home-orbit orbit-one"></span><span class="home-orbit orbit-two"></span>
     </button>
     <p class="home-tagline">Look deeper. Play better.</p>
@@ -1368,7 +1368,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 </section>
 
 <div class="app" id="app" style="display:none">
-<aside class="sidebar"><div class="brand" id="brandHome" role="button" tabindex="0" title="Back to welcome screen" aria-label="Back to welcome screen"><div class="brandmark"><img src="assets/logo.png" alt="chesslab"></div><div class="brandname">chess<span>lab.</span></div></div>
+<aside class="sidebar"><div class="brand" id="brandHome" role="button" tabindex="0" title="Back to welcome screen" aria-label="Back to welcome screen"><div class="brandmark"><img src="assets/logo.png" alt="chatranj"></div><div class="brandname">chat<span>ranj.</span></div></div>
 <div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="#tutor" data-page="tutor" data-label="Chess Tutor"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chess Tutor</span></a><a href="#daily" data-page="daily" data-label="Daily Puzzle"><span class="navicon">◷</span><span>Daily Puzzle</span></a><a href="#puzzles" data-page="puzzles" data-label="Puzzles"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><span>Puzzles</span></a><a href="#openings" data-page="openings" data-label="Openings"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Openings</span></a><a href="#review" data-page="review" data-label="Game Review"><span class="navicon">✦</span><span>Game Review</span></a><a href="#chesscom" data-page="chesscom" data-label="Account"><span class="navicon">♟</span><span>Account</span></a><a href="#saved" data-page="saved" data-label="Saved Positions"><span class="navicon">☆</span><span>Saved Positions</span></a></nav></div>
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="Study Notes"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><span>Study Notes</span></a></nav></div>
 </aside>
@@ -1530,11 +1530,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   </section>
 </section>
 <section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your Chess.com account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">Sign in and link your Chess.com account to view your recent games.</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2 id="grOption2Title">From your Lichess account</h2><div id="grLichessList" class="gr-account-list"><div class="empty-state">Sign in and link your Lichess account to view your recent games.</div></div></section></div><section class="card gr-link-card"><div class="eyebrow">OPTION 3</div><form id="grLinkForm" class="gr-inline-form"><input id="grGameUrl" placeholder="Paste a Chess.com or Lichess game link..." autocomplete="off"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></form></section><section class="card gr-link-card" id="grArchiveCard" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="eyebrow">ARCHIVED REVIEWS · INSTANT LOAD</div><button type="button" class="secondary" id="grClearArchiveBtn" style="padding:5px 10px;font-size:11px">Clear archive</button></div><div id="grArchiveList" class="gr-archive-list"></div></section></section>
-<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>Account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>Log out</button></div></div>
+<section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHATRANJ PROFILE</div><h1>Account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>Log out</button></div></div>
 <div class="cc-layout">
   <section class="card cc-connect" id="clAuthCard">
     <button type="button" class="google-auth-btn" id="googleSignInBtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Continue with Google</span></button>
-    <div class="auth-divider"><span>Or use a chesslab account</span></div>
+    <div class="auth-divider"><span>Or use a chatranj account</span></div>
     <h2 id="clAuthHeading" style="font-family:'Exposure',Georgia,serif;margin:4px 0 10px;font-size:20px;font-weight:400">Create account</h2>
     <form id="clAuthForm" class="gr-form">
       <label for="clEmailInput">EMAIL ADDRESS</label>
@@ -1560,8 +1560,8 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   </section>
   <section class="card cc-connect" id="clOnboardingCard" hidden>
     <div class="eyebrow" style="margin-bottom:6px">ONE QUICK STEP</div>
-    <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">Welcome to chesslab</h2>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.55">Link your Chess.com or Lichess username to finish setting up your chesslab account and unlock instant game reviews.</p>
+    <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">Welcome to chatranj</h2>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.55">Link your Chess.com or Lichess username to finish setting up your chatranj account and unlock instant game reviews.</p>
     <button type="button" class="lichess-auth-btn" id="onboardLichessOauthBtn" style="margin-bottom:10px"><span>♞</span><span>Connect with Lichess</span></button>
     <div class="auth-divider" style="margin:6px 0 12px"><span>Or enter your username</span></div>
     <form id="clOnboardForm" class="gr-form">
@@ -1580,7 +1580,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   </section>
   <section class="card cc-connect" id="clAccountBar" hidden>
     <div class="cc-profile" style="padding:0;box-shadow:none;border:0;background:transparent">
-      <div class="cc-id"><div><h2 id="clSignedInName">signed in</h2><small id="clSignedInMeta">chesslab account</small></div></div>
+      <div class="cc-id"><div><h2 id="clSignedInName">signed in</h2><small id="clSignedInMeta">chatranj account</small></div></div>
       <div class="platform-switch" id="accountPlatformSwitch">
         <button type="button" class="platform-btn active" data-platform="chesscom">Chess.com</button>
         <button type="button" class="platform-btn" data-platform="lichess">Lichess</button>
@@ -1603,7 +1603,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     </div>
   </section>
   <section class="card cc-profile" id="chesscomProfile" hidden></section>
-  <section class="card page-list" id="chesscomGames"><div class="empty-state">Sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
+  <section class="card page-list" id="chesscomGames"><div class="empty-state">Sign in or create a chatranj account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
   <section class="card page-list" id="reviewHistoryCard" hidden></section>
 </div></section>
 <section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>Saved Positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ Save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
@@ -3205,7 +3205,7 @@ async function loadGrPlatformGames(platform,username,host){
   const platLabel=platform==='lichess'?'Lichess':'Chess.com';
   const clean=(username||'').trim();
   if(!clean){
-    host.innerHTML=`<div class="empty-state">Link your ${platLabel} username on your chesslab account to view your games.</div>`;
+    host.innerHTML=`<div class="empty-state">Link your ${platLabel} username on your chatranj account to view your games.</div>`;
     return;
   }
   host.innerHTML=`<div class="empty-state">Fetching ${platLabel} games for <strong>${escapeHtml(clean)}</strong>…</div>`;
@@ -3246,7 +3246,7 @@ async function initGameReviewView(){
   const linked=getLinkedAccount();
   const renderUnlinked=(host,label,id)=>{
     if(!host)return;
-    host.innerHTML=`<div class="empty-state">Link your ${label} username on your chesslab account to view your games.<br><br><button type="button" class="secondary" id="${id}">Open Account →</button></div>`;
+    host.innerHTML=`<div class="empty-state">Link your ${label} username on your chatranj account to view your games.<br><br><button type="button" class="secondary" id="${id}">Open Account →</button></div>`;
     const btn=$(id);
     if(btn)btn.addEventListener('click',()=>showPage('chesscom'));
   };
@@ -4039,7 +4039,7 @@ function downloadReviewSummaryCard(){
   ctx.beginPath();ctx.roundRect(40,40,W-80,H-80,28);ctx.stroke();
   // Wordmark
   ctx.fillStyle='#C69A61';ctx.font='700 22px monospace';
-  ctx.fillText('CHESSLAB · GAME REVIEW',84,104);
+  ctx.fillText('CHATRANJ · GAME REVIEW',84,104);
   // Opening
   const op=gameReviewSummary.opening||detectOpening(sanHistory);
   ctx.fillStyle='#F2EAE0';ctx.font='700 40px Georgia, serif';
@@ -4076,9 +4076,9 @@ function downloadReviewSummaryCard(){
     kx+=174;
   }
   ctx.fillStyle='rgba(242,234,224,0.45)';ctx.font='600 14px monospace';
-  ctx.fillText('chesslab-studio.vercel.app',84,564);
+  ctx.fillText('chatranj.vercel.app',84,564);
   const link=document.createElement('a');
-  link.download='chesslab-review.png';
+  link.download='chatranj-review.png';
   link.href=c.toDataURL('image/png');
   link.click();
   toast('Review summary card downloaded!');
@@ -5132,7 +5132,7 @@ function syncAccountPlatformUI(plat){
   if($('chesscomUsername'))$('chesscomUsername').placeholder=activePlatform==='lichess'?'lichess username':'chess.com username';
 }
 // Lichess public OAuth 2.0 PKCE (zero client secret required)
-const LICHESS_CLIENT_ID='chesslab-studio';
+const LICHESS_CLIENT_ID='chatranj-studio';
 const LICHESS_PKCE_KEY='chesslabLichessPkce';
 function b64UrlEncode(buf){
   const bytes=new Uint8Array(buf);
@@ -5264,7 +5264,7 @@ function initChesscomView(){
   if(!session){
     authCard.hidden=false;if(onboardCard)onboardCard.hidden=true;accBar.hidden=true;logoutBtn.hidden=true;prof.hidden=true;
     ccLoadedKey='';ccGamesCache=[];clOnboardSkipped=false;
-    list.innerHTML='<div class="empty-state">Sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div>';
+    list.innerHTML='<div class="empty-state">Sign in or create a chatranj account above to link your Chess.com or Lichess profile and review your recent games.</div>';
     return;
   }
   authCard.hidden=true;logoutBtn.hidden=false;
@@ -5272,7 +5272,7 @@ function initChesscomView(){
   if(!session.linkedUsername&&!clOnboardSkipped&&onboardCard){
     onboardCard.hidden=false;accBar.hidden=true;prof.hidden=true;
     if($('clOnboardTitle'))$('clOnboardTitle').textContent=`welcome, ${session.displayName||'player'}!`;
-    list.innerHTML='<div class="empty-state">Link your Chess.com or Lichess username above to complete your chesslab setup.</div>';
+    list.innerHTML='<div class="empty-state">Link your Chess.com or Lichess username above to complete your chatranj setup.</div>';
     return;
   }
   if(onboardCard)onboardCard.hidden=true;
@@ -5328,7 +5328,7 @@ function setClAuthMode(mode){
   if(line){
     line.innerHTML=isSignup
       ?'already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Sign in</button>'
-      :'new to chesslab? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Create account</button>';
+      :'New to chatranj? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">Create account</button>';
     const sw=$('clAuthSwitchBtn');
     if(sw)sw.addEventListener('click',()=>setClAuthMode(isSignup?'signin':'signup'));
   }
