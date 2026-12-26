@@ -1559,8 +1559,9 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
       <button type="button" class="lichess-auth-btn" id="accountLichessOauthBtn" style="margin-top:8px"><span>♞</span><span>Connect with Lichess</span></button>
     </div>
     <form id="chesscomForm" class="cc-form" style="margin-top:6px">
-      <input id="chesscomUsername" placeholder="chess.com username" autocomplete="off">
-      <button class="primary" type="submit" id="chesscomConnectBtn">Connect</button>
+      <input id="chesscomUsername" placeholder="Chess.com username" autocomplete="off">
+      <button class="primary" type="submit" id="chesscomConnectBtn">Link</button>
+      <button class="secondary" type="button" id="chesscomUnlinkBtn" hidden>Unlink</button>
     </form>
     <div class="danger-zone" id="clDangerZone">
       <span>permanently remove this account and its synced data</span>
@@ -4980,7 +4981,8 @@ async function loadLinkedPlatform(platform, username){
       links[`sb:${session.id}`]={linkedPlatform:platform,linkedUsername:user};
       saveClLinks(links);
       sb.auth.updateUser({data:{linked_platform:platform,linked_username:user}}).catch(()=>{});
-      $('clSignedInMeta').textContent=`linked: ${platform==='lichess'?'Lichess':'Chess.com'} · ${user}`;
+      $('clSignedInMeta').textContent=`Linked: ${platform==='lichess'?'Lichess':'Chess.com'} · ${user}`;
+      if($('chesscomUnlinkBtn'))$('chesscomUnlinkBtn').hidden=false;
     }
     ccLoadedKey=`${platform}:${user.toLowerCase()}`;
     const games=await fetchPlatformGames(platform,user);
@@ -4999,7 +5001,7 @@ async function loadLinkedPlatform(platform, username){
     prof.hidden=true;
     list.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load account.')}</div>`;
   }finally{
-    btn.disabled=false;btn.textContent='connect';
+    btn.disabled=false;btn.textContent='Link';
   }
 }
 function syncAccountPlatformUI(plat){
@@ -5156,7 +5158,8 @@ function initChesscomView(){
   $('clSignedInName').textContent=session.displayName||session.username;
   const plat=session.linkedPlatform==='lichess'?'lichess':'chesscom';
   syncAccountPlatformUI(plat);
-  $('clSignedInMeta').textContent=session.linkedUsername?`linked: ${plat==='lichess'?'Lichess':'Chess.com'} · ${session.linkedUsername}`:'no chess platform linked yet';
+  $('clSignedInMeta').textContent=session.linkedUsername?`Linked: ${plat==='lichess'?'Lichess':'Chess.com'} · ${session.linkedUsername}`:'No chess platform linked yet.';
+  if($('chesscomUnlinkBtn'))$('chesscomUnlinkBtn').hidden=!session.linkedUsername;
   if(session.linkedUsername){
     $('chesscomUsername').value=session.linkedUsername;
     const key=`${plat}:${session.linkedUsername.toLowerCase()}`;
@@ -5164,6 +5167,33 @@ function initChesscomView(){
   }
   loadReviewHistory();
 }
+const ccUnlinkBtn=$('chesscomUnlinkBtn');
+if(ccUnlinkBtn)ccUnlinkBtn.addEventListener('click',async()=>{
+  const session=getClSession();
+  if(!session)return;
+  ccUnlinkBtn.disabled=true;
+  try{
+    const links=getClLinks();
+    delete links[`sb:${session.id}`];
+    saveClLinks(links);
+    const {data,error}=await sb.auth.updateUser({data:{linked_platform:'',linked_username:''}});
+    if(error)throw error;
+    if(data?.user)currentSbUser=data.user;
+    ccLoadedKey='';
+    ccGamesCache=[];
+    if($('chesscomUsername'))$('chesscomUsername').value='';
+    if($('chesscomProfile')){$('chesscomProfile').hidden=true;$('chesscomProfile').innerHTML='';}
+    if($('chesscomGames'))$('chesscomGames').innerHTML='<div class="empty-state">No chess account linked. Enter a Chess.com or Lichess username above to link one.</div>';
+    if($('clSignedInMeta'))$('clSignedInMeta').textContent='No chess platform linked yet.';
+    ccUnlinkBtn.hidden=true;
+    if(typeof initGameReviewView==='function')initGameReviewView();
+    toast('Chess account unlinked.');
+  }catch(err){
+    toast(err?.message||'Could not unlink account.');
+  }finally{
+    ccUnlinkBtn.disabled=false;
+  }
+});
 function setClAuthMode(mode){
   clAuthMode=mode==='signin'?'signin':'signup';
   const isSignup=clAuthMode==='signup';
