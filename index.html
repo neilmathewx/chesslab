@@ -1006,6 +1006,23 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .pz-side-card label{display:block;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
 .pz-side-select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:600 13px 'Manrope',sans-serif;cursor:pointer;outline:none;transition:border-color .16s ease}
 .pz-side-select:focus{border-color:var(--navy)}
+
+/* Custom Smooth Cocoa & Caramel Dropdowns */
+.cl-dd{position:relative;width:100%}
+.cl-dd-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:600 13px 'Manrope',sans-serif;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.cl-dd-trigger:hover,.cl-dd.open .cl-dd-trigger{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,var(--pale))}
+.cl-dd.open .cl-dd-trigger{box-shadow:0 0 0 3px rgba(182,138,105,.18)}
+.cl-dd-chev{flex:0 0 auto;color:var(--muted);transition:transform .22s cubic-bezier(.22,.75,.25,1),color .18s ease}
+.cl-dd.open .cl-dd-chev{transform:rotate(180deg);color:var(--navy)}
+.cl-dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:linear-gradient(160deg,#362821 0%,#281D18 100%);border:1px solid rgba(230,195,154,.24);border-radius:13px;padding:6px;max-height:240px;overflow-y:auto;box-shadow:0 18px 42px rgba(10,6,4,.55);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1);scrollbar-width:thin;scrollbar-color:#5E4A3E transparent}
+.cl-dd.open .cl-dd-menu{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.cl-dd-menu::-webkit-scrollbar{width:5px}
+.cl-dd-menu::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
+.cl-dd-opt{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 12.5px 'Manrope',sans-serif;cursor:pointer;text-align:left;transition:background-color .12s ease,color .12s ease}
+.cl-dd-opt:hover{background:rgba(182,138,105,.18);color:#FBF5EC}
+.cl-dd-opt.selected{background:rgba(182,138,105,.24);color:#E6C39A;font-weight:700}
+.cl-dd-opt .cl-dd-check{opacity:0;font-size:11px;color:#E6C39A}
+.cl-dd-opt.selected .cl-dd-check{opacity:1}
 #page-analysis.mode-tutor .panel-slot-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 #page-analysis.mode-tutor .tutor-head{padding-right:0!important}
 #page-analysis.mode-tutor .tutor-collapse{display:none!important}
@@ -1234,39 +1251,51 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
     <span class="pz-stat" id="pzStreakStatSide">STREAK 0</span>
   </div>
   <div>
-    <label for="pzDiffSelect">Difficulty</label>
-    <select id="pzDiffSelect" class="pz-side-select">
-      <option value="all">All difficulties</option>
-      <option value="beginner">Beginner</option>
-      <option value="club">Club</option>
-      <option value="advanced">Advanced</option>
-      <option value="master">Master</option>
-    </select>
+    <label>Difficulty</label>
+    <div class="cl-dd" id="pzDiffDd" data-dd="diff">
+      <button type="button" class="cl-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="cl-dd-val">All difficulties</span>
+        <svg class="cl-dd-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="cl-dd-menu" role="listbox">
+        <button type="button" class="cl-dd-opt selected" data-val="all"><span>All difficulties</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="beginner"><span>Beginner</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="club"><span>Club</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="advanced"><span>Advanced</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="master"><span>Master</span><span class="cl-dd-check">✓</span></button>
+      </div>
+    </div>
   </div>
   <div>
-    <label for="pzTopicSelect">Topic</label>
-    <select id="pzTopicSelect" class="pz-side-select">
-      <option value="all">All topics</option>
-      <option value="mate in 1">Mate in 1</option>
-      <option value="mate in 2">Mate in 2</option>
-      <option value="mate in 3+">Mate in 3+</option>
-      <option value="mating net">Mating Net</option>
-      <option value="smothered mate">Smothered Mate</option>
-      <option value="scholar's mate">Scholar's Mate</option>
-      <option value="back rank">Back Rank</option>
-      <option value="pin">Pin</option>
-      <option value="fork">Fork</option>
-      <option value="skewer">Skewer</option>
-      <option value="discovered attack">Discovered Attack</option>
-      <option value="trapped piece">Trapped Piece</option>
-      <option value="sacrifice">Sacrifice</option>
-      <option value="queen sacrifice">Queen Sacrifice</option>
-      <option value="promotion">Promotion</option>
-      <option value="under promotion">Under Promotion</option>
-      <option value="opposition">Opposition</option>
-      <option value="pawn endgame">Pawn Endgame</option>
-      <option value="endgame">Endgame</option>
-    </select>
+    <label>Topic</label>
+    <div class="cl-dd" id="pzTopicDd" data-dd="topic">
+      <button type="button" class="cl-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="cl-dd-val">All topics</span>
+        <svg class="cl-dd-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="cl-dd-menu" role="listbox">
+        <button type="button" class="cl-dd-opt selected" data-val="all"><span>All topics</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="mate in 1"><span>Mate in 1</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="mate in 2"><span>Mate in 2</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="mate in 3+"><span>Mate in 3+</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="mating net"><span>Mating Net</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="smothered mate"><span>Smothered Mate</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="scholar's mate"><span>Scholar's Mate</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="back rank"><span>Back Rank</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="pin"><span>Pin</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="fork"><span>Fork</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="skewer"><span>Skewer</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="discovered attack"><span>Discovered Attack</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="trapped piece"><span>Trapped Piece</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="sacrifice"><span>Sacrifice</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="queen sacrifice"><span>Queen Sacrifice</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="promotion"><span>Promotion</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="under promotion"><span>Under Promotion</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="opposition"><span>Opposition</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="pawn endgame"><span>Pawn Endgame</span><span class="cl-dd-check">✓</span></button>
+        <button type="button" class="cl-dd-opt" data-val="endgame"><span>Endgame</span><span class="cl-dd-check">✓</span></button>
+      </div>
+    </div>
   </div>
   <button type="button" class="primary" id="pzSideStartBtn" style="width:100%;justify-content:center;padding:12px 16px;font-size:13px;font-weight:700;margin-top:4px">▶ Start puzzle</button>
 </aside></div></div>
@@ -3908,9 +3937,39 @@ async function sendTutorMessage(message){
 $('tutorForm').addEventListener('submit',e=>{e.preventDefault();sendTutorMessage($('tutorInput').value)});$('tutorInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tutorForm').requestSubmit()}});document.querySelectorAll('[data-tutor-prompt]').forEach(b=>b.addEventListener('click',()=>sendTutorMessage(b.dataset.tutorPrompt)));$('clearTutor').addEventListener('click',resetTutorChat);
 // Keep ONE live chessboard in #page-analysis and cleanly swap its right panel between
 // Analysis/Review ('analysis' mode) and Chess Tutor ('tutor' mode).
-const pzSideDiff=$('pzDiffSelect'), pzSideTopic=$('pzTopicSelect'), pzSideStart=$('pzSideStartBtn');
-if(pzSideDiff)pzSideDiff.addEventListener('change',e=>{pzDiff=e.target.value||'all';});
-if(pzSideTopic)pzSideTopic.addEventListener('change',e=>{pzTopic=e.target.value||'all';});
+function closeAllClDropdowns(){
+  document.querySelectorAll('.cl-dd.open').forEach(dd=>{
+    dd.classList.remove('open');
+    const tr=dd.querySelector('.cl-dd-trigger');
+    if(tr)tr.setAttribute('aria-expanded','false');
+  });
+}
+function syncClDropdown(ddId, val){
+  const dd=$(ddId);if(!dd)return;
+  const opts=[...dd.querySelectorAll('.cl-dd-opt')];
+  let matched=opts.find(o=>o.dataset.val===val)||opts[0];
+  opts.forEach(o=>o.classList.toggle('selected',o===matched));
+  const lbl=dd.querySelector('.cl-dd-val');
+  if(lbl&&matched)lbl.textContent=matched.querySelector('span')?.textContent||val;
+}
+document.querySelectorAll('.cl-dd').forEach(dd=>{
+  const trigger=dd.querySelector('.cl-dd-trigger');
+  if(trigger)trigger.addEventListener('click',e=>{
+    e.stopPropagation();
+    const wasOpen=dd.classList.contains('open');
+    closeAllClDropdowns();
+    if(!wasOpen){dd.classList.add('open');trigger.setAttribute('aria-expanded','true');}
+  });
+  dd.querySelectorAll('.cl-dd-opt').forEach(opt=>opt.addEventListener('click',()=>{
+    const val=opt.dataset.val||'all';
+    if(dd.dataset.dd==='diff'){pzDiff=val;syncClDropdown('pzDiffDd',val);}
+    if(dd.dataset.dd==='topic'){pzTopic=val;syncClDropdown('pzTopicDd',val);}
+    closeAllClDropdowns();
+  }));
+});
+document.addEventListener('click',closeAllClDropdowns);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllClDropdowns();});
+const pzSideStart=$('pzSideStartBtn');
 if(pzSideStart)pzSideStart.addEventListener('click',async()=>{
   pzSideStart.disabled=true;pzSideStart.textContent='Loading puzzle…';
   try{await loadNextLivePuzzle();}
@@ -4075,7 +4134,7 @@ function showPage(name){
       [ey,h1].forEach(el=>{if(!el)return;el.classList.remove('heading-swap');void el.offsetWidth;el.classList.add('heading-swap');});
       if(activeSlot){activeSlot.classList.remove('panel-swap-in');void activeSlot.offsetWidth;activeSlot.classList.add('panel-swap-in');}
     }
-    if(isPuzzlesMode){updatePzStatsUI();if($('pzDiffSelect'))$('pzDiffSelect').value=pzDiff;if($('pzTopicSelect'))$('pzTopicSelect').value=pzTopic;}
+    if(isPuzzlesMode){updatePzStatsUI();syncClDropdown('pzDiffDd',pzDiff);syncClDropdown('pzTopicDd',pzTopic);}
   }
   if(current!==target){
     if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},150)}
