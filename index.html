@@ -882,6 +882,14 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .movegrid .move-btn{display:flex;align-items:center;justify-content:space-between;gap:4px}
 /* Dedicated Game Review section */
 .gr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.gr-inline-form{display:flex;gap:8px;align-items:center}
+.gr-inline-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--pale);color:var(--ink);padding:9px 12px;font:500 13px 'Manrope',sans-serif;outline:none}
+.gr-inline-form input:focus{border-color:var(--accent)}
+.gr-inline-form button{flex:none;white-space:nowrap}
+.gr-link-card{margin-top:16px;padding:18px 22px}
+.gr-link-card .gr-inline-form{margin-top:8px}
+#page-analysis.mode-review #openImport{display:none!important}
+#page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 .gr-card{padding:22px;display:grid;gap:14px}
 .gr-card h2{margin:0;font:400 24px 'Exposure',Georgia,serif;color:var(--ink)}
 .gr-account-list{display:grid;gap:0;max-height:460px;overflow-y:auto}
@@ -1301,7 +1309,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="Study Notes"><span class="navicon">▤</span><span>Study Notes</span></a></nav></div>
 </aside>
 <main class="main">
-<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
+<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
 <div class="workspace">
 <section class="card boardcard"><div class="boardtop"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">Black</b><small id="topPlayerRole">Opponent</small></div></div><span class="turntag" id="turnTag">WHITE TO MOVE</span></div>
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
@@ -1464,7 +1472,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
 </section>
-<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">Loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>From a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></div></form></section></div></section>
+<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your Chess.com account</h2><form id="grChesscomForm" class="gr-inline-form"><input id="grChesscomUser" placeholder="Chess.com username" autocomplete="off"><button class="secondary" type="submit">Load</button></form><div id="grAccountList" class="gr-account-list"><div class="empty-state">Enter a Chess.com username or link your account to load recent games.</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2 id="grOption2Title">From your Lichess account</h2><form id="grLichessForm" class="gr-inline-form"><input id="grLichessUser" placeholder="Lichess username" autocomplete="off"><button class="secondary" type="submit">Load</button></form><div id="grLichessList" class="gr-account-list"><div class="empty-state">Enter a Lichess username or link your account to load recent games.</div></div></section></div><section class="card gr-link-card"><div class="eyebrow">OPTION 3</div><form id="grLinkForm" class="gr-inline-form"><input id="grGameUrl" placeholder="Paste a Chess.com or Lichess game link..." autocomplete="off"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></form></section></section>
 <section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>Account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>Log out</button></div></div>
 <div class="cc-layout">
   <section class="card cc-connect" id="clAuthCard">
@@ -2138,7 +2146,45 @@ function estimateEloFromAccuracy(acc, opts={}){
   }
   return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
 }
-let activeReviewCard=0;
+let activeReviewCard=0, activeReviewSession=false, reviewRunId=0;
+function exitReviewSessionAndReset(){
+  reviewRunId++;
+  stopBestPreview(false);
+  stopReviewAutoPlay();
+  gameReviewRunning=false;
+  gameReviewResults=null;
+  gameReviewSummary=null;
+  activeReviewSession=false;
+  activeReviewCard=0;
+  game=new Chess();
+  history=[game.fen()];
+  sanHistory=[];
+  cursor=0;
+  selected=null;
+  targets=[];
+  lastMove=null;
+  wrongMoveSq=null;
+  correctMoveSq=null;
+  hintHighlightSq=null;
+  clearAnnotations();
+  dailySolveMode=null;
+  puzzleEditMode=false;
+  positionLoaded=false;
+  puzzleSolutionMoves=[];
+  puzzleStep=0;
+  puzzleSolved=false;
+  flipped=false;
+  playerNames={w:'White',b:'Black'};
+  playerRatings={w:null,b:null};
+  activeTutorPuzzle=null;
+  const prog=$('reviewProgress');if(prog)prog.hidden=true;
+  syncReviewEvalVisibility();
+  resetTutorChat();
+  render();
+  analysePosition();
+}
+const backToReviewListBtn=$('backToReviewListBtn');
+if(backToReviewListBtn)backToReviewListBtn.addEventListener('click',()=>{exitReviewSessionAndReset();showPage('review');});
 function syncReviewEvalVisibility(){
   const card=document.querySelector('.card.analysis');
   if(!card)return;
@@ -2332,6 +2378,7 @@ async function runFullGameReview(){
     return;
   }
   gameReviewRunning=true;
+  const myRunId=++reviewRunId;
   // Pause the background board engine so Game Review gets full CPU speed
   if(engine&&engineBusy){try{engine.postMessage('stop');engineBusy=false;}catch{}}
   const btn=$('reviewGameBtn'),prog=$('reviewProgress'),bar=$('reviewProgressBar'),lbl=$('reviewProgressLabel');
@@ -2355,11 +2402,13 @@ async function runFullGameReview(){
     const evals=[];
     const total=history.length;
     for(let i=0;i<total;i++){
+      if(myRunId!==reviewRunId)return;
       lbl.textContent=`evaluating ${i} / ${total-1}…`;
       bar.style.width=Math.round((i/(total-1))*100)+'%';
       const revTabEl=document.querySelector('[data-tab="review"].active');
       if(revTabEl)$('tabContent').innerHTML=`<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing move ${i} of ${total-1} (${Math.round((i/(total-1))*100)}%). Accuracy percentages, badges, and coaching notes will appear here as soon as it finishes.</p></div>`;
       const ev=await evalPositionWhiteCp(worker,history[i],8);
+      if(myRunId!==reviewRunId)return;
       evals.push(ev);
     }
 
@@ -2389,6 +2438,7 @@ async function runFullGameReview(){
       if(stillInBook&&ply<=22){
         if(BOOK_OPENINGS.has(seqSoFar))isBookMove=true;
         else isBookMove=await isMasterBookMove(beforeFen,san);
+        if(myRunId!==reviewRunId)return;
         if(!isBookMove)stillInBook=false;
       }
       const sign=color==='w'?1:-1;
@@ -2447,6 +2497,7 @@ async function runFullGameReview(){
         b:estimateEloFromAccuracy(bAcc,{baseElo:playerRatings.b,oppElo:playerRatings.w,plyCount})
       }
     };
+    if(myRunId!==reviewRunId)return;
     gameReviewRunning=false;
     logReviewHistoryToCloud(gameReviewSummary);
     bar.style.width='100%';lbl.textContent='review complete';
@@ -2460,6 +2511,7 @@ async function runFullGameReview(){
     setActiveReviewCard(0);
     toast(`Review complete · W ${wAcc}% (${gameReviewSummary.predictedElo.w}) · B ${bAcc}% (${gameReviewSummary.predictedElo.b})`);
   }catch(err){
+    if(myRunId!==reviewRunId)return;
     const msg=err?.message||'could not finish game review';
     toast(msg);
     const revTabEl=document.querySelector('[data-tab="review"].active');
@@ -2468,9 +2520,11 @@ async function runFullGameReview(){
     if(rb)rb.addEventListener('click',runFullGameReview);
   }finally{
     if(worker){try{worker.terminate();}catch{}}
-    gameReviewRunning=false;
-    if(btn){btn.disabled=false;btn.textContent='✦ review game';}
-    setTimeout(()=>{if(prog)prog.hidden=true;},1200);
+    if(myRunId===reviewRunId){
+      gameReviewRunning=false;
+      if(btn){btn.disabled=false;btn.textContent='✦ review game';}
+      setTimeout(()=>{if(prog)prog.hidden=true;},1200);
+    }
   }
 }
 function explainMoveClassification(rv){
@@ -2676,12 +2730,7 @@ function renderReviewTab(panel){
     return;
   }
   if(!gameReviewSummary||!gameReviewResults){
-    const hasGame=history.length>=2&&sanHistory.length>0;
-    panel.innerHTML=hasGame
-      ?'<div class="tab-copy"><strong>Ready to review.</strong><p>Run Stockfish across every move to unlock accuracy, predicted Elo, move-by-move remarks, category counts, and the Elo worm graph.</p><button type="button" class="primary" id="inlineStartReviewBtn" style="margin-top:12px">✦ Start game review</button></div>'
-      :'';
-    const inlineBtn=$('inlineStartReviewBtn');
-    if(inlineBtn)inlineBtn.addEventListener('click',runFullGameReview);
+    panel.innerHTML='<div class="tab-copy"><strong>Loading game review…</strong><p>Pick a game from the Game Review page to analyze every move.</p></div>';
     return;
   }
 
@@ -2905,7 +2954,8 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor='', rati
     };
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
-    resetTutorChat();render();showPage('analysis');
+    activeReviewSession=true;
+    resetTutorChat();render();showPage('review-board');
     const aTabBtn=document.querySelector('[data-workspace="analysis"]');
     if(aTabBtn)aTabBtn.click();
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='review'));
@@ -2919,23 +2969,17 @@ function getLinkedAccount(){
   const plat=(s.linkedPlatform==='lichess'||s.linkedPlatform==='chesscom')?s.linkedPlatform:'chesscom';
   return {chesslabUser:s.username,platform:plat,username:(s.linkedUsername||'').trim()};
 }
-async function initGameReviewView(){
-  const host=$('grAccountList');
-  const titleEl=$('grOption1Title');
+async function loadGrPlatformGames(platform,username,host){
   if(!host)return;
-  const linked=getLinkedAccount();
-  if(!linked||!linked.username){
-    if(titleEl)titleEl.textContent='from your linked account';
-    host.innerHTML='<div class="empty-state">Sign in and link your Chess.com or Lichess username to review your recent games.<br><br><button type="button" class="secondary" id="grConnectRedirect">open account →</button></div>';
-    const redir=$('grConnectRedirect');
-    if(redir)redir.addEventListener('click',()=>showPage('chesscom'));
+  const platLabel=platform==='lichess'?'Lichess':'Chess.com';
+  const clean=(username||'').trim();
+  if(!clean){
+    host.innerHTML=`<div class="empty-state">Enter a ${platLabel} username or link your account to load recent games.</div>`;
     return;
   }
-  const platLabel=linked.platform==='lichess'?'Lichess':'Chess.com';
-  if(titleEl)titleEl.textContent=`from your ${platLabel.toLowerCase()} account`;
-  host.innerHTML=`<div class="empty-state">Fetching recent ${platLabel} games for <strong>${escapeHtml(linked.username)}</strong>…</div>`;
+  host.innerHTML=`<div class="empty-state">Fetching recent ${platLabel} games for <strong>${escapeHtml(clean)}</strong>…</div>`;
   try{
-    const games=await fetchPlatformGames(linked.platform,linked.username);
+    const games=await fetchPlatformGames(platform,clean);
     if(!games.length){host.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
     host.innerHTML=games.map((g,i)=>{
       const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
@@ -2947,43 +2991,57 @@ async function initGameReviewView(){
       loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
     }));
   }catch(err){
-    host.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load games.')}</div>`;
+    host.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'Could not load games.')}</div>`;
   }
 }
+async function initGameReviewView(){
+  const ccHost=$('grAccountList'),liHost=$('grLichessList');
+  const ccInput=$('grChesscomUser'),liInput=$('grLichessUser');
+  const linked=getLinkedAccount();
+  if(linked&&linked.username){
+    if(linked.platform==='chesscom'&&ccInput&&!ccInput.value)ccInput.value=linked.username;
+    if(linked.platform==='lichess'&&liInput&&!liInput.value)liInput.value=linked.username;
+  }
+  if(ccHost&&ccInput&&ccInput.value.trim())loadGrPlatformGames('chesscom',ccInput.value,ccHost);
+  if(liHost&&liInput&&liInput.value.trim())loadGrPlatformGames('lichess',liInput.value,liHost);
+}
+const grChesscomForm=$('grChesscomForm');
+if(grChesscomForm)grChesscomForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  loadGrPlatformGames('chesscom',$('grChesscomUser')?.value||'',$('grAccountList'));
+});
+const grLichessForm=$('grLichessForm');
+if(grLichessForm)grLichessForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  loadGrPlatformGames('lichess',$('grLichessUser')?.value||'',$('grLichessList'));
+});
 const grLinkForm=$('grLinkForm');
 if(grLinkForm)grLinkForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const url=($('grGameUrl').value||'').trim();
-  const rawPgn=($('grPgnInput').value||'').trim();
   const btn=$('grStartBtn');
-  btn.disabled=true;btn.textContent='loading…';
+  btn.disabled=true;btn.textContent='Loading…';
   try{
-    if(url){
-      const res=await fetch('/api/import-game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
-      const data=await res.json();
-      if(!res.ok)throw Error(data.error||'could not import game link');
-      if(data.uciMoves&&data.uciMoves.length){
-        const step=new Chess(data.initialFen||undefined);
-        const fullFens=[step.fen()], fullSans=[];
-        for(const u of data.uciMoves){
-          const mv=step.move({from:u.from,to:u.to,...(u.promotion?{promotion:u.promotion}:{})});
-          if(!mv)break;
-          fullSans.push(mv.san);fullFens.push(step.fen());
-        }
-        if(!fullSans.length)throw Error('Could not decode Chess.com game moves.');
-        loadPgnAndReview(step.pgn()||fullSans.join(' '),data.title||'Chess.com game',data.url||url,'w');
-      }else{
-        loadPgnAndReview(data.pgn,data.title||'imported game',data.url||url,'w');
+    if(!url)throw Error('Paste a Chess.com or Lichess game link.');
+    const res=await fetch('/api/import-game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error||'Could not import game link.');
+    if(data.uciMoves&&data.uciMoves.length){
+      const step=new Chess(data.initialFen||undefined);
+      const fullFens=[step.fen()], fullSans=[];
+      for(const u of data.uciMoves){
+        const mv=step.move({from:u.from,to:u.to,...(u.promotion?{promotion:u.promotion}:{})});
+        if(!mv)break;
+        fullSans.push(mv.san);fullFens.push(step.fen());
       }
-      $('grGameUrl').value='';
-    }else if(rawPgn){
-      loadPgnAndReview(rawPgn,'pasted PGN game','','w');
-      $('grPgnInput').value='';
+      if(!fullSans.length)throw Error('Could not decode Chess.com game moves.');
+      loadPgnAndReview(step.pgn()||fullSans.join(' '),data.title||'Chess.com game',data.url||url,'w');
     }else{
-      throw Error('paste a Lichess/Chess.com game link or a PGN');
+      loadPgnAndReview(data.pgn,data.title||'Imported game',data.url||url,'w');
     }
-  }catch(err){toast(err.message||'could not load game');}
-  finally{btn.disabled=false;btn.textContent='✦ load & review game';}
+    $('grGameUrl').value='';
+  }catch(err){toast(err.message||'Could not load game.');}
+  finally{btn.disabled=false;btn.textContent='✦ Load & review game';}
 });
 
 const reviewGameBtn=$('reviewGameBtn');
@@ -4518,21 +4576,28 @@ const pageNames={analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puz
 function showPage(name){
   const isTutorMode=(name==='tutor');
   const isPuzzlesMode=(name==='puzzles');
-  const viewKey=(isTutorMode||isPuzzlesMode)?'analysis':name;
+  const isReviewBoardMode=(name==='review-board');
+  // Exiting an active game review to Chess Tutor (or back to the Game Review picker) resets board & AI chat cleanly
+  if(activeReviewSession&&!isReviewBoardMode&&(isTutorMode||name==='review')){
+    exitReviewSessionAndReset();
+  }
+  const viewKey=(isTutorMode||isPuzzlesMode||isReviewBoardMode)?'analysis':name;
   const target=$(`page-${viewKey}`);
   if(!target)return;
   const current=document.querySelector('.page-view.active');
-  // Toggle between Analysis/Review, Chess Tutor, and Puzzles setup on the shared live chessboard
+  // Toggle between Analysis, Game Review board, Chess Tutor, and Puzzles setup on the shared live chessboard
   const pa=$('page-analysis');
   if(pa&&viewKey==='analysis'){
-    const modeChanged=pa.classList.contains('mode-tutor')!==isTutorMode||pa.classList.contains('mode-puzzles')!==isPuzzlesMode;
+    const modeChanged=pa.classList.contains('mode-tutor')!==isTutorMode||pa.classList.contains('mode-puzzles')!==isPuzzlesMode||pa.classList.contains('mode-review')!==isReviewBoardMode;
     pa.classList.toggle('mode-tutor',isTutorMode);
     pa.classList.toggle('mode-puzzles',isPuzzlesMode);
+    pa.classList.toggle('mode-review',isReviewBoardMode);
     if(isPuzzlesMode)pa.classList.add('is-puzzle-mode');
+    if(isReviewBoardMode)pa.classList.remove('is-puzzle-mode');
     const ey=pa.querySelector('.pagehead .eyebrow');
     const h1=pa.querySelector('.pagehead h1');
-    if(ey)ey.textContent=isPuzzlesMode?'INFINITE TACTICS TRAINER':isTutorMode?'YOUR POSITION-AWARE GUIDE':'YOUR CHESS STUDY DESK';
-    if(h1)h1.textContent=isPuzzlesMode?'Puzzles':isTutorMode?'Chess Tutor':'Analysis Studio';
+    if(ey)ey.textContent=isPuzzlesMode?'INFINITE TACTICS TRAINER':isTutorMode?'YOUR POSITION-AWARE GUIDE':isReviewBoardMode?'FULL-GAME ANALYSIS':'YOUR CHESS STUDY DESK';
+    if(h1)h1.textContent=isPuzzlesMode?'Puzzles':isTutorMode?'Chess Tutor':isReviewBoardMode?'Game Review':'Analysis Studio';
     if(modeChanged){
       const activeSlot=pa.querySelector(isPuzzlesMode?'.panel-slot-puzzles':isTutorMode?'.panel-slot-tutor':'.panel-slot-analysis');
       [ey,h1].forEach(el=>{if(!el)return;el.classList.remove('heading-swap');void el.offsetWidth;el.classList.add('heading-swap');});
@@ -4544,9 +4609,10 @@ function showPage(name){
     if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},150)}
     target.classList.remove('leaving','active');void target.offsetWidth;target.classList.add('active');
   }
-  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===name));
-  if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=pageNames[name]||name;
-  window.location.hash=name;
+  const navKey=isReviewBoardMode?'review':name;
+  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===navKey));
+  if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=isReviewBoardMode?'Game Review':(pageNames[name]||name);
+  window.location.hash=navKey;
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
   if(name==='puzzles')initPuzzlesView();
   if(name==='openings')initOpeningsView();
