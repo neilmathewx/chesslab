@@ -1234,9 +1234,15 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .gr-account-list::-webkit-scrollbar{width:6px}
 .gr-account-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
 
+/* Hide section eyebrow captions and align headings vertically with the sidebar logo */
+.pagehead .eyebrow{display:none!important}
+.pagehead{align-items:center!important;min-height:40px!important}
+.pagehead h1{margin:0!important;line-height:1!important}
+.pagehead > div:first-child{display:flex;align-items:center;min-height:40px}
+
 /* #6 Tighten desktop layout so UI fits cleanly inside one viewport */
 @media(min-width:1051px){
-  .content{padding:18px 26px 22px!important}
+  .content{padding:25px 26px 22px!important}
   .pagehead{margin-bottom:14px!important}
   #page-analysis .boardcard{padding:14px 16px!important}
   #page-analysis .boardwrap{max-width:min(100%,min(63vh,600px))!important}
