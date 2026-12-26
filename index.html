@@ -1031,6 +1031,16 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .retry-banner .retry-meta small{font:600 9.5px 'JetBrains Mono',monospace;color:var(--navy);letter-spacing:.03em;text-transform:uppercase}
 .retry-banner .retry-btns{display:flex;gap:6px;flex:0 0 auto}
 .retry-banner .retry-btns button{padding:5px 8px!important;font-size:10px!important;border-radius:7px!important}
+
+/* Wave 3: Cloud Sync & Review History Trend */
+.trend-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;margin-bottom:12px}
+.trend-wrap svg{display:block;width:100%;height:150px}
+.trend-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+.trend-head h3{margin:0;font:700 15px 'Exposure',Georgia,serif;color:var(--ink)}
+.trend-head span{font:600 10px 'JetBrains Mono',monospace;color:var(--navy);letter-spacing:.04em}
+.trend-stats{display:flex;gap:14px;justify-content:center;font:600 10px 'JetBrains Mono',monospace;color:var(--muted);margin-top:4px}
+.trend-stats i{display:inline-block;width:12px;height:3px;border-radius:999px;vertical-align:middle;margin-right:5px}
+.sync-pill{font:600 9.5px 'JetBrains Mono',monospace;color:var(--navy);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -1121,6 +1131,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
   </section>
   <section class="card cc-profile" id="chesscomProfile" hidden></section>
   <section class="card page-list" id="chesscomGames"><div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
+  <section class="card page-list" id="reviewHistoryCard" hidden></section>
 </div></section>
 <section class="content page-view" id="page-saved" data-view="saved"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS NOTEBOOK</div><h1>saved positions</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" data-save-current>☆ save current position</button></div></div><div class="card page-list" id="savedList"></div></section>
 <section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">saved locally</span><button class="primary" id="saveNote">save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
@@ -1885,6 +1896,7 @@ async function runFullGameReview(){
       }
     };
     gameReviewRunning=false;
+    logReviewHistoryToCloud(gameReviewSummary);
     bar.style.width='100%';lbl.textContent='review complete';
     if(history.length>1){
       cursor=1;
@@ -2671,7 +2683,7 @@ if(loadDailyQuickBtn)loadDailyQuickBtn.addEventListener('click',async()=>{
   if(dailyPuzzle&&$('solveDaily'))$('solveDaily').click();
   else toast('could not load today’s daily puzzle');
 });
-$('savePositionBtn').addEventListener('click',saveCurrentPosition);function saveCurrentPosition(){const arr=JSON.parse(localStorage.getItem('chesslabSaved')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-5).join(' ')||'starting position',date:new Date().toISOString()};if(!arr.some(x=>x.fen===item.fen))arr.unshift(item);localStorage.setItem('chesslabSaved',JSON.stringify(arr.slice(0,100)));toast('position saved to your notebook')}
+$('savePositionBtn').addEventListener('click',saveCurrentPosition);function saveCurrentPosition(){const arr=JSON.parse(localStorage.getItem('chesslabSaved')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-5).join(' ')||'starting position',date:new Date().toISOString()};if(!arr.some(x=>x.fen===item.fen)){arr.unshift(item);pushSavedPositionToCloud(item);}localStorage.setItem('chesslabSaved',JSON.stringify(arr.slice(0,100)));toast(currentSbUser?'position saved & synced to cloud':'position saved to your notebook')}
 $('openImport').addEventListener('click',()=>$('modal').classList.add('show'));
 $('cancelImport').addEventListener('click',()=>$('modal').classList.remove('show'));
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
@@ -3075,8 +3087,126 @@ if(engineWidget&&tutorPanel){
 }
 // Page navigation uses a short blur + rise transition, matching the welcome-screen motion.
 
+// Wave 3: Supabase Cloud Sync for saved_positions, study_notes, and review_history
+async function pushSavedPositionToCloud(item){
+  if(!currentSbUser)return;
+  try{
+    await sb.from('saved_positions').insert({
+      user_id:currentSbUser.id,fen:item.fen,pgn:item.pgn||'',label:item.label||''
+    });
+  }catch{}
+}
+async function syncSavedPositionsFromCloud(){
+  if(!currentSbUser)return;
+  try{
+    const {data,error}=await sb.from('saved_positions').select('id,fen,pgn,label,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error||!data)return;
+    const local=JSON.parse(localStorage.getItem('chesslabSaved')||'[]');
+    const seen=new Set(data.map(r=>r.fen));
+    const merged=[...data.map(r=>({id:r.id,fen:r.fen,pgn:r.pgn||'',label:r.label||'',date:r.created_at})),...local.filter(x=>!seen.has(x.fen))].slice(0,100);
+    localStorage.setItem('chesslabSaved',JSON.stringify(merged));
+    if(document.querySelector('#page-saved.active'))renderSavedList('savedList','chesslabSaved');
+  }catch{}
+}
+async function pushNoteToCloud(entry){
+  if(!currentSbUser)return;
+  try{
+    if(entry.cloudId){
+      await sb.from('study_notes').update({title:entry.title,body:entry.body}).eq('id',entry.cloudId);
+    }else{
+      const {data}=await sb.from('study_notes').insert({
+        user_id:currentSbUser.id,title:entry.title||'',body:entry.body||'',fen:''
+      }).select('id').single();
+      if(data?.id){
+        const notes=getNotes();
+        const hit=notes.find(n=>n.id===entry.id);
+        if(hit){hit.cloudId=data.id;localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));}
+      }
+    }
+  }catch{}
+}
+async function deleteNoteFromCloud(cloudId){
+  if(!currentSbUser||!cloudId)return;
+  try{await sb.from('study_notes').delete().eq('id',cloudId);}catch{}
+}
+async function syncNotesFromCloud(){
+  if(!currentSbUser)return;
+  try{
+    const {data,error}=await sb.from('study_notes').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error||!data)return;
+    const local=getNotes();
+    const seenIds=new Set(data.map(r=>r.id));
+    const merged=[
+      ...data.map(r=>({id:'cloud-'+r.id,cloudId:r.id,title:r.title||'untitled entry',body:r.body||'',date:r.created_at})),
+      ...local.filter(x=>!x.cloudId||!seenIds.has(x.cloudId))
+    ].slice(0,150);
+    localStorage.setItem('chesslabNoteEntries',JSON.stringify(merged));
+    if(document.querySelector('#page-notes.active'))renderNotes();
+  }catch{}
+}
+async function logReviewHistoryToCloud(summary){
+  if(!currentSbUser||!summary)return;
+  try{
+    const op=summary.opening||detectOpening(sanHistory);
+    const title=`${playerNames.w||'White'} vs ${playerNames.b||'Black'}`;
+    const blunders=(summary.counts?.w?.blunder||0)+(summary.counts?.b?.blunder||0);
+    const brilliants=(summary.counts?.w?.brilliant||0)+(summary.counts?.b?.brilliant||0);
+    await sb.from('review_history').insert({
+      user_id:currentSbUser.id,
+      title,
+      opening:op?`${op.eco} ${op.name}`:'',
+      white_name:playerNames.w||'white',
+      black_name:playerNames.b||'black',
+      white_acc:summary.accuracy?.w??null,
+      black_acc:summary.accuracy?.b??null,
+      white_elo:summary.predictedElo?.w??null,
+      black_elo:summary.predictedElo?.b??null,
+      blunders,
+      brilliants
+    });
+  }catch{}
+}
+async function loadReviewHistory(){
+  const card=$('reviewHistoryCard');
+  if(!card)return;
+  if(!currentSbUser){card.hidden=true;return;}
+  card.hidden=false;
+  try{
+    const {data,error}=await sb.from('review_history').select('*').order('created_at',{ascending:true}).limit(30);
+    if(error||!data||!data.length){
+      card.innerHTML='<div class="trend-head"><h3>review progress</h3><span class="sync-pill">CLOUD SYNCED</span></div><div class="empty-state">complete a game review while signed in to build your accuracy & Elo trend chart.</div>';
+      return;
+    }
+    const s=getClSession();
+    const linkedLower=(s?.linkedUsername||'').toLowerCase();
+    const pts=data.map((r,i)=>{
+      const isBlack=linkedLower&&(r.black_name||'').toLowerCase()===linkedLower;
+      const acc=Number(isBlack?r.black_acc:r.white_acc)||0;
+      const elo=Number(isBlack?r.black_elo:r.white_elo)||0;
+      return {i,acc,elo,row:r};
+    });
+    const W=520,H=140,padL=36,padR=36,padT=12,padB=20;
+    const pw=W-padL-padR,ph=H-padT-padB;
+    const sx=i=>padL+(pts.length>1?(i/(pts.length-1))*pw:pw/2);
+    const syAcc=a=>padT+ph-(Math.max(0,Math.min(100,a))/100)*ph;
+    const minE=Math.floor((Math.min(...pts.map(p=>p.elo||800))-100)/200)*200;
+    const maxE=Math.ceil((Math.max(...pts.map(p=>p.elo||1200))+100)/200)*200;
+    const syElo=e=>padT+ph-((e-minE)/Math.max(200,maxE-minE))*ph;
+    const accPath=pts.map((p,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+syAcc(p.acc).toFixed(1)).join(' ');
+    const eloPath=pts.map((p,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+syElo(p.elo).toFixed(1)).join(' ');
+    const avgAcc=(pts.reduce((a,b)=>a+b.acc,0)/pts.length).toFixed(1);
+    const recent=data.slice().reverse().slice(0,8).map(r=>{
+      const dt=r.created_at?new Date(r.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+      return `<div class="list-row"><div><strong>${escapeHtml(r.title||'reviewed game')}</strong><small>${escapeHtml(r.opening||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="sync-pill">W ${r.white_acc}% · B ${r.black_acc}%</span></div></div>`;
+    }).join('');
+    card.innerHTML=`<div class="trend-head"><h3>review progress</h3><span class="sync-pill">${data.length} REVIEWS · AVG ${avgAcc}%</span></div><div class="trend-wrap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><line x1="${padL}" y1="${syAcc(50)}" x2="${W-padR}" y2="${syAcc(50)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${padL-6}" y="${syAcc(100)+4}" text-anchor="end" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">100%</text><text x="${padL-6}" y="${syAcc(50)+3}" text-anchor="end" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">50%</text><text x="${W-padR+6}" y="${syElo(maxE)+4}" text-anchor="start" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">${maxE}</text><text x="${W-padR+6}" y="${syElo(minE)+3}" text-anchor="start" fill="var(--muted)" font-size="8.5" font-family="JetBrains Mono,monospace">${minE}</text><path d="${accPath}" fill="none" stroke="#F2EAE0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${eloPath}" fill="none" stroke="#C69A61" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/></svg><div class="trend-stats"><span><i style="background:#F2EAE0"></i>Accuracy %</span><span><i style="background:#C69A61"></i>Est. Elo</span></div></div>${recent}`;
+  }catch{
+    card.hidden=true;
+  }
+}
+
 // Independent study-log entries.
-let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent='new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now()),entry={id,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));renderNotes();clearNoteEditor();$('noteStatus').textContent='saved locally'});
+let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const target=getNotes().find(x=>x.id===b.dataset.deleteNote);const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(target?.cloudId)deleteNoteFromCloud(target.cloudId);if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent=currentSbUser?'new entry · cloud sync on':'new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now());const prev=notes.find(n=>n.id===id);const entry={id,cloudId:prev?.cloudId||null,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));pushNoteToCloud(entry);renderNotes();clearNoteEditor();$('noteStatus').textContent=currentSbUser?'saved & synced to cloud':'saved locally'});
 const pageNames={analysis:'analysis studio',tutor:'chess tutor',daily:'daily puzzle',review:'game review',chesscom:'account',saved:'saved positions',notes:'study notes'};
 function showPage(name){
   const isTutorMode=(name==='tutor');
@@ -3103,8 +3233,8 @@ function showPage(name){
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
   if(name==='review')initGameReviewView();
   if(name==='chesscom')initChesscomView();
-  if(name==='notes')renderNotes();
-  if(name==='saved')renderSavedList('savedList','chesslabSaved');
+  if(name==='notes'){renderNotes();syncNotesFromCloud();}
+  if(name==='saved'){renderSavedList('savedList','chesslabSaved');syncSavedPositionsFromCloud();}
 }
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
 // Clear legacy local-only password accounts so all users use real email-based Supabase Auth
@@ -3273,6 +3403,7 @@ function initChesscomView(){
     const key=`${plat}:${session.linkedUsername.toLowerCase()}`;
     if(ccLoadedKey!==key)loadLinkedPlatform(plat,session.linkedUsername);
   }
+  loadReviewHistory();
 }
 document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{
   clAuthMode=b.dataset.authMode;
@@ -3426,6 +3557,9 @@ sb.auth.onAuthStateChange((event,session)=>{
   }
   if((event==='SIGNED_IN'||event==='USER_UPDATED')&&session?.user){
     syncSupabaseUser(session.user);
+    syncSavedPositionsFromCloud();
+    syncNotesFromCloud();
+    loadReviewHistory();
   }else if(event==='SIGNED_OUT'){
     currentSbUser=null;
     initChesscomView();
