@@ -1378,9 +1378,6 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
         <button type="button" class="pz-chip" data-op-style="positional">Positional</button>
         <button type="button" class="pz-chip" data-op-style="gambit">Gambit</button>
       </div>
-      <div style="padding:9px 12px;border-radius:10px;background:var(--pale);border:1px solid var(--line);font:500 11.5px 'Manrope',sans-serif;color:var(--muted);line-height:1.5">
-        <strong style="color:var(--ink)">Drill:</strong> Learn the opening move by move with live AI coaching, praise, and explanations when you slip. &nbsp;·&nbsp; <strong style="color:var(--ink)">Spar:</strong> Jump straight to the end of the opening in Analysis Studio and play freely with Stockfish.
-      </div>
     </div>
     <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
@@ -3047,7 +3044,7 @@ function renderOpeningsGrid(){
     grid.innerHTML='<div class="empty-state">No openings match your filters. Try clearing your search.</div>';
     return;
   }
-  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" title="Learn this opening move by move with live AI coaching" data-op-drill="${i}">Drill</button><button type="button" class="secondary" title="Jump straight to the opening position and play freely with Stockfish" data-op-spar="${i}">Spar</button></div></article>`).join('');
+  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${i}">Learn</button><button type="button" class="secondary" data-op-spar="${i}">Practise</button></div></article>`).join('');
   grid.querySelectorAll('[data-op-drill]').forEach(b=>b.addEventListener('click',()=>{
     const o=list[+b.dataset.opDrill];
     if(o)startOpeningDrill(o);
@@ -3136,7 +3133,7 @@ function startOpeningDrill(o){
   if(o.color==='b'&&puzzleSolutionMoves.length){
     setTimeout(()=>playOpeningReplyIfNeeded(),650);
   }
-  toast(`Drilling ${o.name}. Play as ${o.color==='w'?'White':'Black'}!`);
+  toast(`Learning ${o.name}. Play as ${o.color==='w'?'White':'Black'}!`);
 }
 function playOpeningReplyIfNeeded(){
   if(!dailySolveMode||dailySolveMode.source!=='opening')return;
