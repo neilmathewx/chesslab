@@ -5668,9 +5668,9 @@ function playWordmarkBloom(){
   if(vfFrame){cancelAnimationFrame(vfFrame);vfFrame=0}
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce){
-    vfTargets=vfChars.map(()=>-20);
-    vfCurrent=vfChars.map(()=>-20);
-    vfChars.forEach(el=>{el.style.fontVariationSettings='"EXPO" -20';el.classList.add('is-shown')});
+    vfTargets=vfChars.map(()=>-10);
+    vfCurrent=vfChars.map(()=>-10);
+    vfChars.forEach(el=>{el.style.fontVariationSettings='"EXPO" -10';el.classList.add('is-shown')});
     return;
   }
   vfCurrent=vfChars.map(()=>80);
@@ -5679,7 +5679,7 @@ function playWordmarkBloom(){
   requestAnimationFrame(()=>{
     vfChars.forEach(el=>el.classList.add('is-shown'));
     setTimeout(()=>{
-      vfTargets=vfChars.map(()=>-20);
+      vfTargets=vfChars.map(()=>-10);
       vfWake();
       setTimeout(()=>{vfHoverReady=true},520);
     },120);
@@ -5717,13 +5717,13 @@ function initWordmarkAnimation(){
       const dist=Math.abs(e.clientX-cx);
       const t=Math.max(0,1-dist/radius);
       const eased=t*t*(3-2*t);
-      vfTargets[i]=-20+eased*60;
+      vfTargets[i]=-10+eased*50;
     }
     vfWake();
   },{passive:true});
   emblemBtn.addEventListener('pointerleave',()=>{
     if(!vfChars.length)return;
-    vfTargets=vfChars.map(()=>-20);
+    vfTargets=vfChars.map(()=>-10);
     vfWake();
     scheduleHindiIdleMorph(stack);
   },{passive:true});
