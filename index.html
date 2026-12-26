@@ -1204,29 +1204,17 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   #page-daily .daily-feature{
     display:grid!important;
     grid-template-columns:minmax(380px,1.15fr) minmax(260px,.85fr)!important;
-    grid-template-rows:auto auto auto auto auto auto!important;
-    grid-template-areas:
-      "preview meta"
-      "preview title"
-      "preview desc"
-      "preview actions"
-      "preview sol"
-      "preview credit"!important;
-    column-gap:34px!important;
-    row-gap:12px!important;
+    grid-template-areas:"preview info"!important;
+    column-gap:38px!important;
+    row-gap:16px!important;
     min-height:0!important;
     height:auto!important;
-    align-items:start!important;
-    align-content:start!important;
+    align-items:center!important;
   }
   #page-daily .daily-preview{grid-area:preview!important;margin:0!important;min-height:0!important;padding:14px!important;align-self:start!important;position:sticky!important;top:24px!important}
   #page-daily .daily-preview img{max-height:min(64vh,520px)!important;width:100%!important;object-fit:contain!important}
-  #page-daily .daily-meta{grid-area:meta!important;align-self:start!important;margin-top:0!important}
-  #page-daily .daily-feature h2{grid-area:title!important;margin:0!important}
-  #page-daily .daily-feature>p{grid-area:desc!important;margin:0!important}
-  #page-daily .daily-actions{grid-area:actions!important;align-self:start!important}
-  #page-daily .daily-solution{grid-area:sol!important;margin:0!important}
-  #page-daily .daily-credit{grid-area:credit!important;margin:0!important;padding-top:8px!important;align-self:start!important}
+  #page-daily .daily-info{grid-area:info!important;display:flex!important;flex-direction:column!important;gap:14px!important;justify-content:center!important;align-self:center!important}
+  #page-daily .daily-meta,#page-daily .daily-feature h2,#page-daily .daily-info>p,#page-daily .daily-actions,#page-daily .daily-solution,#page-daily .daily-credit{margin:0!important;padding-top:0!important;align-self:stretch!important}
 }
 
 /* Openings Library section */
@@ -1335,7 +1323,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 
 /* #6 Lock Daily Puzzle board position when revealing solution */
 @media(min-width:900px){
-  #page-daily .daily-feature{align-items:start!important}
+  #page-daily .daily-feature{align-items:center!important}
   #page-daily .daily-preview{align-self:start!important;position:sticky!important;top:24px!important}
 }
 
@@ -1503,7 +1491,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 </aside></div></div>
 </div>
 <section class="content page-view" id="page-tutor" data-view="tutor"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>Chess Tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="tutor-standalone-host" id="tutorStandaloneHost"></div></section>
-<section class="content page-view" id="page-daily" data-view="daily"><div class="pagehead"><div><div class="eyebrow">A NEW POSITION, EVERY DAY</div><h1>Daily Puzzle</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="refreshDaily">↻ &nbsp;Refresh puzzle</button></div></div><div class="daily-layout"><article class="card daily-feature"><div class="daily-meta"><span class="eyebrow" id="dailyDate">CHESS.COM · TODAY</span><span class="turntag" id="dailyStatus">LOADING PUZZLE</span></div><h2 id="dailyTitle">Daily Puzzle</h2><p id="dailyDescription"></p><div class="daily-preview" id="dailyPreview"><div class="daily-loader">♞</div></div><div class="daily-actions"><button class="primary" id="solveDaily" disabled>Solve with Chess Tutor ↗</button><button class="secondary" id="toggleDailySolution" disabled>Reveal solution</button></div><div class="daily-solution" id="dailySolution" hidden></div><div class="daily-credit">Daily puzzle data provided by <a href="https://www.chess.com" target="_blank" rel="noopener">Chess.com</a>. <a id="dailySource" href="https://www.chess.com/puzzle" target="_blank" rel="noopener">Open original puzzle ↗</a></div></article></div></section>
+<section class="content page-view" id="page-daily" data-view="daily"><div class="pagehead"><div><div class="eyebrow">A NEW POSITION, EVERY DAY</div><h1>Daily Puzzle</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="refreshDaily">↻ &nbsp;Refresh puzzle</button></div></div><div class="daily-layout"><article class="card daily-feature"><div class="daily-preview" id="dailyPreview"><div class="daily-loader">♞</div></div><div class="daily-info"><div class="daily-meta"><span class="eyebrow" id="dailyDate">CHESS.COM · TODAY</span><span class="turntag" id="dailyStatus">LOADING PUZZLE</span></div><h2 id="dailyTitle">Daily Puzzle</h2><p id="dailyDescription"></p><div class="daily-actions"><button class="primary" id="solveDaily" disabled>Solve with Chess Tutor ↗</button><button class="secondary" id="toggleDailySolution" disabled>Reveal solution</button></div><div class="daily-solution" id="dailySolution" hidden></div><div class="daily-credit">Daily puzzle data provided by <a href="https://www.chess.com" target="_blank" rel="noopener">Chess.com</a>. <a id="dailySource" href="https://www.chess.com/puzzle" target="_blank" rel="noopener">Open original puzzle ↗</a></div></div></article></div></section>
 <section class="content page-view" id="page-puzzles" data-view="puzzles">
   <div class="pagehead">
     <div><div class="eyebrow">INFINITE TACTICS TRAINER</div><h1>Puzzles</h1></div>
