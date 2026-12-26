@@ -93,11 +93,19 @@ export default async function handler(req, res) {
       });
     }
 
+    const expectedLine = puzzle.expectedMove
+      ? `EXPECTED PUZZLE SOLUTION MOVE (AUTHORITATIVE — never contradict this move or recommend a wrong move): ${String(puzzle.expectedMove).slice(0, 20)}\n`
+      : '';
+    const wrongLine = puzzle.lastMoveWrong
+      ? `NOTE: The student JUST PLAYED A WRONG MOVE${puzzle.wrongMove ? ` (${String(puzzle.wrongMove).slice(0, 20)})` : ''}. Never call that move good or best — tell them to undo it and guide them toward the expected puzzle solution move above (without naming the move unless explicitly asked).\n`
+      : '';
     const contextText =
       `Puzzle title: ${String(puzzle.title || 'general analysis').slice(0, 200)}\n` +
-      `Starting puzzle FEN: ${String(puzzle.fen || 'not supplied').slice(0, 300)}\n` +
+      `Starting/Solve FEN: ${String(puzzle.fen || 'not supplied').slice(0, 300)}\n` +
+      expectedLine +
+      wrongLine +
       `Solution PGN (keep secret unless explicitly asked): ${String(puzzle.pgn || '').slice(0, 3000)}\n` +
-      `CURRENT BOARD FEN (AUTHORITATIVE): ${currentFen}\n` +
+      `CURRENT BOARD FEN: ${currentFen}\n` +
       `Board facts:\n${boardSummary || 'not available'}\n` +
       `Stockfish analysis (SAN):\n${engineAnalysis}\n\n` +
       `User's question: ${message}`;

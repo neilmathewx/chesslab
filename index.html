@@ -3158,30 +3158,46 @@ if(tutorLevelEl){
 function tutorMarkdown(text){const escaped=String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');return escaped.split(/(```[\s\S]*?```)/g).map(part=>{if(part.startsWith('```')&&part.endsWith('```'))return '<pre><code>'+part.slice(3,-3).replace(/^\w*\n/,'')+'</code></pre>';return part.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,'<em>$1</em>')}).join('').replace(/^[-•] (.+)$/gm,'<span class=\"md-bullet\">• $1</span>')}
 function tutorRenderContent(node,text){node.querySelector('.tutor-body')?.remove();const body=document.createElement('div');body.className='tutor-body';body.innerHTML=tutorMarkdown(text);node.appendChild(body)}
 function tutorAddMessage(role,text){const box=$('tutorMessages');const welcome=box.querySelector('.tutor-welcome');if(welcome)welcome.remove();const node=document.createElement('div');node.className='tutor-message '+role;const label=document.createElement('span');label.className='tutor-label';label.textContent=role==='user'?'YOU':'CHESS TUTOR';node.appendChild(label);tutorRenderContent(node,text);box.appendChild(node);box.scrollTop=box.scrollHeight;return node}
+function getActivePuzzleSolutionContext(fallbackFen){
+  if(!dailySolveMode||!puzzleSolutionMoves.length||puzzleSolved||puzzleStep>=puzzleSolutionMoves.length)return null;
+  const isWrong=puzzleHintState==='wrong'&&cursor>0&&history[cursor-1];
+  const solveFen=isWrong?history[cursor-1]:fallbackFen;
+  const expectedSan=puzzleSolutionMoves[puzzleStep]||'';
+  const wrongMove=isWrong?(sanHistory[cursor-1]||''):'';
+  return {solveFen,expectedSan,isWrong,wrongMove};
+}
 function buildStockfishCoachReply(message, fen, engineLine=''){
   const q=String(message||'').toLowerCase();
-  const c=new Chess(fen);
+  const pCtx=getActivePuzzleSolutionContext(fen);
+  const analysisFen=pCtx?pCtx.solveFen:fen;
+  const c=new Chess(analysisFen);
   const side=c.turn()==='w'?'White':'Black';
   const level=($('tutorLevel')&&$('tutorLevel').value)||'club';
-  if(c.isCheckmate())return `That's checkmate — ${side}'s king has no legal escape squares left.`;
-  if(c.isStalemate())return `It's a stalemate — ${side} has no legal moves, though the king isn't in check.`;
-  if(c.isDraw())return `This position is drawn.`;
+  if(!pCtx&&c.isCheckmate())return `That's checkmate — ${side}'s king has no legal escape squares left.`;
+  if(!pCtx&&c.isStalemate())return `It's a stalemate — ${side} has no legal moves, though the king isn't in check.`;
+  if(!pCtx&&c.isDraw())return `This position is drawn.`;
 
-  // Parse FRESH Stockfish SAN analysis for this exact FEN first (never stale previous-move lines)
+  // Strictly prefer active puzzle solution over generic Stockfish eval (especially after a wrong move)
   let firstSan='', topLine='', evalStr='';
-  const pvMatch=String(engineLine||'').match(/PV 1 \([^)]*eval ([^)]+)\):\s*(.+)/);
-  if(pvMatch){
-    evalStr=pvMatch[1].replace(" from White's view",'').trim();
-    topLine=pvMatch[2].trim().split(/\s+/).slice(0,5).join(' ');
-    firstSan=topLine.split(/\s+/)[0]||'';
+  if(pCtx&&pCtx.expectedSan){
+    firstSan=pCtx.expectedSan;
+    topLine=puzzleSolutionMoves.slice(puzzleStep,puzzleStep+4).join(' ');
+    evalStr='puzzle line';
   }else{
-    const lines=[...latestLines.values()].sort((a,b)=>a.multipv-b.multipv);
-    const best=lines[0];
-    if(best){
-      topLine=(best.pvSan||'').split(/\s+/).slice(0,5).join(' ');
+    const pvMatch=String(engineLine||'').match(/PV 1 \([^)]*eval ([^)]+)\):\s*(.+)/);
+    if(pvMatch){
+      evalStr=pvMatch[1].replace(" from White's view",'').trim();
+      topLine=pvMatch[2].trim().split(/\s+/).slice(0,5).join(' ');
       firstSan=topLine.split(/\s+/)[0]||'';
-      const whiteScore=best.turn==='w'?best.cp/100:-best.cp/100;
-      evalStr=best.mate!==undefined?`mate in ${Math.abs(best.mate)}`:`${whiteScore>0?'+':''}${whiteScore.toFixed(2)}`;
+    }else{
+      const lines=[...latestLines.values()].sort((a,b)=>a.multipv-b.multipv);
+      const best=lines[0];
+      if(best){
+        topLine=(best.pvSan||'').split(/\s+/).slice(0,5).join(' ');
+        firstSan=topLine.split(/\s+/)[0]||'';
+        const whiteScore=best.turn==='w'?best.cp/100:-best.cp/100;
+        evalStr=best.mate!==undefined?`mate in ${Math.abs(best.mate)}`:`${whiteScore>0?'+':''}${whiteScore.toFixed(2)}`;
+      }
     }
   }
   if(!firstSan){
@@ -3192,7 +3208,7 @@ function buildStockfishCoachReply(message, fen, engineLine=''){
   let pieceWord='one of your active pieces';
   const traits=[];
   try{
-    const tmp=new Chess(fen);
+    const tmp=new Chess(analysisFen);
     const mv=tmp.move(firstSan);
     if(mv){
       pieceWord=`your ${pieceMap[mv.piece]||'piece'}`;
@@ -3209,11 +3225,15 @@ function buildStockfishCoachReply(message, fen, engineLine=''){
   const asksThreat=/\b(threat|danger|opponent'?s idea)\b/.test(q);
   const moveLabel=`move ${c.moveNumber()}`;
 
-  // Button 4: explain best move (adapts to skill level)
+  // Button 4: explain best move (adapts to skill level, strictly matches puzzle solution)
   if(asksExact&&!wantsHint){
+    if(pCtx&&pCtx.isWrong){
+      const wrongPrefix=pCtx.wrongMove?`**${pCtx.wrongMove}** isn't the puzzle solution. `:"That wasn't the puzzle solution. ";
+      return `${wrongPrefix}Undo that move — for ${side} on ${moveLabel}, the winning move is **${firstSan}**, which creates ${ideaText}${topLine&&topLine!==firstSan?` (line: \`${topLine}\`)`:''}.`;
+    }
     if(level==='beginner')return `For ${side} on ${moveLabel}, **${firstSan}** is the simplest strong move — it creates ${ideaText} and puts real pressure on your opponent.`;
-    if(level==='advanced')return `Top engine choice on ${moveLabel}: **${firstSan}** (\`${evalStr}\`), entering \`${topLine}\`. It maximizes initiative via ${ideaText}.`;
-    return `The strongest move on ${moveLabel} is **${firstSan}** (\`${evalStr}\`). It creates ${ideaText} and leads into \`${topLine}\`.`;
+    if(level==='advanced')return `Top choice on ${moveLabel}: **${firstSan}** (\`${evalStr}\`), entering \`${topLine}\`. It maximizes initiative via ${ideaText}.`;
+    return `The strongest move on ${moveLabel} is **${firstSan}** (\`${evalStr}\`). It creates ${ideaText}${topLine&&topLine!==firstSan?` and leads into \`${topLine}\``:''}.`;
   }
   // Button 2: check my last move (adapts to skill level)
   if(asksLastMove){
@@ -3267,7 +3287,16 @@ async function sendTutorMessage(message){
   try{
     const engineLine=await getTutorEngineLine(fen);
     if(generation!==tutorChatGeneration)return;
-    const puzzleContext=activeTutorPuzzle?{title:activeTutorPuzzle.title||'puzzle',fen:activeTutorPuzzle.fen,pgn:activeTutorPuzzle.pgn,url:activeTutorPuzzle.url}:null;
+    const pCtx=getActivePuzzleSolutionContext(fen);
+    const puzzleContext=activeTutorPuzzle?{
+      title:activeTutorPuzzle.title||'puzzle',
+      fen:pCtx?pCtx.solveFen:activeTutorPuzzle.fen,
+      pgn:activeTutorPuzzle.pgn,
+      url:activeTutorPuzzle.url,
+      expectedMove:pCtx?pCtx.expectedSan:'',
+      lastMoveWrong:pCtx?pCtx.isWrong:false,
+      wrongMove:pCtx?pCtx.wrongMove:''
+    }:null;
     const response=await fetch('/api/tutor',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
