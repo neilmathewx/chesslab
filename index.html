@@ -1292,6 +1292,9 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
         <button type="button" class="pz-chip" data-op-style="positional">Positional</button>
         <button type="button" class="pz-chip" data-op-style="gambit">Gambit</button>
       </div>
+      <div style="padding:9px 12px;border-radius:10px;background:var(--pale);border:1px solid var(--line);font:500 11.5px 'Manrope',sans-serif;color:var(--muted);line-height:1.5">
+        <strong style="color:var(--ink)">Drill:</strong> Learn the opening move by move with live AI coaching, praise, and explanations when you slip. &nbsp;·&nbsp; <strong style="color:var(--ink)">Spar:</strong> Jump straight to the end of the opening in Analysis Studio and play freely with Stockfish.
+      </div>
     </div>
     <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
@@ -2657,7 +2660,12 @@ if(dailySolveMode&&!puzzleEditMode){
     if(cursor<history.length-1){history=history.slice(0,cursor+1);sanHistory=sanHistory.slice(0,cursor)}
     sanHistory.push(m.san);lastMove=[m.from,m.to];history.push(game.fen());cursor++;selected=null;targets=[];playMoveSound(m);render({from:m.from,to:m.to});rememberPosition();analysePosition();
     const b=$('board');b.classList.remove('wrong-feedback');void b.offsetWidth;b.classList.add('wrong-feedback');setTimeout(()=>b.classList.remove('wrong-feedback'),460);
-    toast(usingSolution?'✕ wrong move — opponent stopped':'✕ not the best move — opponent stopped');
+    if(dailySolveMode?.source==='opening'){
+      coachOpeningMove(m,expected,false,activeOpeningObj);
+      toast('Not quite — check the Chess Tutor for why.');
+    }else{
+      toast(usingSolution?'✕ Wrong move — opponent stopped.':'✕ Not the best move — opponent stopped.');
+    }
     return;
   }
   if(usingSolution){
@@ -2669,13 +2677,18 @@ if(dailySolveMode&&!puzzleEditMode){
       puzzleSolved=true;
       puzzleHintState='solved';
       if(dailySolveMode?.source==='trainer'){const st=getPzStats();st.solved=(st.solved||0)+1;st.streak=(st.streak||0)+1;savePzStats(st);}
+      if(dailySolveMode?.source==='opening')coachOpeningMove(m,m.san,true,activeOpeningObj,true);
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
       showSolvedCelebration();
     }else{
       puzzleHintState='correct';
+      if(dailySolveMode?.source==='opening'){
+        coachOpeningMove(m,m.san,true,activeOpeningObj,false);
+      }
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
-      toast('✓ great move!');
-      scheduleDailyOpponent();
+      toast('✓ Great move!');
+      if(dailySolveMode?.source==='opening')setTimeout(()=>playOpeningReplyIfNeeded(),550);
+      else scheduleDailyOpponent();
     }
     return;
   }
@@ -2919,7 +2932,7 @@ document.querySelectorAll('[data-pz-topic]').forEach(b=>b.addEventListener('clic
 if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',loadNextLivePuzzle);
 
 // 50-Opening Repertoire Library (Drill move-by-move or Spar from position)
-let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='';
+let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='', activeOpeningObj=null;
 async function initOpeningsView(){
   if(!opLoaded){
     opLoaded=true;
@@ -2945,7 +2958,7 @@ function renderOpeningsGrid(){
     grid.innerHTML='<div class="empty-state">No openings match your filters. Try clearing your search.</div>';
     return;
   }
-  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${i}">Drill</button><button type="button" class="secondary" data-op-spar="${i}">Spar</button></div></article>`).join('');
+  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" title="Learn this opening move by move with live AI coaching" data-op-drill="${i}">Drill</button><button type="button" class="secondary" title="Jump straight to the opening position and play freely with Stockfish" data-op-spar="${i}">Spar</button></div></article>`).join('');
   grid.querySelectorAll('[data-op-drill]').forEach(b=>b.addEventListener('click',()=>{
     const o=list[+b.dataset.opDrill];
     if(o)startOpeningDrill(o);
@@ -2955,8 +2968,65 @@ function renderOpeningsGrid(){
     if(o)startOpeningSpar(o);
   }));
 }
+function openingStyleExplain(style){
+  const map={
+    aggressive:'It aims for fast development, sharp attacks, and immediate pressure on the opponent’s king.',
+    solid:'It focuses on a rock-solid structure, safe king, and minimal weaknesses so you can outplay your opponent slowly.',
+    positional:'It fights for long-term central control, active piece placement, and flexible pawn structure.',
+    gambit:'It sacrifices a little material early to seize rapid development, open lines, and take the initiative.'
+  };
+  return map[style]||'It builds a harmonious setup with strong central presence and easy piece development.';
+}
+function describeOpeningMoveGoal(san){
+  const clean=String(san||'').replace(/[+#!?]/g,'');
+  if(clean==='O-O'||clean==='O-O-O')return 'tucks your king away safely while bringing your rook into the game';
+  if(clean.startsWith('N'))return 'develops a knight toward the center so it controls key squares';
+  if(clean.startsWith('B'))return 'activates a bishop along an open diagonal and prepares castling';
+  if(clean.startsWith('Q'))return 'brings your queen into an active role applying direct pressure';
+  if(clean.startsWith('R'))return 'places your rook on a stronger file to support your plan';
+  if(/^[de][45]$/.test(clean))return 'claims central space and opens lines for your bishops and queen';
+  if(clean.includes('x'))return 'resolves central tension favorably and simplifies on your terms';
+  return 'supports your structure and keeps your pieces coordinated';
+}
+function sendOpeningIntro(o){
+  const lineStr=(o.moves||[]).join(' ');
+  const intro=
+    `**Welcome to the ${o.name} (${o.eco})!**\n\n`+
+    `${openingStyleExplain(o.style)} You'll be playing as **${o.color==='w'?'White':'Black'}**.\n\n`+
+    `**Main line we're drilling:** \`${lineStr}\`\n\n`+
+    (o.color==='w'
+      ?`Go ahead and make your **first move** when you're ready — I'll coach you after every step!`
+      :`I'll play White's opening move now — then it's your turn to respond!`);
+  tutorAddMessage('assistant',intro);
+  tutorHistory.push({role:'assistant',content:intro});
+}
+function coachOpeningMove(playedMove, expectedSan, isCorrect, o, finished=false){
+  const name=o?.name||'this opening';
+  if(isCorrect){
+    const praises=['Nice one!','Spot on!','Well played!','Textbook!','Excellent!'];
+    const p=praises[puzzleStep%praises.length];
+    const why=describeOpeningMoveGoal(playedMove.san);
+    const msg=finished
+      ?`**${p}** You played **${playedMove.san}**, which ${why}. You just completed the entire **${name}** main line — great memory! Click **Stay here** to keep exploring with Stockfish.`
+      :`**${p}** **${playedMove.san}** ${why} — right on plan for the **${name}**. Keep it going!`;
+    tutorAddMessage('assistant',msg);
+    tutorHistory.push({role:'assistant',content:msg});
+  }else{
+    const whyExpected=describeOpeningMoveGoal(expectedSan);
+    const playedIsQuiet=/^[a-h][36]$/.test(playedMove.san);
+    const penalty=playedMove.san.startsWith('Q')
+      ?'bringing the queen out too early allows your opponent to gain free tempos by attacking it while developing'
+      :playedIsQuiet
+        ?'moving slowly lets your opponent seize more central space and finish developing first'
+        :`that lets your opponent step off-script and grab the initiative in the center`;
+    const msg=`**Not quite.** Playing **${playedMove.san}** drifts off the **${name}** — ${penalty}. Undo that move and try a move that ${whyExpected} (hint: ask me if you want a nudge!).`;
+    tutorAddMessage('assistant',msg);
+    tutorHistory.push({role:'assistant',content:msg});
+  }
+}
 function startOpeningDrill(o){
   stopDailyOpponent();stopReviewAutoPlay();
+  activeOpeningObj=o;
   game=new Chess();history=[game.fen()];sanHistory=[];cursor=0;
   selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
   clearAnnotations();
@@ -2973,8 +3043,9 @@ function startOpeningDrill(o){
     if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
   }
   resetTutorChat();render();showPage('tutor');analysePosition();
+  sendOpeningIntro(o);
   if(o.color==='b'&&puzzleSolutionMoves.length){
-    setTimeout(()=>playOpeningReplyIfNeeded(),450);
+    setTimeout(()=>playOpeningReplyIfNeeded(),650);
   }
   toast(`Drilling ${o.name}. Play as ${o.color==='w'?'White':'Black'}!`);
 }
