@@ -1190,13 +1190,16 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   #page-daily .daily-feature{
     display:grid!important;
     grid-template-columns:minmax(380px,1.15fr) minmax(260px,.85fr)!important;
+    grid-template-rows:1fr auto auto auto auto auto auto 1fr!important;
     grid-template-areas:
+      "preview ."
       "preview meta"
       "preview title"
       "preview desc"
       "preview actions"
       "preview sol"
-      "preview credit"!important;
+      "preview credit"
+      "preview ."!important;
     column-gap:34px!important;
     row-gap:12px!important;
     align-items:center!important;
