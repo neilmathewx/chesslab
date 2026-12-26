@@ -1143,6 +1143,20 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   #page-daily .daily-solution{grid-area:sol!important;margin:0!important}
   #page-daily .daily-credit{grid-area:credit!important;margin:0!important;align-self:start!important}
 }
+
+/* Openings Library section */
+.op-search{flex:1 1 220px;min-width:180px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:500 12px 'Manrope',sans-serif}
+.op-search::placeholder{color:var(--muted)}
+.op-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;margin-top:14px}
+.op-card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;display:grid;gap:8px;transition:transform .16s ease,border-color .16s ease}
+.op-card:hover{transform:translateY(-2px);border-color:var(--navy)}
+.op-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.op-eco{font:700 10px 'JetBrains Mono',monospace;background:var(--navy);color:#241C19;padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+.op-meta{font:600 9.5px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.op-card h3{margin:0;font:600 15px 'Exposure',Georgia,serif;color:var(--ink)}
+.op-moves{font:500 10.5px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-actions{display:flex;gap:7px;margin-top:2px}
+.op-actions button{flex:1 1 0;padding:7px 10px!important;font-size:11px!important;border-radius:8px!important}
 </style>
 </head>
 <body class="dark-mode">
@@ -1162,7 +1176,7 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 
 <div class="app" id="app" style="display:none">
 <aside class="sidebar"><div class="brand" id="brandHome" role="button" tabindex="0" title="Back to welcome screen" aria-label="Back to welcome screen"><div class="brandmark"><img src="assets/logo.png" alt="chesslab"></div><div class="brandname">chess<span>lab.</span></div></div>
-<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="#analysis" data-page="analysis" data-label="Analysis Studio"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="3.8" y="3.8" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="12" y="12" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span><span>Analysis Studio</span></a><a href="#tutor" data-page="tutor" data-label="Chess Tutor"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chess Tutor</span></a><a href="#daily" data-page="daily" data-label="Daily Puzzle"><span class="navicon">◷</span><span>Daily Puzzle</span></a><a href="#puzzles" data-page="puzzles" data-label="Puzzles"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><span>Puzzles</span></a><a href="#review" data-page="review" data-label="Game Review"><span class="navicon">✦</span><span>Game Review</span></a><a href="#chesscom" data-page="chesscom" data-label="Account"><span class="navicon">♟</span><span>Account</span></a><a href="#saved" data-page="saved" data-label="Saved Positions"><span class="navicon">☆</span><span>Saved Positions</span></a></nav></div>
+<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="#analysis" data-page="analysis" data-label="Analysis Studio"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="3.8" y="3.8" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="12" y="12" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span><span>Analysis Studio</span></a><a href="#tutor" data-page="tutor" data-label="Chess Tutor"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chess Tutor</span></a><a href="#daily" data-page="daily" data-label="Daily Puzzle"><span class="navicon">◷</span><span>Daily Puzzle</span></a><a href="#puzzles" data-page="puzzles" data-label="Puzzles"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><span>Puzzles</span></a><a href="#openings" data-page="openings" data-label="Openings"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Openings</span></a><a href="#review" data-page="review" data-label="Game Review"><span class="navicon">✦</span><span>Game Review</span></a><a href="#chesscom" data-page="chesscom" data-label="Account"><span class="navicon">♟</span><span>Account</span></a><a href="#saved" data-page="saved" data-label="Saved Positions"><span class="navicon">☆</span><span>Saved Positions</span></a></nav></div>
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="Study Notes"><span class="navicon">▤</span><span>Study Notes</span></a></nav></div>
 </aside>
 <main class="main">
@@ -1232,6 +1246,37 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
         <button type="button" class="primary" id="pzStartTrainerBtn">▶ Start training</button>
       </div>
     </div>
+  </section>
+</section>
+<section class="content page-view" id="page-openings" data-view="openings">
+  <div class="pagehead">
+    <div><div class="eyebrow">OPENING REPERTOIRE &amp; DRILLS</div><h1>Openings</h1></div>
+    <div class="head-actions">
+      <button class="sidebar-pill" data-sidebar-toggle type="button" title="Toggle sidebar" aria-label="Toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      <span class="pz-stat" id="opCountStat">50 OPENINGS</span>
+    </div>
+  </div>
+  <section class="card" style="padding:18px">
+    <div class="pz-controls">
+      <div class="pz-row">
+        <input id="opSearchInput" class="op-search" placeholder="Search by opening name or ECO code (e.g. Najdorf, B90, London)…" autocomplete="off">
+      </div>
+      <div class="pz-row" id="opColorRow">
+        <span class="pz-lbl">COLOR</span>
+        <button type="button" class="pz-chip active" data-op-color="all">All</button>
+        <button type="button" class="pz-chip" data-op-color="w">White</button>
+        <button type="button" class="pz-chip" data-op-color="b">Black</button>
+      </div>
+      <div class="pz-row" id="opStyleRow">
+        <span class="pz-lbl">STYLE</span>
+        <button type="button" class="pz-chip active" data-op-style="all">All</button>
+        <button type="button" class="pz-chip" data-op-style="aggressive">Aggressive</button>
+        <button type="button" class="pz-chip" data-op-style="solid">Solid</button>
+        <button type="button" class="pz-chip" data-op-style="positional">Positional</button>
+        <button type="button" class="pz-chip" data-op-style="gambit">Gambit</button>
+      </div>
+    </div>
+    <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
 </section>
 <section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>game review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">from your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>from a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ load &amp; review game</button></div></form></section></div></section>
@@ -2812,6 +2857,112 @@ document.querySelectorAll('[data-pz-topic]').forEach(b=>b.addEventListener('clic
 }));
 if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',loadNextLivePuzzle);
 
+// 50-Opening Repertoire Library (Drill move-by-move or Spar from position)
+let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='';
+async function initOpeningsView(){
+  if(!opLoaded){
+    opLoaded=true;
+    try{
+      const r=await fetch('assets/openings.json');
+      if(r.ok)opLibrary=await r.json();
+    }catch{}
+  }
+  renderOpeningsGrid();
+}
+function renderOpeningsGrid(){
+  const grid=$('opGrid');
+  if(!grid)return;
+  const q=opQuery.trim().toLowerCase();
+  const list=opLibrary.filter(o=>{
+    if(opColor!=='all'&&o.color!==opColor)return false;
+    if(opStyle!=='all'&&o.style!==opStyle)return false;
+    if(q&&!(o.name.toLowerCase().includes(q)||o.eco.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  if($('opCountStat'))$('opCountStat').textContent=`${list.length} OPENINGS`;
+  if(!list.length){
+    grid.innerHTML='<div class="empty-state">No openings match your filters. Try clearing your search.</div>';
+    return;
+  }
+  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${i}">Drill</button><button type="button" class="secondary" data-op-spar="${i}">Spar</button></div></article>`).join('');
+  grid.querySelectorAll('[data-op-drill]').forEach(b=>b.addEventListener('click',()=>{
+    const o=list[+b.dataset.opDrill];
+    if(o)startOpeningDrill(o);
+  }));
+  grid.querySelectorAll('[data-op-spar]').forEach(b=>b.addEventListener('click',()=>{
+    const o=list[+b.dataset.opSpar];
+    if(o)startOpeningSpar(o);
+  }));
+}
+function startOpeningDrill(o){
+  stopDailyOpponent();stopReviewAutoPlay();
+  game=new Chess();history=[game.fen()];sanHistory=[];cursor=0;
+  selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
+  clearAnnotations();
+  positionLoaded=true;puzzleEditMode=false;flipped=o.color==='b';
+  $('flipBtn').disabled=false;
+  dailySolveMode={userColor:o.color,source:'opening'};
+  puzzleSolutionMoves=(o.moves||[]).slice();puzzleStep=0;puzzleSolved=false;
+  activeTutorPuzzle={title:`${o.eco} ${o.name}`,fen:game.fen(),pgn:puzzleSolutionMoves.join(' '),url:''};
+  const pa=$('page-analysis');if(pa)pa.classList.add('is-puzzle-mode');
+  const banner=$('retryBanner');
+  if(banner){
+    banner.hidden=false;
+    $('retryLabel').textContent=`${o.eco} · ${o.name.toUpperCase()}`;
+    if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
+  }
+  resetTutorChat();render();showPage('tutor');analysePosition();
+  if(o.color==='b'&&puzzleSolutionMoves.length){
+    setTimeout(()=>playOpeningReplyIfNeeded(),450);
+  }
+  toast(`Drilling ${o.name}. Play as ${o.color==='w'?'White':'Black'}!`);
+}
+function playOpeningReplyIfNeeded(){
+  if(!dailySolveMode||dailySolveMode.source!=='opening')return;
+  if(puzzleStep>=puzzleSolutionMoves.length||game.turn()===dailySolveMode.userColor)return;
+  const mvSan=puzzleSolutionMoves[puzzleStep];
+  try{
+    const mv=game.move(mvSan);
+    if(!mv)return;
+    puzzleStep++;
+    lastMove=[mv.from,mv.to];
+    history.push(game.fen());sanHistory.push(mv.san);cursor++;
+    playMoveSound(mv,'opponent');render({from:mv.from,to:mv.to});analysePosition();
+  }catch{}
+}
+function startOpeningSpar(o){
+  stopDailyOpponent();stopReviewAutoPlay();
+  const g=new Chess();
+  const fens=[g.fen()], sans=[];
+  for(const m of (o.moves||[])){
+    try{const mv=g.move(m);if(!mv)break;sans.push(mv.san);fens.push(g.fen());}catch{break;}
+  }
+  game=g;history=fens;sanHistory=sans;cursor=fens.length-1;
+  selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
+  clearAnnotations();
+  dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;
+  puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
+  playerNames={w:'White',b:'Black'};
+  flipped=o.color==='b';$('flipBtn').disabled=false;
+  activeTutorPuzzle={title:`${o.eco} ${o.name}`,fen:g.fen(),pgn:sans.join(' '),url:''};
+  const pa=$('page-analysis');if(pa)pa.classList.remove('is-puzzle-mode');
+  const banner=$('retryBanner');if(banner)banner.hidden=true;
+  resetTutorChat();render();showPage('analysis');analysePosition();
+  toast(`Loaded ${o.eco} ${o.name}. Explore freely or ask the tutor!`);
+}
+const opSearchInput=$('opSearchInput');
+if(opSearchInput)opSearchInput.addEventListener('input',e=>{opQuery=e.target.value||'';renderOpeningsGrid();});
+document.querySelectorAll('[data-op-color]').forEach(b=>b.addEventListener('click',()=>{
+  opColor=b.dataset.opColor;
+  document.querySelectorAll('[data-op-color]').forEach(x=>x.classList.toggle('active',x===b));
+  renderOpeningsGrid();
+}));
+document.querySelectorAll('[data-op-style]').forEach(b=>b.addEventListener('click',()=>{
+  opStyle=b.dataset.opStyle;
+  document.querySelectorAll('[data-op-style]').forEach(x=>x.classList.toggle('active',x===b));
+  renderOpeningsGrid();
+}));
+
 const rPrev=$('retryPrevBtn'),rNext=$('retryNextBtn'),rHint=$('retryHintBtn'),rExit=$('retryExitBtn');
 if(rPrev)rPrev.addEventListener('click',()=>activeBannerMode==='trainer'?prevTrainerPuzzle():loadRetryMistakeAt(retryIdx-1));
 if(rNext)rNext.addEventListener('click',()=>activeBannerMode==='trainer'?nextTrainerPuzzle():loadRetryMistakeAt(retryIdx+1));
@@ -3614,7 +3765,7 @@ async function loadReviewHistory(){
 
 // Independent study-log entries.
 let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.getItem('chesslabNoteEntries')||'[]')}catch{return []}}function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderNotes(){const log=$('notesLog');if(!log)return;const notes=getNotes();const count=$('noteEntryCount');if(count)count.textContent=notes.length+' '+(notes.length===1?'entry':'entries');log.innerHTML=notes.length?notes.map(n=>`<article class="card note-entry"><div class="note-entry-actions"><button class="secondary" data-edit-note="${n.id}">edit</button><button class="secondary note-delete" data-delete-note="${n.id}">delete</button></div><h3>${escapeHtml(n.title||'untitled entry')}</h3><time>${new Date(n.date).toLocaleString()}</time><p>${escapeHtml(n.body||'')}</p></article>`).join(''):'<div class="card note-entry empty-note"><p>no entries yet. create your first study note.</p></div>';log.querySelectorAll('[data-edit-note]').forEach(b=>b.addEventListener('click',()=>{const n=getNotes().find(x=>x.id===b.dataset.editNote);if(!n)return;activeNoteId=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteStatus').textContent='editing entry'}));log.querySelectorAll('[data-delete-note]').forEach(b=>b.addEventListener('click',()=>{const target=getNotes().find(x=>x.id===b.dataset.deleteNote);const notes=getNotes().filter(x=>x.id!==b.dataset.deleteNote);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));if(target?.cloudId)deleteNoteFromCloud(target.cloudId);if(activeNoteId===b.dataset.deleteNote)clearNoteEditor();renderNotes();toast('note deleted')}))}function clearNoteEditor(){activeNoteId=null;$('noteTitle').value='';$('noteBody').value='';$('noteStatus').textContent=currentSbUser?'new entry · cloud sync on':'new entry'}$('newNote').addEventListener('click',clearNoteEditor);$('saveNote').addEventListener('click',()=>{const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){toast('write a title or note first');return}const notes=getNotes(),id=activeNoteId||('note-'+Date.now());const prev=notes.find(n=>n.id===id);const entry={id,cloudId:prev?.cloudId||null,title:title||'untitled entry',body,date:new Date().toISOString()};const i=notes.findIndex(n=>n.id===id);if(i>=0)notes[i]=entry;else notes.unshift(entry);localStorage.setItem('chesslabNoteEntries',JSON.stringify(notes));pushNoteToCloud(entry);renderNotes();clearNoteEditor();$('noteStatus').textContent=currentSbUser?'saved & synced to cloud':'saved locally'});
-const pageNames={analysis:'analysis studio',tutor:'chess tutor',daily:'daily puzzle',puzzles:'puzzles',review:'game review',chesscom:'account',saved:'saved positions',notes:'study notes'};
+const pageNames={analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
 function showPage(name){
   const isTutorMode=(name==='tutor');
   const viewKey=isTutorMode?'analysis':name;
@@ -3645,6 +3796,7 @@ function showPage(name){
   window.location.hash=name;
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
   if(name==='puzzles')initPuzzlesView();
+  if(name==='openings')initOpeningsView();
   if(name==='analysis'){const pa=$('page-analysis');if(pa&&!dailySolveMode)pa.classList.remove('is-puzzle-mode');}
   if(name==='review')initGameReviewView();
   if(name==='chesscom')initChesscomView();
