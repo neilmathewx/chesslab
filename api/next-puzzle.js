@@ -40,26 +40,25 @@ export default async function handler(req, res) {
       }
     });
     if (!r.ok) {
-      return res.status(502).json({ error: `Lichess puzzle stream returned ${r.status}` });
+      return res.status(502).json({ error: 'Could not load a new puzzle right now.' });
     }
     const data = await r.json();
     const puzzle = data.puzzle;
     const game = data.game;
     if (!puzzle || !game) {
-      return res.status(502).json({ error: 'Unexpected response from Lichess puzzle API.' });
+      return res.status(502).json({ error: 'Could not load a new puzzle right now.' });
     }
     return res.status(200).json({
       id: puzzle.id,
-      source: 'lichess',
       rating: puzzle.rating,
       themes: puzzle.themes || [],
       initialPly: puzzle.initialPly,
       solution: puzzle.solution || [],
       pgn: game.pgn || '',
-      title: `Lichess #${puzzle.id} (${puzzle.rating})`,
-      url: `https://lichess.org/training/${puzzle.id}`
+      title: `Puzzle #${puzzle.id}`,
+      url: ''
     });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || 'Could not reach Lichess puzzle stream.' });
+    return res.status(500).json({ error: 'Could not load a new puzzle right now.' });
   }
 }

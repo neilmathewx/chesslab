@@ -1172,12 +1172,10 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
         <button type="button" class="pz-chip" data-pz-topic="sacrifice">sacrifice</button>
         <button type="button" class="pz-chip" data-pz-topic="endgame">endgame</button>
       </div>
-      <div class="pz-row" style="margin-top:4px">
-        <button type="button" class="primary" id="pzStartTrainerBtn">▶ start infinite trainer</button>
-        <button type="button" class="secondary" id="pzStreamLiveBtn">↻ stream live lichess puzzle</button>
+      <div class="pz-row" style="margin-top:8px">
+        <button type="button" class="primary" id="pzStartTrainerBtn">▶ start training</button>
       </div>
     </div>
-    <div class="pz-grid" id="pzGrid"><div class="empty-state">loading puzzle library…</div></div>
   </section>
 </section>
 <section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>game review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">from your linked account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">loading your connected account…</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2>from a game link or PGN</h2><form id="grLinkForm" class="gr-form"><label for="grGameUrl">LICHESS OR CHESS.COM GAME LINK</label><input id="grGameUrl" placeholder="https://lichess.org/... or chess.com/game/live/..." autocomplete="off"><label for="grPgnInput">OR PASTE PGN DIRECTLY</label><textarea id="grPgnInput" rows="5" placeholder="[Event ...] 1. e4 e5 2. Nf3 Nc6 ..."></textarea><div class="gr-actions"><button class="primary" type="submit" id="grStartBtn">✦ load &amp; review game</button></div></form></section></div></section>
@@ -2623,8 +2621,8 @@ function exitRetryMistakes(){
   retryQueue=[];
   clearAnnotations();render();analysePosition();
 }
-// Infinite Puzzles Trainer (bundled starter pack + live Lichess puzzle stream)
-let pzLibrary=[], pzDiff='all', pzTopic='all', pzIndex=0, pzLoaded=false, activeBannerMode='retry';
+// Infinite Puzzles Trainer (streams real puzzles filtered by difficulty & topic)
+let pzDiff='all', pzTopic='all', pzHistory=[], pzHistIdx=-1, activeBannerMode='retry';
 function getPzStats(){try{return JSON.parse(localStorage.getItem('chesslabPuzzleStats')||'{"solved":0,"streak":0}');}catch{return {solved:0,streak:0};}}
 function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
 function updatePzStatsUI(){
@@ -2632,37 +2630,8 @@ function updatePzStatsUI(){
   if($('pzSolvedStat'))$('pzSolvedStat').textContent=`SOLVED ${s.solved||0}`;
   if($('pzStreakStat'))$('pzStreakStat').textContent=`STREAK ${s.streak||0}`;
 }
-function getFilteredPuzzles(){
-  return pzLibrary.filter(p=>{
-    const diffOk=pzDiff==='all'||p.difficulty===pzDiff;
-    const topicOk=pzTopic==='all'||(p.themes||[]).some(t=>t.toLowerCase()===pzTopic);
-    return diffOk&&topicOk;
-  });
-}
-function renderPuzzlesGrid(){
-  const grid=$('pzGrid');
-  if(!grid)return;
+function initPuzzlesView(){
   updatePzStatsUI();
-  const list=getFilteredPuzzles();
-  if(!list.length){
-    grid.innerHTML='<div class="empty-state">no starter puzzles match this exact filter yet — click <strong>stream live lichess puzzle</strong> above for an infinite supply!</div>';
-    return;
-  }
-  grid.innerHTML=list.map((p,i)=>`<article class="pz-card" data-pz-i="${i}"><div class="pz-card-top"><span>${escapeHtml(p.difficulty.toUpperCase())}</span><span>ELO ${p.rating}</span></div><h3>${escapeHtml(p.title)}</h3><div class="pz-tags">${(p.themes||[]).map(t=>`<span class="pz-tag">${escapeHtml(t)}</span>`).join('')}</div></article>`).join('');
-  grid.querySelectorAll('[data-pz-i]').forEach(card=>card.addEventListener('click',()=>{
-    const p=list[+card.dataset.pzI];
-    if(p)launchTrainerPuzzle(p);
-  }));
-}
-async function initPuzzlesView(){
-  if(!pzLoaded){
-    pzLoaded=true;
-    try{
-      const r=await fetch('assets/puzzles.json');
-      if(r.ok)pzLibrary=await r.json();
-    }catch{}
-  }
-  renderPuzzlesGrid();
 }
 function launchTrainerPuzzle(p){
   try{
@@ -2678,12 +2647,12 @@ function launchTrainerPuzzle(p){
     $('flipBtn').disabled=true;
     puzzleSolutionMoves=(p.solution||[]).map(s=>String(s).trim()).filter(Boolean);
     puzzleStep=0;puzzleSolved=false;
-    activeTutorPuzzle={title:p.title||'Trainer puzzle',fen:p.fen,pgn:puzzleSolutionMoves.join(' '),url:p.url||''};
+    activeTutorPuzzle={title:p.title||'Tactical puzzle',fen:p.fen,pgn:puzzleSolutionMoves.join(' '),url:''};
     const banner=$('retryBanner');
     if(banner){
       banner.hidden=false;
-      $('retryLabel').textContent=`${(p.difficulty||'CLUB').toUpperCase()} · ELO ${p.rating||'—'}`;
-      $('retryDesc').textContent=`${p.title||'Find the best move'} · ${(p.themes||[]).join(', ')}`;
+      $('retryLabel').textContent=`${(p.difficulty||'MIXED').toUpperCase()} · ELO ${p.rating||'—'}`;
+      $('retryDesc').textContent=`${p.title||'Find the best move'}${p.themes?.length?' · '+p.themes.join(', '):''}`;
     }
     resetTutorChat();render();showPage('analysis');analysePosition();
     toast(`${p.title||'puzzle loaded'} — ${uColor==='w'?'white':'black'} to move`);
@@ -2691,13 +2660,13 @@ function launchTrainerPuzzle(p){
     toast(err?.message||'could not load puzzle');
   }
 }
-async function streamLiveLichessPuzzle(){
-  const btn=$('pzStreamLiveBtn');
-  if(btn){btn.disabled=true;btn.textContent='streaming…';}
+async function loadNextLivePuzzle(){
+  const btn=$('pzStartTrainerBtn');
+  if(btn){btn.disabled=true;btn.textContent='loading puzzle…';}
   try{
     const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(pzTopic)}&difficulty=${encodeURIComponent(pzDiff)}`);
     const data=await r.json();
-    if(!r.ok)throw Error(data.error||'could not stream live puzzle');
+    if(!r.ok)throw Error(data.error||'could not load a new puzzle');
     const replay=new Chess();
     replay.loadPgn(data.pgn||'');
     const initPly=data.initialPly||0;
@@ -2706,54 +2675,50 @@ async function streamLiveLichessPuzzle(){
     const solSan=(data.solution||[]).map(uci=>{
       try{const mv=solGame.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});return mv?mv.san:uci;}catch{return uci;}
     });
-    launchTrainerPuzzle({
+    const pz={
       id:data.id,
-      title:data.title||`Lichess Puzzle (${data.rating})`,
+      title:`Puzzle #${data.id}`,
       fen:replay.fen(),
       solution:solSan,
       rating:data.rating,
-      difficulty:pzDiff==='all'?'live':pzDiff,
+      difficulty:pzDiff==='all'?'mixed':pzDiff,
       themes:(data.themes||[]).slice(0,3),
-      url:data.url||''
-    });
+      url:''
+    };
+    pzHistory.push(pz);
+    pzHistIdx=pzHistory.length-1;
+    launchTrainerPuzzle(pz);
   }catch(err){
-    toast(err?.message||'live puzzle stream unavailable — try a starter puzzle!');
+    toast(err?.message||'could not load a new puzzle — please try again');
   }finally{
-    if(btn){btn.disabled=false;btn.textContent='↻ stream live lichess puzzle';}
+    if(btn){btn.disabled=false;btn.textContent='▶ start training';}
   }
 }
 function nextTrainerPuzzle(){
-  const list=getFilteredPuzzles();
-  if(list.length&&pzIndex<list.length-1){
-    pzIndex++;
-    launchTrainerPuzzle(list[pzIndex]);
+  if(pzHistIdx<pzHistory.length-1){
+    pzHistIdx++;
+    launchTrainerPuzzle(pzHistory[pzHistIdx]);
   }else{
-    pzIndex=0;
-    streamLiveLichessPuzzle();
+    loadNextLivePuzzle();
   }
 }
 function prevTrainerPuzzle(){
-  const list=getFilteredPuzzles();
-  if(!list.length)return;
-  pzIndex=((pzIndex-1)+list.length)%list.length;
-  launchTrainerPuzzle(list[pzIndex]);
+  if(pzHistIdx>0){
+    pzHistIdx--;
+    launchTrainerPuzzle(pzHistory[pzHistIdx]);
+  }else{
+    toast('no previous puzzle yet');
+  }
 }
 document.querySelectorAll('[data-pz-diff]').forEach(b=>b.addEventListener('click',()=>{
-  pzDiff=b.dataset.pzDiff;pzIndex=0;
+  pzDiff=b.dataset.pzDiff;
   document.querySelectorAll('[data-pz-diff]').forEach(x=>x.classList.toggle('active',x===b));
-  renderPuzzlesGrid();
 }));
 document.querySelectorAll('[data-pz-topic]').forEach(b=>b.addEventListener('click',()=>{
-  pzTopic=b.dataset.pzTopic;pzIndex=0;
+  pzTopic=b.dataset.pzTopic;
   document.querySelectorAll('[data-pz-topic]').forEach(x=>x.classList.toggle('active',x===b));
-  renderPuzzlesGrid();
 }));
-if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',()=>{
-  const list=getFilteredPuzzles();
-  if(list.length){pzIndex=0;launchTrainerPuzzle(list[0]);}
-  else streamLiveLichessPuzzle();
-});
-if($('pzStreamLiveBtn'))$('pzStreamLiveBtn').addEventListener('click',streamLiveLichessPuzzle);
+if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',loadNextLivePuzzle);
 
 const rPrev=$('retryPrevBtn'),rNext=$('retryNextBtn'),rHint=$('retryHintBtn'),rExit=$('retryExitBtn');
 if(rPrev)rPrev.addEventListener('click',()=>activeBannerMode==='trainer'?prevTrainerPuzzle():loadRetryMistakeAt(retryIdx-1));
