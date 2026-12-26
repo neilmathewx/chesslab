@@ -995,8 +995,17 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 
 /* Shared board + right panel modes: 'analysis' shows Review deck, 'tutor' shows Chess Tutor */
 #page-analysis .panel-slot-tutor{display:none!important}
+#page-analysis .panel-slot-puzzles{display:none!important}
 #page-analysis.mode-tutor .panel-slot-analysis{display:none!important}
+#page-analysis.mode-tutor .panel-slot-puzzles{display:none!important}
 #page-analysis.mode-tutor .panel-slot-tutor{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+#page-analysis.mode-puzzles .panel-slot-analysis{display:none!important}
+#page-analysis.mode-puzzles .panel-slot-tutor{display:none!important}
+#page-analysis.mode-puzzles .panel-slot-puzzles{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+.pz-side-card{padding:24px;display:grid;gap:16px;align-content:start;height:100%}
+.pz-side-card label{display:block;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.pz-side-select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pale);color:var(--ink);font:600 13px 'Manrope',sans-serif;cursor:pointer;outline:none;transition:border-color .16s ease}
+.pz-side-select:focus{border-color:var(--navy)}
 #page-analysis.mode-tutor .panel-slot-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 #page-analysis.mode-tutor .tutor-head{padding-right:0!important}
 #page-analysis.mode-tutor .tutor-collapse{display:none!important}
@@ -1214,6 +1223,52 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 <div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><span class="tutor-mark">♞</span><div><b>let's understand this position.</b><p>ask about any position on the board. i'll explain the reasoning, not just name a move.</p></div></div></div>
 <form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="ask why a move works or fails…" aria-label="message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="send message">↗</button></form>
 <div class="tutor-foot"><span>powered by Stockfish + AI</span><button type="button" id="clearTutor">clear chat</button></div>
+</aside>
+<aside class="card pz-side-card" id="puzzlesSideCard" aria-label="Puzzle setup">
+  <div>
+    <div class="eyebrow">INFINITE TACTICS TRAINER</div>
+    <h3 style="font:400 24px 'Exposure',Georgia,serif;margin:4px 0 0;color:var(--ink)">Choose your puzzle</h3>
+  </div>
+  <div class="pz-stats">
+    <span class="pz-stat" id="pzSolvedStatSide">SOLVED 0</span>
+    <span class="pz-stat" id="pzStreakStatSide">STREAK 0</span>
+  </div>
+  <div>
+    <label for="pzDiffSelect">Difficulty</label>
+    <select id="pzDiffSelect" class="pz-side-select">
+      <option value="all">All difficulties</option>
+      <option value="beginner">Beginner</option>
+      <option value="club">Club</option>
+      <option value="advanced">Advanced</option>
+      <option value="master">Master</option>
+    </select>
+  </div>
+  <div>
+    <label for="pzTopicSelect">Topic</label>
+    <select id="pzTopicSelect" class="pz-side-select">
+      <option value="all">All topics</option>
+      <option value="mate in 1">Mate in 1</option>
+      <option value="mate in 2">Mate in 2</option>
+      <option value="mate in 3+">Mate in 3+</option>
+      <option value="mating net">Mating Net</option>
+      <option value="smothered mate">Smothered Mate</option>
+      <option value="scholar's mate">Scholar's Mate</option>
+      <option value="back rank">Back Rank</option>
+      <option value="pin">Pin</option>
+      <option value="fork">Fork</option>
+      <option value="skewer">Skewer</option>
+      <option value="discovered attack">Discovered Attack</option>
+      <option value="trapped piece">Trapped Piece</option>
+      <option value="sacrifice">Sacrifice</option>
+      <option value="queen sacrifice">Queen Sacrifice</option>
+      <option value="promotion">Promotion</option>
+      <option value="under promotion">Under Promotion</option>
+      <option value="opposition">Opposition</option>
+      <option value="pawn endgame">Pawn Endgame</option>
+      <option value="endgame">Endgame</option>
+    </select>
+  </div>
+  <button type="button" class="primary" id="pzSideStartBtn" style="width:100%;justify-content:center;padding:12px 16px;font-size:13px;font-weight:700;margin-top:4px">▶ Start puzzle</button>
 </aside></div></div>
 </div>
 <section class="content page-view" id="page-tutor" data-view="tutor"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>chess tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="tutor-standalone-host" id="tutorStandaloneHost"></div></section>
@@ -2783,6 +2838,8 @@ function updatePzStatsUI(){
   const s=getPzStats();
   if($('pzSolvedStat'))$('pzSolvedStat').textContent=`SOLVED ${s.solved||0}`;
   if($('pzStreakStat'))$('pzStreakStat').textContent=`STREAK ${s.streak||0}`;
+  if($('pzSolvedStatSide'))$('pzSolvedStatSide').textContent=`SOLVED ${s.solved||0}`;
+  if($('pzStreakStatSide'))$('pzStreakStatSide').textContent=`STREAK ${s.streak||0}`;
 }
 function initPuzzlesView(){
   updatePzStatsUI();
@@ -3851,7 +3908,17 @@ async function sendTutorMessage(message){
 $('tutorForm').addEventListener('submit',e=>{e.preventDefault();sendTutorMessage($('tutorInput').value)});$('tutorInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('tutorForm').requestSubmit()}});document.querySelectorAll('[data-tutor-prompt]').forEach(b=>b.addEventListener('click',()=>sendTutorMessage(b.dataset.tutorPrompt)));$('clearTutor').addEventListener('click',resetTutorChat);
 // Keep ONE live chessboard in #page-analysis and cleanly swap its right panel between
 // Analysis/Review ('analysis' mode) and Chess Tutor ('tutor' mode).
+const pzSideDiff=$('pzDiffSelect'), pzSideTopic=$('pzTopicSelect'), pzSideStart=$('pzSideStartBtn');
+if(pzSideDiff)pzSideDiff.addEventListener('change',e=>{pzDiff=e.target.value||'all';});
+if(pzSideTopic)pzSideTopic.addEventListener('change',e=>{pzTopic=e.target.value||'all';});
+if(pzSideStart)pzSideStart.addEventListener('click',async()=>{
+  pzSideStart.disabled=true;pzSideStart.textContent='Loading puzzle…';
+  try{await loadNextLivePuzzle();}
+  finally{pzSideStart.disabled=false;pzSideStart.textContent='▶ Start puzzle';}
+});
+
 const tutorPanel=document.querySelector('.analysis-tutor');
+const pzSidePanel=$('puzzlesSideCard');
 const engineWidget=document.querySelector('.rightcol > .analysis');
 if(engineWidget&&tutorPanel){
   const rightcol=document.querySelector('.rightcol');
@@ -3859,7 +3926,8 @@ if(engineWidget&&tutorPanel){
   const panelHost=document.createElement('div');panelHost.className='workspace-panels';
   const analysisPanel=document.createElement('section');analysisPanel.className='workspace-panel active panel-slot-analysis';analysisPanel.dataset.panel='analysis';analysisPanel.appendChild(engineWidget);
   const tutorSlot=document.createElement('section');tutorSlot.className='workspace-panel active panel-slot-tutor';tutorSlot.dataset.panel='tutor';tutorSlot.appendChild(tutorPanel);
-  rightcol.append(panelHost);panelHost.append(analysisPanel,tutorSlot);
+  const pzSlot=document.createElement('section');pzSlot.className='workspace-panel active panel-slot-puzzles';pzSlot.dataset.panel='puzzles';if(pzSidePanel)pzSlot.appendChild(pzSidePanel);
+  rightcol.append(panelHost);panelHost.append(analysisPanel,tutorSlot,pzSlot);
 }
 // Page navigation uses a short blur + rise transition, matching the welcome-screen motion.
 
@@ -3986,24 +4054,28 @@ let activeNoteId=null;function getNotes(){try{return JSON.parse(localStorage.get
 const pageNames={analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
 function showPage(name){
   const isTutorMode=(name==='tutor');
-  const viewKey=isTutorMode?'analysis':name;
+  const isPuzzlesMode=(name==='puzzles');
+  const viewKey=(isTutorMode||isPuzzlesMode)?'analysis':name;
   const target=$(`page-${viewKey}`);
   if(!target)return;
   const current=document.querySelector('.page-view.active');
-  // Toggle between Analysis/Review and Chess Tutor modes on the shared live chessboard with a gentle settle
+  // Toggle between Analysis/Review, Chess Tutor, and Puzzles setup on the shared live chessboard
   const pa=$('page-analysis');
   if(pa&&viewKey==='analysis'){
-    const modeChanged=pa.classList.contains('mode-tutor')!==isTutorMode;
+    const modeChanged=pa.classList.contains('mode-tutor')!==isTutorMode||pa.classList.contains('mode-puzzles')!==isPuzzlesMode;
     pa.classList.toggle('mode-tutor',isTutorMode);
+    pa.classList.toggle('mode-puzzles',isPuzzlesMode);
+    if(isPuzzlesMode)pa.classList.add('is-puzzle-mode');
     const ey=pa.querySelector('.pagehead .eyebrow');
     const h1=pa.querySelector('.pagehead h1');
-    if(ey)ey.textContent=isTutorMode?'YOUR POSITION-AWARE GUIDE':'YOUR CHESS STUDY DESK';
-    if(h1)h1.textContent=isTutorMode?'Chess Tutor':'Analysis Studio';
+    if(ey)ey.textContent=isPuzzlesMode?'INFINITE TACTICS TRAINER':isTutorMode?'YOUR POSITION-AWARE GUIDE':'YOUR CHESS STUDY DESK';
+    if(h1)h1.textContent=isPuzzlesMode?'Puzzles':isTutorMode?'Chess Tutor':'Analysis Studio';
     if(modeChanged){
-      const activeSlot=pa.querySelector(isTutorMode?'.panel-slot-tutor':'.panel-slot-analysis');
+      const activeSlot=pa.querySelector(isPuzzlesMode?'.panel-slot-puzzles':isTutorMode?'.panel-slot-tutor':'.panel-slot-analysis');
       [ey,h1].forEach(el=>{if(!el)return;el.classList.remove('heading-swap');void el.offsetWidth;el.classList.add('heading-swap');});
       if(activeSlot){activeSlot.classList.remove('panel-swap-in');void activeSlot.offsetWidth;activeSlot.classList.add('panel-swap-in');}
     }
+    if(isPuzzlesMode){updatePzStatsUI();if($('pzDiffSelect'))$('pzDiffSelect').value=pzDiff;if($('pzTopicSelect'))$('pzTopicSelect').value=pzTopic;}
   }
   if(current!==target){
     if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},150)}
