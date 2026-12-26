@@ -1,5 +1,8 @@
 {
   "version": 2,
+  "rewrites": [
+    { "source": "/game/(.*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/assets/engine/(.*)\\.wasm",

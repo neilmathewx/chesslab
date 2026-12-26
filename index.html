@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><base href="/">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>chesslab</title>
 <link rel="icon" type="image/png" href="assets/logo.png">
@@ -5746,8 +5746,41 @@ function syncRouteFromHash(){
 }
 window.addEventListener('hashchange',syncRouteFromHash);
 window.addEventListener('popstate',syncRouteFromHash);
-// Direct deep-link (e.g. /#tutor, /#puzzles) opens the app directly; / stays on the landing page
+// Direct deep-link (e.g. /#tutor, /#puzzles, or /game/190793889272) opens straight into the app
 (function(){
+  const gameMatch=(location.pathname||'').match(/^\/game\/(?:(live|daily)\/)?(\d+)/i);
+  if(gameMatch){
+    const kind=(gameMatch[1]||'live').toLowerCase();
+    const gameId=gameMatch[2];
+    const chessUrl=`https://www.chess.com/game/${kind}/${gameId}`;
+    const home=$('homeScreen'),app=$('app');
+    if(home&&app){home.style.display='none';app.style.display='';if(!engine)initEngine();}
+    showPage('review');
+    toast(`Loading Chess.com game #${gameId}…`);
+    (async()=>{
+      try{
+        const res=await fetch('/api/import-game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:chessUrl})});
+        const data=await res.json();
+        if(!res.ok)throw Error(data.error||'Could not import that Chess.com game.');
+        if(data.uciMoves&&data.uciMoves.length){
+          const step=new Chess(data.initialFen||undefined);
+          const fullSans=[];
+          for(const u of data.uciMoves){
+            const mv=step.move({from:u.from,to:u.to,...(u.promotion?{promotion:u.promotion}:{})});
+            if(!mv)break;
+            fullSans.push(mv.san);
+          }
+          if(!fullSans.length)throw Error('Could not decode Chess.com game moves.');
+          loadPgnAndReview(step.pgn()||fullSans.join(' '),data.title||`Chess.com game #${gameId}`,data.url||chessUrl,'w');
+        }else{
+          loadPgnAndReview(data.pgn,data.title||`Chess.com game #${gameId}`,data.url||chessUrl,'w');
+        }
+      }catch(err){
+        toast(err?.message||'Could not load Chess.com game.');
+      }
+    })();
+    return;
+  }
   const raw=(location.hash||'').replace(/^#/,'');
   if(raw&&pageNames[raw]&&!raw.includes('access_token=')){
     const home=$('homeScreen'),app=$('app');
