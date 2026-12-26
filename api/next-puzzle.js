@@ -11,11 +11,20 @@ export default async function handler(req, res) {
     'fork': 'fork',
     'mate in 1': 'mateIn1',
     'mate in 2': 'mateIn2',
+    'mate in 3+': 'mateIn3',
+    'mating net': 'mate',
+    'opposition': 'pawnEndgame',
+    'pawn endgame': 'pawnEndgame',
+    'promotion': 'promotion',
+    'queen sacrifice': 'sacrifice',
+    'sacrifice': 'sacrifice',
+    "scholar's mate": 'mateIn1',
     'skewer': 'skewer',
     'smothered mate': 'smotheredMate',
     'back rank': 'backRankMate',
     'discovered attack': 'discoveredAttack',
-    'sacrifice': 'sacrifice',
+    'trapped piece': 'trappedPiece',
+    'under promotion': 'underPromotion',
     'endgame': 'endgame'
   };
   const diffMap = {
