@@ -1488,7 +1488,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="op-grid" id="opGrid"><div class="empty-state">Loading openings library…</div></div>
   </section>
 </section>
-<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your Chess.com account</h2><form id="grChesscomForm" class="gr-inline-form"><input id="grChesscomUser" placeholder="Chess.com username" autocomplete="off"><button class="secondary" type="submit">Load</button></form><div id="grAccountList" class="gr-account-list"><div class="empty-state">Enter a Chess.com username or link your account to load recent games.</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2 id="grOption2Title">From your Lichess account</h2><form id="grLichessForm" class="gr-inline-form"><input id="grLichessUser" placeholder="Lichess username" autocomplete="off"><button class="secondary" type="submit">Load</button></form><div id="grLichessList" class="gr-account-list"><div class="empty-state">Enter a Lichess username or link your account to load recent games.</div></div></section></div><section class="card gr-link-card"><div class="eyebrow">OPTION 3</div><form id="grLinkForm" class="gr-inline-form"><input id="grGameUrl" placeholder="Paste a Chess.com or Lichess game link..." autocomplete="off"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></form></section><section class="card gr-link-card" id="grArchiveCard" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="eyebrow">ARCHIVED REVIEWS · INSTANT LOAD</div><button type="button" class="secondary" id="grClearArchiveBtn" style="padding:5px 10px;font-size:11px">Clear archive</button></div><div id="grArchiveList" class="gr-archive-list"></div></section></section>
+<section class="content page-view" id="page-review" data-view="review"><div class="pagehead"><div><div class="eyebrow">FULL-GAME ANALYSIS</div><h1>Game Review</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div><div class="gr-grid"><section class="card gr-card"><div class="eyebrow">OPTION 1</div><h2 id="grOption1Title">From your Chess.com account</h2><div id="grAccountList" class="gr-account-list"><div class="empty-state">Sign in and link your Chess.com account to view your recent games.</div></div></section><section class="card gr-card"><div class="eyebrow">OPTION 2</div><h2 id="grOption2Title">From your Lichess account</h2><div id="grLichessList" class="gr-account-list"><div class="empty-state">Sign in and link your Lichess account to view your recent games.</div></div></section></div><section class="card gr-link-card"><div class="eyebrow">OPTION 3</div><form id="grLinkForm" class="gr-inline-form"><input id="grGameUrl" placeholder="Paste a Chess.com or Lichess game link..." autocomplete="off"><button class="primary" type="submit" id="grStartBtn">✦ Load &amp; review game</button></form></section><section class="card gr-link-card" id="grArchiveCard" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="eyebrow">ARCHIVED REVIEWS · INSTANT LOAD</div><button type="button" class="secondary" id="grClearArchiveBtn" style="padding:5px 10px;font-size:11px">Clear archive</button></div><div id="grArchiveList" class="gr-archive-list"></div></section></section>
 <section class="content page-view" id="page-chesscom" data-view="chesscom"><div class="pagehead"><div><div class="eyebrow">YOUR CHESSLAB PROFILE</div><h1>Account</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="clLogoutBtn" hidden>Log out</button></div></div>
 <div class="cc-layout">
   <section class="card cc-connect" id="clAuthCard">
@@ -3185,26 +3185,25 @@ async function loadGrPlatformGames(platform,username,host){
 }
 async function initGameReviewView(){
   const ccHost=$('grAccountList'),liHost=$('grLichessList');
-  const ccInput=$('grChesscomUser'),liInput=$('grLichessUser');
   const linked=getLinkedAccount();
-  if(linked&&linked.username){
-    if(linked.platform==='chesscom'&&ccInput&&!ccInput.value)ccInput.value=linked.username;
-    if(linked.platform==='lichess'&&liInput&&!liInput.value)liInput.value=linked.username;
+  const renderUnlinked=(host,label,id)=>{
+    if(!host)return;
+    host.innerHTML=`<div class="empty-state">Link your ${label} username on your chesslab account to view your games.<br><br><button type="button" class="secondary" id="${id}">Open Account →</button></div>`;
+    const btn=$(id);
+    if(btn)btn.addEventListener('click',()=>showPage('chesscom'));
+  };
+  if(linked&&linked.username&&linked.platform==='chesscom'){
+    loadGrPlatformGames('chesscom',linked.username,ccHost);
+  }else{
+    renderUnlinked(ccHost,'Chess.com','grLinkChesscomBtn');
   }
-  if(ccHost&&ccInput&&ccInput.value.trim())loadGrPlatformGames('chesscom',ccInput.value,ccHost);
-  if(liHost&&liInput&&liInput.value.trim())loadGrPlatformGames('lichess',liInput.value,liHost);
+  if(linked&&linked.username&&linked.platform==='lichess'){
+    loadGrPlatformGames('lichess',linked.username,liHost);
+  }else{
+    renderUnlinked(liHost,'Lichess','grLinkLichessBtn');
+  }
   renderReviewArchiveList();
 }
-const grChesscomForm=$('grChesscomForm');
-if(grChesscomForm)grChesscomForm.addEventListener('submit',e=>{
-  e.preventDefault();
-  loadGrPlatformGames('chesscom',$('grChesscomUser')?.value||'',$('grAccountList'));
-});
-const grLichessForm=$('grLichessForm');
-if(grLichessForm)grLichessForm.addEventListener('submit',e=>{
-  e.preventDefault();
-  loadGrPlatformGames('lichess',$('grLichessUser')?.value||'',$('grLichessList'));
-});
 const grLinkForm=$('grLinkForm');
 if(grLinkForm)grLinkForm.addEventListener('submit',async e=>{
   e.preventDefault();
