@@ -1128,13 +1128,13 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   <section class="card cc-connect" id="clAuthCard">
     <button type="button" class="google-auth-btn" id="googleSignInBtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>continue with Google</span></button>
     <div class="auth-divider"><span>or use a chesslab account</span></div>
-    <div class="acc-mode-tabs"><button type="button" class="acc-mode-tab active" data-auth-mode="signin">sign in</button><button type="button" class="acc-mode-tab" data-auth-mode="signup">create account</button></div>
+    <h2 id="clAuthHeading" style="font-family:'Exposure',Georgia,serif;margin:4px 0 10px;font-size:20px;font-weight:400">create account</h2>
     <form id="clAuthForm" class="gr-form">
       <label for="clEmailInput">EMAIL ADDRESS</label>
       <input id="clEmailInput" type="email" placeholder="you@example.com" autocomplete="email" required>
       <label for="clPassInput">PASSWORD</label>
-      <input id="clPassInput" type="password" placeholder="minimum 6 characters" autocomplete="current-password" minlength="6" required>
-      <div id="clLinkFields" class="gr-form" style="margin-top:4px" hidden>
+      <input id="clPassInput" type="password" placeholder="minimum 6 characters" autocomplete="new-password" minlength="6" required>
+      <div id="clLinkFields" class="gr-form" style="margin-top:4px">
         <label for="clDisplayNameInput">DISPLAY NAME (OPTIONAL)</label>
         <input id="clDisplayNameInput" placeholder="e.g. Neil" autocomplete="name">
         <label>LINK CHESS PLATFORM</label>
@@ -1144,8 +1144,9 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
         </div>
         <input id="clLinkedUserInput" placeholder="your chess.com or lichess username" autocomplete="off">
       </div>
-      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn">forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">sign in</button></div>
+      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn" hidden>forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">create account</button></div>
     </form>
+    <p id="clAuthSwitchLine" style="margin:12px 0 2px;font:500 12px 'Manrope',sans-serif;color:var(--muted);text-align:center">already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">sign in</button></p>
     <form id="clResetForm" class="gr-form" hidden>
       <label for="clNewPassInput">SET A NEW PASSWORD</label>
       <input id="clNewPassInput" type="password" placeholder="new password (min 6 chars)" autocomplete="new-password" minlength="6" required>
@@ -3313,7 +3314,7 @@ localStorage.removeItem('chesslabAccounts');
 if(localStorage.getItem('chesslabSessionUser')&&!localStorage.getItem('chesslabSessionUser').startsWith('sb:')){
   localStorage.removeItem('chesslabSessionUser');
 }
-let clAuthMode='signin', clSignupPlat='chesscom', activePlatform='chesscom';
+let clAuthMode='signup', clSignupPlat='chesscom', activePlatform='chesscom';
 let ccGamesCache=[], ccLoadedKey='';
 function getClLinks(){try{return JSON.parse(localStorage.getItem('chesslabLinks')||'{}');}catch{return {};}}
 function saveClLinks(map){localStorage.setItem('chesslabLinks',JSON.stringify(map));}
@@ -3525,13 +3526,25 @@ function initChesscomView(){
   }
   loadReviewHistory();
 }
-document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{
-  clAuthMode=b.dataset.authMode;
-  document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===b));
-  $('clLinkFields').hidden=clAuthMode!=='signup';
-  $('clForgotBtn').hidden=clAuthMode==='signup';
-  $('clAuthSubmit').textContent=clAuthMode==='signup'?'create account':'sign in';
-}));
+function setClAuthMode(mode){
+  clAuthMode=mode==='signin'?'signin':'signup';
+  const isSignup=clAuthMode==='signup';
+  if($('clAuthHeading'))$('clAuthHeading').textContent=isSignup?'create account':'sign in';
+  if($('clLinkFields'))$('clLinkFields').hidden=!isSignup;
+  if($('clForgotBtn'))$('clForgotBtn').hidden=isSignup;
+  if($('clAuthSubmit'))$('clAuthSubmit').textContent=isSignup?'create account':'sign in';
+  if($('clPassInput'))$('clPassInput').autocomplete=isSignup?'new-password':'current-password';
+  const line=$('clAuthSwitchLine');
+  if(line){
+    line.innerHTML=isSignup
+      ?'already have an account? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">sign in</button>'
+      :'new to chesslab? <button type="button" class="forgot-link" id="clAuthSwitchBtn" style="color:var(--ink);font-weight:700">create account</button>';
+    const sw=$('clAuthSwitchBtn');
+    if(sw)sw.addEventListener('click',()=>setClAuthMode(isSignup?'signin':'signup'));
+  }
+}
+const initAuthSwitchBtn=$('clAuthSwitchBtn');
+if(initAuthSwitchBtn)initAuthSwitchBtn.addEventListener('click',()=>setClAuthMode('signin'));
 document.querySelectorAll('[data-signup-plat]').forEach(b=>b.addEventListener('click',()=>{
   clSignupPlat=b.dataset.signupPlat;
   document.querySelectorAll('[data-signup-plat]').forEach(x=>x.classList.toggle('active',x===b));
