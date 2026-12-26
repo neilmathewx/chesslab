@@ -799,7 +799,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
   60%{transform:translateX(-4px)}
   80%{transform:translateX(4px)}
 }
-.boardhint.is-wrong{background:var(--redbg)!important;color:#f0a89e!important;border:1px solid color-mix(in srgb,var(--red) 55%,transparent);border-radius:8px;padding:6px 11px;font-weight:700}
+.boardhint.is-wrong{display:none!important}
 .boardhint.is-correct{background:var(--greenbg)!important;color:#b8d4be!important;border:1px solid color-mix(in srgb,var(--green) 50%,transparent);border-radius:8px;padding:6px 11px;font-weight:700}
 .boardhint.is-solved{background:color-mix(in srgb,var(--navy) 24%,var(--paper))!important;color:#f2dcc0!important;border:1px solid var(--navy);border-radius:8px;padding:6px 11px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.board.wrong-feedback{animation:none!important}}
@@ -3291,7 +3291,7 @@ function renderMoveGrid(){
   }));
 }
 renderMoveGrid();document.querySelectorAll('.boardcoords span').forEach((el,i)=>el.textContent='abcdefgh'[flipped?7-i:i]);
-$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.textContent=puzzleHintState==='wrong'?'✕ not the right move — opponent stopped':puzzleHintState==='correct'?'✓ right move! waiting for reply…':puzzleHintState==='solved'?'★ puzzle solved!':!positionLoaded?'import a puzzle or load the daily puzzle to begin':game.isCheckmate()?'checkmate · game over':puzzleEditMode?'edit mode · both sides are playable':selected?'choose a highlighted square':game.isCheck()?'king in check':'select a piece to see its legal moves';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate,true);}else if(latestLines.has(1)&&activeFen===game.fen()){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate),true);}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
+$('editModeBtn').hidden=!dailySolveMode||dailySolveMode.source==='opening';$('editModeBtn').classList.toggle('sound-on',puzzleEditMode);$('editModeBtn').setAttribute('aria-pressed',String(puzzleEditMode));$('editModeBtn').title=puzzleEditMode?'Exit edit mode':'Play both sides in edit mode';$('editModeBtn').textContent=puzzleEditMode?'✓':'✎';$('flipBtn').setAttribute('aria-pressed',String(flipped));$('board').classList.toggle('is-placeholder',!positionLoaded);const hintEl=$('boardHint');hintEl.classList.toggle('is-wrong',puzzleHintState==='wrong');hintEl.classList.toggle('is-correct',puzzleHintState==='correct');hintEl.classList.toggle('is-solved',puzzleHintState==='solved');hintEl.hidden=(puzzleHintState==='wrong');hintEl.textContent=puzzleHintState==='wrong'?'':puzzleHintState==='correct'?'✓ Right move! Waiting for reply…':puzzleHintState==='solved'?'★ Puzzle solved!':!positionLoaded?'Import a puzzle or load the daily puzzle to begin.':game.isCheckmate()?'Checkmate · Game over.':puzzleEditMode?'Edit mode · Both sides are playable.':selected?'Choose a highlighted square.':game.isCheck()?'King in check.':'Select a piece to see its legal moves.';if(document.querySelector('[data-tab].active')?.dataset.tab==='moves'&&!$('moveGrid'))renderTab('moves');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].afterFen===game.fen()){updateEvalRail(gameReviewResults[cursor].whiteCp,gameReviewResults[cursor].mate,true);}else if(latestLines.has(1)&&activeFen===game.fen()){const l1=latestLines.get(1);updateEvalRail(l1.turn==='w'?l1.cp:-l1.cp,l1.mate===undefined?undefined:(l1.turn==='w'?l1.mate:-l1.mate),true);}if(gameReviewSummary&&!gameReviewRunning)renderReviewTab($('tabContent'));renderArrows();}
 function rememberPosition(){const arr=JSON.parse(localStorage.getItem('chesslabRecent')||'[]');const item={fen:game.fen(),pgn:game.pgn(),label:game.history().slice(-4).join(' ')||'starting position',date:new Date().toISOString()};const filtered=[item,...arr.filter(x=>x.fen!==item.fen)].slice(0,30);localStorage.setItem('chesslabRecent',JSON.stringify(filtered))}
 function promptPromotion(color){
   return new Promise(resolve=>{
@@ -3338,7 +3338,11 @@ if(dailySolveMode&&!puzzleEditMode){
       tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
       toast('Not quite — check the Chess Tutor.');
     }else{
-      toast(usingSolution?'✕ Wrong move — opponent stopped.':'✕ Not the best move — opponent stopped.');
+      const capNote=m.captured?`even though it captures a piece`:`even though it looks active`;
+      const checkNote=m.san.includes('+')?` Despite giving check, it`:` It`;
+      const msg=`**Not quite.** **${m.san}** isn't the winning move here, ${capNote}.${checkNote} lets the opponent stay in the game or escape the tactical threat. Hit **Undo** and look for a more forcing move — or ask me for a hint!`;
+      tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+      toast('Not quite — check the Chess Tutor for why.');
     }
     return;
   }
@@ -3357,6 +3361,9 @@ if(dailySolveMode&&!puzzleEditMode){
         const rv=retryQueue[retryIdx];
         const msg=`**You got it!** **${m.san}** is a **much better move** than **${rv?.san||'the original mistake'}** — it fixes the mistake completely and puts your position right back on track.`;
         tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+      }else if(dailySolveMode?.source==='trainer'||dailySolveMode?.source==='daily'){
+        const msg=`**Puzzle solved!** **${m.san}** clinches it cleanly. Great calculation — you spotted the key tactical idea all the way to the end!`;
+        tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
       }
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
       showSolvedCelebration();
@@ -3364,6 +3371,11 @@ if(dailySolveMode&&!puzzleEditMode){
       puzzleHintState='correct';
       if(dailySolveMode?.source==='opening'){
         coachOpeningMove(m,m.san,true,activeOpeningObj,false);
+      }else if(dailySolveMode?.source==='trainer'||dailySolveMode?.source==='daily'){
+        const praises=['Nice find!','Spot on!','Well played!','Great move!'];
+        const lead=praises[puzzleStep%praises.length];
+        const msg=`**${lead}** **${m.san}** keeps the winning tactic alive. Watch the opponent's reply and finish it off!`;
+        tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
       }
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
       toast('✓ Great move!');
