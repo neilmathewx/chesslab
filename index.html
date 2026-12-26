@@ -2705,9 +2705,20 @@ function renderReviewTab(panel){
     }
   }else if(activeReviewCard===2){
     const countRows=MV_ORDER.map(k=>{
+      if(k==='excellent')return '';
+      if(k==='forced'){
+        const fw=gameReviewSummary.counts.w.forced||0,fb=gameReviewSummary.counts.b.forced||0;
+        if(fw+fb===0)return '';
+      }
       const m=MV_META[k];
-      const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
-      return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0;min-width:22px;padding:0 5px">${m.sym}</span>${m.title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
+      let wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
+      let title=m.title;
+      if(k==='best'){
+        wc+=gameReviewSummary.counts.w.excellent||0;
+        bc+=gameReviewSummary.counts.b.excellent||0;
+        title='Best / Excellent';
+      }
+      return `<div class="review-count-row"><span class="rc-label"><span class="mv-badge ${m.cls}" style="margin:0;min-width:22px;padding:0 5px">${m.sym}</span>${title}</span><span class="rc-num">${wc}</span><span class="rc-num">${bc}</span></div>`;
     }).join('');
     bodyHtml=`<div class="review-counts"><div class="review-count-row" style="background:none;opacity:.75"><span class="rc-label">CATEGORY</span><span class="rc-num">W</span><span class="rc-num">B</span></div>${countRows}</div>`;
   }else{
