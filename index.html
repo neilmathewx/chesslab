@@ -1381,6 +1381,10 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 }
 /* Show emerging woodblock paisleys ONLY on the landing page, never inside the studio */
 body:has(#homeScreen[style*="none"]) .paisley-backdrop{display:none!important}
+/* Pure solid Cocoa backdrop on the landing page (no aurora glow behind the title); drifting gradients run inside the studio */
+.home-screen:before,.home-screen:after,
+body:has(#homeScreen:not([style*="none"])):before,
+body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:none!important}
 @media(prefers-reduced-motion:reduce){
   .paisley-backdrop{animation:none!important;opacity:.10!important;transform:none!important}
 }
