@@ -1285,7 +1285,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 @media(min-width:761px){
   .app .sidebar{padding-top:25px!important}
   .app .sidebar .brand{min-height:40px!important;align-items:center!important}
-  .content,.content.page-view,#page-daily{padding-top:25px!important}
+  .content,.content.page-view,#page-daily{padding-top:25px!important;min-height:0!important}
 }
 @media(min-width:1051px){
   .content,#page-daily{padding:25px 26px 22px!important}
@@ -5001,8 +5001,8 @@ function showPage(name){
     }
     if(isPuzzlesMode){updatePzStatsUI();syncClDropdown('pzDiffDd',pzDiffs);syncClDropdown('pzTopicDd',pzTopics);}
   }
+  document.querySelectorAll('.page-view').forEach(p=>{if(p!==target)p.classList.remove('active','leaving');});
   if(current!==target){
-    if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},150)}
     target.classList.remove('leaving','active');void target.offsetWidth;target.classList.add('active');
   }
   const navKey=isReviewBoardMode?'review':name;
