@@ -892,6 +892,8 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-archive-list::-webkit-scrollbar{width:6px}
 .gr-archive-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
 .list-actions button.instant-btn{border-color:color-mix(in srgb,var(--accent) 65%,transparent);color:var(--accent)}
+.gr-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;margin-top:6px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
+.gr-pager button{padding:5px 10px;font-size:11px;border-radius:8px}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
@@ -3162,23 +3164,38 @@ async function loadGrPlatformGames(platform,username,host){
   const platLabel=platform==='lichess'?'Lichess':'Chess.com';
   const clean=(username||'').trim();
   if(!clean){
-    host.innerHTML=`<div class="empty-state">Enter a ${platLabel} username or link your account to load recent games.</div>`;
+    host.innerHTML=`<div class="empty-state">Link your ${platLabel} username on your chesslab account to view your games.</div>`;
     return;
   }
-  host.innerHTML=`<div class="empty-state">Fetching recent ${platLabel} games for <strong>${escapeHtml(clean)}</strong>…</div>`;
+  host.innerHTML=`<div class="empty-state">Fetching ${platLabel} games for <strong>${escapeHtml(clean)}</strong>…</div>`;
   try{
-    const games=await fetchPlatformGames(platform,clean);
+    const games=await fetchPlatformGames(platform,clean,100);
     if(!games.length){host.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
-    host.innerHTML=games.map((g,i)=>{
-      const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      const isCached=!!getArchivedReview(g.url,null);
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" class="${isCached?'instant-btn':''}" data-gr-idx="${i}">${isCached?'Instant':'Review'}</button></div></div>`;
-    }).join('');
-    host.querySelectorAll('[data-gr-idx]').forEach(b=>b.addEventListener('click',()=>{
-      const g=games[+b.dataset.grIdx];
-      if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
-      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
-    }));
+    const PAGE_SIZE=5;
+    const totalPages=Math.max(1,Math.ceil(games.length/PAGE_SIZE));
+    let page=0;
+    const renderPage=()=>{
+      const slice=games.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+      const rowsHtml=slice.map((g,i)=>{
+        const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+        const isCached=!!getArchivedReview(g.url,null);
+        return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" class="${isCached?'instant-btn':''}" data-gr-idx="${page*PAGE_SIZE+i}">${isCached?'Instant':'Review'}</button></div></div>`;
+      }).join('');
+      const pagerHtml=totalPages>1
+        ?`<div class="gr-pager"><button type="button" class="secondary" data-gr-page="prev" ${page===0?'disabled':''}>← Prev</button><span>${page+1} / ${totalPages} · ${games.length} games</span><button type="button" class="secondary" data-gr-page="next" ${page>=totalPages-1?'disabled':''}>Next →</button></div>`
+        :'';
+      host.innerHTML=rowsHtml+pagerHtml;
+      host.querySelectorAll('[data-gr-idx]').forEach(b=>b.addEventListener('click',()=>{
+        const g=games[+b.dataset.grIdx];
+        if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
+        loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
+      }));
+      const prevBtn=host.querySelector('[data-gr-page="prev"]');
+      const nextBtn=host.querySelector('[data-gr-page="next"]');
+      if(prevBtn)prevBtn.addEventListener('click',()=>{if(page>0){page--;renderPage();}});
+      if(nextBtn)nextBtn.addEventListener('click',()=>{if(page<totalPages-1){page++;renderPage();}});
+    };
+    renderPage();
   }catch(err){
     host.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'Could not load games.')}</div>`;
   }
@@ -4856,11 +4873,12 @@ function ccGameResult(g, user){
   if(['checkmated','resigned','timeout','abandoned','lose'].includes(res))return {label:'LOSS',cls:'loss'};
   return {label:'DRAW',cls:''};
 }
-async function fetchPlatformGames(platform, username){
+async function fetchPlatformGames(platform, username, limit=12){
   const user=String(username||'').trim();
   if(!user)return [];
+  const cap=Math.max(1,Math.min(500,parseInt(limit,10)||12));
   if(platform==='lichess'){
-    const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=12&pgnInJson=true&opening=false`,{headers:{Accept:'application/x-ndjson'}});
+    const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${cap}&pgnInJson=true&opening=false`,{headers:{Accept:'application/x-ndjson'}});
     if(!r.ok)throw Error('Could not fetch Lichess games for that username.');
     const text=(await r.text()).trim();
     if(!text)return [];
@@ -4891,22 +4909,29 @@ async function fetchPlatformGames(platform, username){
   const aData=await aRes.json();
   const archives=aData.archives||[];
   if(!archives.length)return [];
-  const gRes=await fetch(archives[archives.length-1]);
-  const gData=gRes.ok?await gRes.json():{games:[]};
-  return (gData.games||[]).slice().reverse().slice(0,12).map(g=>{
-    const r=ccGameResult(g,user);
-    const isBlack=(g.black?.username||'').toLowerCase()===user.toLowerCase();
-    return {
-      white:g.white?.username||'?',black:g.black?.username||'?',
-      whiteRating:g.white?.rating??null,
-      blackRating:g.black?.rating??null,
-      speed:g.time_class||'chess',
-      endTime:g.end_time?g.end_time*1000:0,
-      resLabel:r.label,resCls:r.cls,pgn:g.pgn||'',
-      url:g.url||'',
-      userColor:isBlack?'b':'w'
-    };
-  });
+  const collected=[];
+  for(let i=archives.length-1;i>=0&&collected.length<cap;i--){
+    const gRes=await fetch(archives[i]);
+    if(!gRes.ok)continue;
+    const gData=await gRes.json();
+    const list=(gData.games||[]).slice().reverse();
+    for(const g of list){
+      if(collected.length>=cap)break;
+      const r=ccGameResult(g,user);
+      const isBlack=(g.black?.username||'').toLowerCase()===user.toLowerCase();
+      collected.push({
+        white:g.white?.username||'?',black:g.black?.username||'?',
+        whiteRating:g.white?.rating??null,
+        blackRating:g.black?.rating??null,
+        speed:g.time_class||'chess',
+        endTime:g.end_time?g.end_time*1000:0,
+        resLabel:r.label,resCls:r.cls,pgn:g.pgn||'',
+        url:g.url||'',
+        userColor:isBlack?'b':'w'
+      });
+    }
+  }
+  return collected;
 }
 async function loadLinkedPlatform(platform, username){
   const user=String(username||'').trim();
