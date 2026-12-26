@@ -1508,12 +1508,10 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
       <div id="clLinkFields" class="gr-form" style="margin-top:4px">
         <label for="clDisplayNameInput">DISPLAY NAME (OPTIONAL)</label>
         <input id="clDisplayNameInput" placeholder="e.g. Neil" autocomplete="name">
-        <label>LINK CHESS PLATFORM</label>
-        <div class="platform-switch" id="clSignupPlatform">
-          <button type="button" class="platform-btn active" data-signup-plat="chesscom">Chess.com</button>
-          <button type="button" class="platform-btn" data-signup-plat="lichess">Lichess</button>
-        </div>
-        <input id="clLinkedUserInput" placeholder="your chess.com or lichess username" autocomplete="off">
+        <label for="clSignupChesscomInput">CHESS.COM USERNAME (OPTIONAL)</label>
+        <input id="clSignupChesscomInput" placeholder="Your Chess.com username" autocomplete="off">
+        <label for="clSignupLichessInput" style="margin-top:4px">LICHESS USERNAME (OPTIONAL)</label>
+        <input id="clSignupLichessInput" placeholder="Your Lichess username" autocomplete="off">
       </div>
       <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn" hidden>Forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">Create account</button></div>
     </form>
@@ -5312,19 +5310,28 @@ if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
   try{
     if(clAuthMode==='signup'){
       const displayName=($('clDisplayNameInput').value||'').trim()||email.split('@')[0];
-      const linkedUsername=($('clLinkedUserInput').value||'').trim();
+      const ccUser=($('clSignupChesscomInput')?.value||'').trim();
+      const liUser=($('clSignupLichessInput')?.value||'').trim();
+      const primaryPlat=ccUser?'chesscom':(liUser?'lichess':'chesscom');
+      const primaryUser=ccUser||liUser;
       const {data,error}=await sb.auth.signUp({
         email,
         password:pw,
         options:{
           emailRedirectTo:window.location.origin+'/#chesscom',
-          data:{full_name:displayName,linked_platform:clSignupPlat,linked_username:linkedUsername}
+          data:{
+            full_name:displayName,
+            linked_platform:primaryPlat,
+            linked_username:primaryUser,
+            linked_chesscom:ccUser,
+            linked_lichess:liUser
+          }
         }
       });
       if(error)throw error;
-      if(data?.user&&linkedUsername){
+      if(data?.user&&primaryUser){
         const links=getClLinks();
-        links[`sb:${data.user.id}`]={linkedPlatform:clSignupPlat,linkedUsername};
+        links[`sb:${data.user.id}`]={linkedPlatform:primaryPlat,linkedUsername:primaryUser,chesscom:ccUser,lichess:liUser};
         saveClLinks(links);
       }
       if(data?.session?.user){
