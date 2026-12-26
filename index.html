@@ -995,6 +995,8 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .google-auth-btn:hover{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 14%,var(--pale));transform:translateY(-1px)}
 .auth-divider{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:var(--line)}
+.forgot-link{border:0;background:transparent;color:var(--muted);font:600 11px 'Manrope',sans-serif;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px;transition:color .16s ease}
+.forgot-link:hover{color:var(--navy)}
 </style>
 </head>
 <body>
@@ -1046,11 +1048,13 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
     <div class="auth-divider"><span>or use a chesslab account</span></div>
     <div class="acc-mode-tabs"><button type="button" class="acc-mode-tab active" data-auth-mode="signin">sign in</button><button type="button" class="acc-mode-tab" data-auth-mode="signup">create account</button></div>
     <form id="clAuthForm" class="gr-form">
-      <label for="clUserInput">CHESSLAB USERNAME</label>
-      <input id="clUserInput" placeholder="e.g. neil" autocomplete="username" required>
+      <label for="clEmailInput">EMAIL ADDRESS</label>
+      <input id="clEmailInput" type="email" placeholder="you@example.com" autocomplete="email" required>
       <label for="clPassInput">PASSWORD</label>
-      <input id="clPassInput" type="password" placeholder="your chesslab password" autocomplete="current-password" required>
+      <input id="clPassInput" type="password" placeholder="minimum 6 characters" autocomplete="current-password" minlength="6" required>
       <div id="clLinkFields" class="gr-form" style="margin-top:4px" hidden>
+        <label for="clDisplayNameInput">DISPLAY NAME (OPTIONAL)</label>
+        <input id="clDisplayNameInput" placeholder="e.g. Neil" autocomplete="name">
         <label>LINK CHESS PLATFORM</label>
         <div class="platform-switch" id="clSignupPlatform">
           <button type="button" class="platform-btn active" data-signup-plat="chesscom">chess.com</button>
@@ -1058,9 +1062,14 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
         </div>
         <input id="clLinkedUserInput" placeholder="your chess.com or lichess username" autocomplete="off">
       </div>
-      <div class="gr-actions" style="justify-content:flex-start;margin-top:6px"><button class="primary" type="submit" id="clAuthSubmit">sign in</button></div>
+      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:6px"><button type="button" class="forgot-link" id="clForgotBtn">forgot password?</button><button class="primary" type="submit" id="clAuthSubmit">sign in</button></div>
     </form>
-    <small class="cc-note">Your chesslab password is stored locally (SHA-256 hashed) — never enter your Chess.com or Lichess password.</small>
+    <form id="clResetForm" class="gr-form" hidden>
+      <label for="clNewPassInput">SET A NEW PASSWORD</label>
+      <input id="clNewPassInput" type="password" placeholder="new password (min 6 chars)" autocomplete="new-password" minlength="6" required>
+      <div class="gr-actions" style="justify-content:flex-end;margin-top:6px"><button class="primary" type="submit" id="clResetSubmit">update password</button></div>
+    </form>
+    <small class="cc-note">Your chesslab account uses Supabase Auth — never enter your Chess.com or Lichess password.</small>
   </section>
   <section class="card cc-connect" id="clAccountBar" hidden>
     <div class="cc-profile" style="padding:0;box-shadow:none;border:0;background:transparent">
@@ -2676,24 +2685,29 @@ function showPage(name){
   if(name==='saved')renderSavedList('savedList','chesslabSaved');
 }
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
-// Local chesslab accounts (SHA-256 salted password hashes) mapped to Chess.com OR Lichess username.
-// Logging out immediately clears the active session and disconnects the linked chess platform profile.
+// Clear legacy local-only password accounts so all users use real email-based Supabase Auth
+localStorage.removeItem('chesslabAccounts');
+if(localStorage.getItem('chesslabSessionUser')&&!localStorage.getItem('chesslabSessionUser').startsWith('sb:')){
+  localStorage.removeItem('chesslabSessionUser');
+}
 let clAuthMode='signin', clSignupPlat='chesscom', activePlatform='chesscom';
 let ccGamesCache=[], ccLoadedKey='';
-function getClAccounts(){try{return JSON.parse(localStorage.getItem('chesslabAccounts')||'{}');}catch{return {};}}
-function saveClAccounts(map){localStorage.setItem('chesslabAccounts',JSON.stringify(map));}
+function getClLinks(){try{return JSON.parse(localStorage.getItem('chesslabLinks')||'{}');}catch{return {};}}
+function saveClLinks(map){localStorage.setItem('chesslabLinks',JSON.stringify(map));}
+let currentSbUser=null;
 function getClSession(){
-  try{
-    const cur=localStorage.getItem('chesslabSessionUser');
-    if(!cur)return null;
-    const acc=getClAccounts()[cur];
-    return acc?{username:cur,...acc}:null;
-  }catch{return null;}
-}
-async function hashPassword(pw, salt){
-  const data=new TextEncoder().encode(`${salt}:${pw}`);
-  const buf=await crypto.subtle.digest('SHA-256',data);
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(!currentSbUser||!currentSbUser.email)return null;
+  const key=`sb:${currentSbUser.id}`;
+  const links=getClLinks()[key]||{};
+  const meta=currentSbUser.user_metadata||{};
+  return {
+    id:currentSbUser.id,
+    username:currentSbUser.email,
+    displayName:meta.full_name||meta.display_name||currentSbUser.email.split('@')[0],
+    email:currentSbUser.email,
+    linkedPlatform:links.linkedPlatform||meta.linked_platform||'chesscom',
+    linkedUsername:links.linkedUsername||meta.linked_username||''
+  };
 }
 function ccGameResult(g, user){
   const u=user.toLowerCase();
@@ -2783,9 +2797,10 @@ async function loadLinkedPlatform(platform, username){
     }
     const session=getClSession();
     if(session){
-      const map=getClAccounts();
-      map[session.username]={...map[session.username],linkedPlatform:platform,linkedUsername:user};
-      saveClAccounts(map);
+      const links=getClLinks();
+      links[`sb:${session.id}`]={linkedPlatform:platform,linkedUsername:user};
+      saveClLinks(links);
+      sb.auth.updateUser({data:{linked_platform:platform,linked_username:user}}).catch(()=>{});
       $('clSignedInMeta').textContent=`linked: ${platform==='lichess'?'Lichess':'Chess.com'} · ${user}`;
     }
     ccLoadedKey=`${platform}:${user.toLowerCase()}`;
@@ -2837,6 +2852,7 @@ document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('cli
   clAuthMode=b.dataset.authMode;
   document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===b));
   $('clLinkFields').hidden=clAuthMode!=='signup';
+  $('clForgotBtn').hidden=clAuthMode==='signup';
   $('clAuthSubmit').textContent=clAuthMode==='signup'?'create account':'sign in';
 }));
 document.querySelectorAll('[data-signup-plat]').forEach(b=>b.addEventListener('click',()=>{
@@ -2854,37 +2870,93 @@ document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b
     ccLoadedKey='';
   }
 }));
+const clForgotBtn=$('clForgotBtn');
+if(clForgotBtn)clForgotBtn.addEventListener('click',async()=>{
+  const email=($('clEmailInput').value||'').trim().toLowerCase();
+  if(!email){toast('enter your email address first, then click forgot password');$('clEmailInput').focus();return;}
+  clForgotBtn.disabled=true;
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/#chesscom'});
+    if(error)throw error;
+    toast('password reset link sent — check your email inbox!');
+  }catch(err){
+    toast(err?.message||'could not send reset email');
+  }finally{
+    clForgotBtn.disabled=false;
+  }
+});
+const clResetForm=$('clResetForm');
+if(clResetForm)clResetForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const newPw=$('clNewPassInput').value||'';
+  if(newPw.length<6){toast('password must be at least 6 characters');return;}
+  const btn=$('clResetSubmit');
+  btn.disabled=true;
+  try{
+    const {error}=await sb.auth.updateUser({password:newPw});
+    if(error)throw error;
+    $('clNewPassInput').value='';
+    clResetForm.hidden=true;
+    $('clAuthForm').hidden=false;
+    toast('password updated! you are now signed in.');
+    initChesscomView();
+  }catch(err){
+    toast(err?.message||'could not update password');
+  }finally{
+    btn.disabled=false;
+  }
+});
 const clAuthForm=$('clAuthForm');
 if(clAuthForm)clAuthForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const uname=($('clUserInput').value||'').trim().toLowerCase();
+  const email=($('clEmailInput').value||'').trim().toLowerCase();
   const pw=$('clPassInput').value||'';
-  if(!uname||!pw){toast('enter username and password');return;}
-  const map=getClAccounts();
-  if(clAuthMode==='signup'){
-    if(map[uname]){toast('that username already exists — try signing in');return;}
-    const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
-    const hash=await hashPassword(pw,salt);
-    const linkedUsername=($('clLinkedUserInput').value||'').trim();
-    map[uname]={salt,hash,linkedPlatform:clSignupPlat,linkedUsername,createdAt:new Date().toISOString()};
-    saveClAccounts(map);
-    localStorage.setItem('chesslabSessionUser',uname);
-    toast('account created · signed in!');
-  }else{
-    const rec=map[uname];
-    if(!rec){toast('account not found — create one first');return;}
-    const hash=await hashPassword(pw,rec.salt);
-    if(hash!==rec.hash){toast('incorrect password');return;}
-    localStorage.setItem('chesslabSessionUser',uname);
-    toast(`welcome back, ${uname}!`);
+  if(!email||!pw){toast('enter email and password');return;}
+  const btn=$('clAuthSubmit');
+  btn.disabled=true;
+  try{
+    if(clAuthMode==='signup'){
+      const displayName=($('clDisplayNameInput').value||'').trim()||email.split('@')[0];
+      const linkedUsername=($('clLinkedUserInput').value||'').trim();
+      const {data,error}=await sb.auth.signUp({
+        email,
+        password:pw,
+        options:{
+          emailRedirectTo:window.location.origin+'/#chesscom',
+          data:{full_name:displayName,linked_platform:clSignupPlat,linked_username:linkedUsername}
+        }
+      });
+      if(error)throw error;
+      if(data?.user&&linkedUsername){
+        const links=getClLinks();
+        links[`sb:${data.user.id}`]={linkedPlatform:clSignupPlat,linkedUsername};
+        saveClLinks(links);
+      }
+      if(data?.session?.user){
+        syncSupabaseUser(data.session.user);
+        toast('account created · signed in!');
+      }else{
+        toast('account created — check your email to confirm, then sign in!');
+      }
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+      if(error)throw error;
+      if(data?.user){
+        syncSupabaseUser(data.user);
+        toast(`welcome back, ${data.user.user_metadata?.full_name||email}!`);
+      }
+    }
+    $('clPassInput').value='';
+  }catch(err){
+    toast(err?.message||'authentication failed');
+  }finally{
+    btn.disabled=false;
   }
-  $('clPassInput').value='';
-  ccLoadedKey='';
-  initChesscomView();
 });
 const clLogoutBtn=$('clLogoutBtn');
 if(clLogoutBtn)clLogoutBtn.addEventListener('click',async()=>{
   try{await sb.auth.signOut();}catch{}
+  currentSbUser=null;
   localStorage.removeItem('chesslabSessionUser');
   localStorage.removeItem('chesslabChesscomUser');
   ccLoadedKey='';ccGamesCache=[];
@@ -2907,33 +2979,30 @@ if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
     googleSignInBtn.disabled=false;
   }
 });
-// Automatically sync Supabase Google OAuth session into chesslab account state
 function syncSupabaseUser(user){
   if(!user||!user.email)return;
-  const key=`google:${user.email.toLowerCase()}`;
-  const map=getClAccounts();
-  if(!map[key]){
-    map[key]={
-      provider:'google',
-      displayName:user.user_metadata?.full_name||user.email.split('@')[0],
-      email:user.email,
-      avatar:user.user_metadata?.avatar_url||'',
-      linkedPlatform:'chesscom',
-      linkedUsername:'',
-      createdAt:new Date().toISOString()
-    };
-    saveClAccounts(map);
-  }
-  localStorage.setItem('chesslabSessionUser',key);
+  currentSbUser=user;
+  localStorage.setItem('chesslabSessionUser',`sb:${user.id}`);
   initChesscomView();
 }
 sb.auth.getSession().then(({data})=>{
   if(data?.session?.user)syncSupabaseUser(data.session.user);
 }).catch(()=>{});
 sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_IN'&&session?.user){
+  if(event==='PASSWORD_RECOVERY'){
+    showPage('chesscom');
+    $('clAuthCard').hidden=false;
+    $('clAccountBar').hidden=true;
+    $('clAuthForm').hidden=true;
+    $('clResetForm').hidden=false;
+    toast('enter your new password below');
+    return;
+  }
+  if((event==='SIGNED_IN'||event==='USER_UPDATED')&&session?.user){
     syncSupabaseUser(session.user);
-    toast(`signed in with Google as ${session.user.user_metadata?.full_name||session.user.email}`);
+  }else if(event==='SIGNED_OUT'){
+    currentSbUser=null;
+    initChesscomView();
   }
 });
 const ccForm=$('chesscomForm');
