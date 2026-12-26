@@ -890,6 +890,7 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-link-card .gr-inline-form{margin-top:8px}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
+#page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
 .gr-card{padding:22px;display:grid;gap:14px}
 .gr-card h2{margin:0;font:400 24px 'Exposure',Georgia,serif;color:var(--ink)}
 .gr-account-list{display:grid;gap:0;max-height:460px;overflow-y:auto}
@@ -1309,7 +1310,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="#notes" data-page="notes" data-label="Study Notes"><span class="navicon">▤</span><span>Study Notes</span></a></nav></div>
 </aside>
 <main class="main">
-<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
+<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="secondary" id="returnToReviewBtn" type="button" hidden>← Return to game review</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
 <div class="workspace">
 <section class="card boardcard"><div class="boardtop"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">Black</b><small id="topPlayerRole">Opponent</small></div></div><span class="turntag" id="turnTag">WHITE TO MOVE</span></div>
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
@@ -2146,7 +2147,12 @@ function estimateEloFromAccuracy(acc, opts={}){
   }
   return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
 }
-let activeReviewCard=0, activeReviewSession=false, reviewRunId=0;
+let activeReviewCard=0, activeReviewSession=false, reviewRunId=0, savedReviewReturn=null, suppressReviewReset=false;
+function syncReturnToReviewBtn(){
+  const b=$('returnToReviewBtn');
+  if(!b)return;
+  b.hidden=!(savedReviewReturn&&activeReviewSession&&gameReviewSummary&&gameReviewResults);
+}
 function exitReviewSessionAndReset(){
   reviewRunId++;
   stopBestPreview(false);
@@ -2155,7 +2161,10 @@ function exitReviewSessionAndReset(){
   gameReviewResults=null;
   gameReviewSummary=null;
   activeReviewSession=false;
+  savedReviewReturn=null;
+  suppressReviewReset=false;
   activeReviewCard=0;
+  syncReturnToReviewBtn();
   game=new Chess();
   history=[game.fen()];
   sanHistory=[];
@@ -2185,6 +2194,29 @@ function exitReviewSessionAndReset(){
 }
 const backToReviewListBtn=$('backToReviewListBtn');
 if(backToReviewListBtn)backToReviewListBtn.addEventListener('click',()=>{exitReviewSessionAndReset();showPage('review');});
+const returnToReviewBtn=$('returnToReviewBtn');
+if(returnToReviewBtn)returnToReviewBtn.addEventListener('click',()=>{
+  if(!savedReviewReturn||!gameReviewResults||!gameReviewSummary)return;
+  const snap=savedReviewReturn;
+  savedReviewReturn=null;
+  suppressReviewReset=false;
+  stopBestPreview(false);
+  stopReviewAutoPlay();
+  cursor=Math.max(0,Math.min(history.length-1,snap.cursor));
+  game=new Chess(history[cursor]);
+  const rv=gameReviewResults[cursor];
+  lastMove=rv&&rv.from?[rv.from,rv.to]:null;
+  flipped=!!snap.flipped;
+  activeReviewCard=snap.activeReviewCard??1;
+  syncReturnToReviewBtn();
+  showPage('review-board');
+  document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rcard,10)===activeReviewCard));
+  clearAnnotations();
+  syncReviewEvalVisibility();
+  render(rv?.from?{from:rv.from,to:rv.to}:null);
+  renderReviewTab($('tabContent'));
+  analysePosition();
+});
 function syncReviewEvalVisibility(){
   const card=document.querySelector('.card.analysis');
   if(!card)return;
@@ -2925,7 +2957,12 @@ function renderReviewTab(panel){
   const askBtn=$('askReviewTutorBtn');
   if(askBtn&&curRev){
     askBtn.addEventListener('click',()=>{
+      stopBestPreview(false);
+      stopReviewAutoPlay();
+      savedReviewReturn={cursor:activeRevPly,activeReviewCard,flipped};
+      suppressReviewReset=true;
       showPage('tutor');
+      syncReturnToReviewBtn();
       sendTutorMessage(`Why was ${curRev.san} rated ${MV_META[curRev.label].title}? Explain the main idea without giving away unnecessary notation.`);
     });
   }
@@ -4579,7 +4616,11 @@ function showPage(name){
   const isReviewBoardMode=(name==='review-board');
   // Exiting an active game review to Chess Tutor (or back to the Game Review picker) resets board & AI chat cleanly
   if(activeReviewSession&&!isReviewBoardMode&&(isTutorMode||name==='review')){
-    exitReviewSessionAndReset();
+    if(isTutorMode&&suppressReviewReset){
+      suppressReviewReset=false;
+    }else{
+      exitReviewSessionAndReset();
+    }
   }
   const viewKey=(isTutorMode||isPuzzlesMode||isReviewBoardMode)?'analysis':name;
   const target=$(`page-${viewKey}`);
@@ -4621,6 +4662,7 @@ function showPage(name){
   if(name==='chesscom')initChesscomView();
   if(name==='notes'){renderNotes();syncNotesFromCloud();}
   if(name==='saved'){renderSavedList('savedList','chesslabSaved');syncSavedPositionsFromCloud();}
+  syncReturnToReviewBtn();
 }
 document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.page)}));
 // Clear legacy local-only password accounts so all users use real email-based Supabase Auth
