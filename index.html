@@ -1161,6 +1161,19 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 .op-moves{font:500 10.5px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .op-actions{display:flex;gap:7px;margin-top:2px}
 .op-actions button{flex:1 1 0;padding:7px 10px!important;font-size:11px!important;border-radius:8px!important}
+
+/* Subtle Cocoa & Caramel Puzzle Solved Celebration */
+#confettiCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
+.solved-pop{position:fixed;inset:0;display:grid;place-items:center;z-index:121;pointer-events:none;opacity:0;transition:opacity .26s ease}
+.solved-pop.show{opacity:1;pointer-events:auto}
+.solved-pop-backdrop{position:absolute;inset:0;background:rgba(20,14,11,.36);backdrop-filter:blur(2px)}
+.solved-pop-card{position:relative;background:linear-gradient(155deg,#352721 0%,#261C17 100%);border:1px solid rgba(230,195,154,.36);border-radius:20px;padding:28px 34px;text-align:center;display:grid;gap:10px;justify-items:center;min-width:270px;max-width:340px;box-shadow:0 24px 60px rgba(12,7,4,.55);transform:translateY(14px) scale(.94);transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.solved-pop.show .solved-pop-card{transform:translateY(0) scale(1)}
+.solved-star{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(230,195,154,.28),rgba(198,154,97,.08));border:1px solid rgba(230,195,154,.4);color:#E6C39A;font-size:20px}
+.solved-pop-card h3{margin:0;font:400 26px 'Exposure',Georgia,serif;color:#F2EAE0;letter-spacing:-.02em}
+.solved-pop-card p{margin:0;font:600 10.5px 'JetBrains Mono',monospace;color:#C69A61;letter-spacing:.08em;text-transform:uppercase}
+.solved-pop-actions{display:flex;gap:10px;margin-top:8px}
+.solved-pop-actions button{padding:9px 16px!important;border-radius:10px!important;font-size:12px!important}
 </style>
 </head>
 <body class="dark-mode">
@@ -1363,6 +1376,19 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 <section class="content page-view" id="page-notes" data-view="notes"><div class="pagehead"><div><div class="eyebrow">PERSONAL CHESS JOURNAL</div><h1>study notes</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="importbtn" id="newNote">＋ new entry</button></div></div><div class="notes-layout"><section class="card note-editor"><label for="noteTitle">ENTRY TITLE</label><input id="noteTitle" placeholder="e.g. understanding rook endgames"><label for="noteBody">YOUR OBSERVATIONS</label><textarea id="noteBody" placeholder="what did you notice? what will you remember?"></textarea><div class="note-editor-foot"><span id="noteStatus">saved locally</span><button class="primary" id="saveNote">save entry</button></div></section><section class="notes-history"><div class="notes-history-head"><h2>previous entries</h2><span id="noteEntryCount">0 entries</span></div><section class="notes-log" id="notesLog"></section></section></div></section>
 </main></div>
 <div class="modalback" id="modal"><div class="modal"><div class="eyebrow">BRING A POSITION INTO THE STUDIO</div><h2>import a puzzle</h2><p>Paste a <strong>Chess.com</strong> or <strong>Lichess</strong> puzzle link, or enter a FEN (with optional solution PGN). The solution is stored internally for the AI tutor and stays hidden unless you ask for it.</p><input id="sourceUrlInput" placeholder="Chess.com or Lichess puzzle link (optional)" autocomplete="off"><input id="fenInput" placeholder="paste position FEN here" autocomplete="off"><input id="pgnInput" placeholder="optional solution PGN (kept secret for tutor hints)" autocomplete="off"><div class="modalactions"><button class="secondary" id="cancelImport">cancel</button><button class="primary" id="loadPosition">load position</button></div></div></div><div class="promo-back" id="promoModal" hidden><div class="promo-card" role="dialog" aria-label="Choose promotion piece"><span class="eyebrow">PROMOTE PAWN</span><div class="promo-grid" id="promoGrid"></div></div></div><nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#analysis" data-page="analysis"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="3.8" y="3.8" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="12" y="12" width="8.2" height="8.2" rx="1" fill="currentColor" fill-opacity=".3" stroke="none"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span><span>studio</span></a><a href="#tutor" data-page="tutor"><span class="navicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>tutor</span></a><a href="#daily" data-page="daily"><span class="navicon">◷</span><span>daily</span></a><a href="#review" data-page="review"><span class="navicon">✦</span><span>review</span></a><a href="#chesscom" data-page="chesscom"><span class="navicon">♟</span><span>account</span></a><a href="#notes" data-page="notes"><span class="navicon">▤</span><span>notes</span></a></nav><div class="toast" id="toast"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="solved-pop" id="solvedPop" role="dialog" aria-live="polite" aria-hidden="true">
+  <div class="solved-pop-backdrop" id="solvedBackdrop"></div>
+  <div class="solved-pop-card">
+    <div class="solved-star">★</div>
+    <h3>Puzzle Solved</h3>
+    <p id="solvedStreakLabel">Great calculation</p>
+    <div class="solved-pop-actions">
+      <button type="button" class="secondary" id="solvedStayBtn">Stay here</button>
+      <button type="button" class="primary" id="solvedNextBtn">Next puzzle →</button>
+    </div>
+  </div>
+</div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -2644,7 +2670,7 @@ if(dailySolveMode&&!puzzleEditMode){
       puzzleHintState='solved';
       if(dailySolveMode?.source==='trainer'){const st=getPzStats();st.solved=(st.solved||0)+1;st.streak=(st.streak||0)+1;savePzStats(st);}
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
-      toast('★ puzzle solved! click → for the next one.');
+      showSolvedCelebration();
     }else{
       puzzleHintState='correct';
       render({from:m.from,to:m.to});rememberPosition();analysePosition();
@@ -2966,6 +2992,87 @@ document.querySelectorAll('[data-op-style]').forEach(b=>b.addEventListener('clic
   document.querySelectorAll('[data-op-style]').forEach(x=>x.classList.toggle('active',x===b));
   renderOpeningsGrid();
 }));
+
+function launchConfettiBurst(){
+  const canvas=$('confettiCanvas');
+  if(!canvas||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=window.innerWidth,H=window.innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const palette=['#F2EAE0','#E6C39A','#C69A61','#B68A69','#8DA388'];
+  const pieces=Array.from({length:64},()=>{
+    const ang=-Math.PI/2+(Math.random()-0.5)*Math.PI*1.15;
+    const spd=5+Math.random()*9.5;
+    return {
+      x:W/2+(Math.random()-0.5)*40,
+      y:H/2+(Math.random()-0.5)*20,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-2.5,
+      w:5+Math.random()*5,
+      h:3+Math.random()*3.5,
+      rot:Math.random()*Math.PI*2,
+      vr:(Math.random()-0.5)*0.22,
+      col:palette[Math.floor(Math.random()*palette.length)],
+      alpha:1
+    };
+  });
+  let frame=0;
+  const step=()=>{
+    frame++;
+    ctx.clearRect(0,0,W,H);
+    let alive=0;
+    for(const p of pieces){
+      p.vy+=0.26;
+      p.vx*=0.985;
+      p.x+=p.vx;p.y+=p.vy;
+      p.rot+=p.vr;
+      if(frame>42)p.alpha-=0.022;
+      if(p.alpha<=0.01)continue;
+      alive++;
+      ctx.save();
+      ctx.globalAlpha=Math.max(0,p.alpha);
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle=p.col;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    }
+    if(alive>0&&frame<130)requestAnimationFrame(step);
+    else ctx.clearRect(0,0,W,H);
+  };
+  requestAnimationFrame(step);
+}
+function hideSolvedCelebration(){
+  const pop=$('solvedPop');
+  if(!pop)return;
+  pop.classList.remove('show');
+  pop.setAttribute('aria-hidden','true');
+}
+function showSolvedCelebration(){
+  launchConfettiBurst();
+  try{if(soundsEnabled){const ctx=getSfxContext();if(ctx)softChime(ctx,ctx.currentTime,523.25,0.08,0.35);}}catch{}
+  const pop=$('solvedPop');
+  if(!pop)return;
+  const st=getPzStats();
+  if($('solvedStreakLabel')){
+    $('solvedStreakLabel').textContent=dailySolveMode?.source==='trainer'
+      ?`Streak · ${st.streak||1}  ·  Solved · ${st.solved||1}`
+      :'Great calculation';
+  }
+  const nb=$('solvedNextBtn');
+  if(nb)nb.hidden=!(dailySolveMode?.source==='trainer'||activeBannerMode==='retry');
+  pop.classList.add('show');
+  pop.setAttribute('aria-hidden','false');
+}
+if($('solvedStayBtn'))$('solvedStayBtn').addEventListener('click',hideSolvedCelebration);
+if($('solvedBackdrop'))$('solvedBackdrop').addEventListener('click',hideSolvedCelebration);
+if($('solvedNextBtn'))$('solvedNextBtn').addEventListener('click',()=>{
+  hideSolvedCelebration();
+  if(activeBannerMode==='trainer')nextTrainerPuzzle();
+  else loadRetryMistakeAt(retryIdx+1);
+});
 
 const rPrev=$('retryPrevBtn'),rNext=$('retryNextBtn'),rHint=$('retryHintBtn'),rExit=$('retryExitBtn');
 if(rPrev)rPrev.addEventListener('click',()=>activeBannerMode==='trainer'?prevTrainerPuzzle():loadRetryMistakeAt(retryIdx-1));
