@@ -1019,6 +1019,18 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .elo-worm-wrap svg{cursor:pointer}
 .worm-cursor{stroke:rgba(242,234,224,.45);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:none}
 .worm-hint{text-align:center;font:500 9.5px 'JetBrains Mono',monospace;color:var(--muted);opacity:.78}
+
+/* Wave 2: Retry Mistakes Banner, Multi-PV Toggle, Share Card Actions */
+.review-card-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.review-card-actions button{flex:1 1 0;min-width:120px;padding:8px 10px!important;font-size:11px!important;border-radius:9px!important;justify-content:center}
+.mpv-toggle{display:inline-flex;align-items:center;background:var(--pale);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;margin-left:8px}
+.mpv-toggle button{border:0;background:transparent;color:var(--muted);font:700 9.5px 'JetBrains Mono',monospace;padding:3px 7px;border-radius:6px;cursor:pointer;transition:background-color .14s ease,color .14s ease}
+.mpv-toggle button.active{background:var(--navy);color:var(--bg)}
+.retry-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;margin:10px 0 2px;border-radius:10px;background:color-mix(in srgb,var(--navy) 14%,var(--pale));border:1px solid color-mix(in srgb,var(--navy) 40%,var(--line));font:600 11px 'Manrope',sans-serif;color:var(--ink)}
+.retry-banner .retry-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.retry-banner .retry-meta small{font:600 9.5px 'JetBrains Mono',monospace;color:var(--navy);letter-spacing:.03em;text-transform:uppercase}
+.retry-banner .retry-btns{display:flex;gap:6px;flex:0 0 auto}
+.retry-banner .retry-btns button{padding:5px 8px!important;font-size:10px!important;border-radius:7px!important}
 </style>
 </head>
 <body>
@@ -1047,8 +1059,9 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 <section class="card boardcard"><div class="boardtop"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">black</b><small id="topPlayerRole">opponent</small></div></div><span class="turntag" id="turnTag">WHITE TO MOVE</span></div>
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
 <div class="boardtop" style="margin:15px 0 0"><div class="player"><div class="playerdot" id="botPlayerDot">♔</div><div><b id="botPlayerName">white</b><small id="botPlayerRole">you</small></div></div><span class="turntag" id="moveCount">MOVE 1</span></div>
+<div class="retry-banner" id="retryBanner" hidden><div class="retry-meta"><small id="retryLabel">MISTAKE 1 / 1</small><span id="retryDesc">find a better move</span></div><div class="retry-btns"><button type="button" class="secondary" id="retryPrevBtn">←</button><button type="button" class="secondary" id="retryNextBtn">→</button><button type="button" class="secondary" id="retryHintBtn">hint</button><button type="button" class="secondary" id="retryExitBtn">exit</button></div></div>
 <div class="boardcontrols"><div class="controlgroup"><button class="iconbtn" id="backBtn" title="Undo move">↶</button><button class="iconbtn" id="forwardBtn" title="Redo move">↷</button><button class="iconbtn edit-mode-btn" id="editModeBtn" title="Play both sides in edit mode" aria-pressed="false" hidden>✎</button><button class="iconbtn" id="flipBtn" title="Flip board" aria-pressed="false">⇅</button><button class="iconbtn" id="copyFenBtn" title="Copy current FEN" aria-label="Copy current FEN">⧉</button><button class="iconbtn" id="copyPgnBtn" title="Copy game PGN" aria-label="Copy game PGN">⎙</button><button class="iconbtn" id="resetBtn" title="Restart puzzle">⟲</button><button class="iconbtn" id="clearBoardBtn" title="Reset to starting board" aria-label="Reset to starting board">✕</button><button class="iconbtn" id="savePositionBtn" title="Save position">☆</button><button class="iconbtn" id="loadDailyQuickBtn" title="Load today's daily puzzle" aria-label="Load today's daily puzzle">◷</button></div><span class="boardhint" id="boardHint" aria-live="polite">select a piece to see its legal moves</span></div></section>
-<div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>position analysis</h2><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">the position is approximately equal</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
+<div class="rightcol"><section class="card analysis"><div class="sectionhead"><h2>position analysis</h2><div style="display:flex;align-items:center"><div class="engine"><span class="pulse" id="enginePulse"></span> <span id="engineStatus">STOCKFISH · CONNECTING</span></div><div class="mpv-toggle" id="mpvToggle" title="number of engine lines"><button type="button" data-mpv="1">1L</button><button type="button" class="active" data-mpv="3">3L</button></div></div></div><div class="evalrow"><div><div class="evalnum" id="evalNum">+0.2 <small>cp</small></div><div class="evalnote" id="evalNote">the position is approximately equal</div></div><span class="turntag" id="depthTag">DEPTH —</span></div><div class="evalbar"><span id="evalFill"></span></div><div class="evallegend"><span>BLACK ADVANTAGE</span><span>WHITE ADVANTAGE</span></div>
 <div class="bestmove"><div class="besttop"><strong id="bestMove">1. e4</strong><span class="tag" id="bestTag">ENGINE PICK</span></div><p id="bestText">A central pawn move. White takes space, opens lines for the queen and bishop, and creates options for rapid development.</p></div>
 <div class="tabs" id="reviewCardTabs"><button class="tab active" data-rcard="0">accuracy</button><button class="tab" data-rcard="1">moves</button><button class="tab" data-rcard="2">categories</button><button class="tab" data-rcard="3">elo graph</button></div><div class="review-trigger-row"><div class="review-progress" id="reviewProgress" hidden><div class="review-progress-track"><span id="reviewProgressBar"></span></div><small id="reviewProgressLabel">evaluating…</small></div></div><div class="moves" id="tabContent"><div class="tab-copy"><strong>full game review.</strong><p>open a game from the <strong>game review</strong> page in the sidebar to view accuracy, predicted Elo, move-by-move coaching notes, category counts, and the Elo worm graph.</p></div></div></section>
 <section class="card explain"><h3 id="explainTitle">why this move?</h3><p id="explainText">The centre is the crossroads of the board. A pawn on e4 controls d5 and f5, gives the light-squared bishop a diagonal, and makes it easier to bring the queen and knights into play. <strong>Try a different move</strong> on the board to explore the position.</p><div class="branchlist" id="branches"><button class="branch" data-branch="e4"><span><b>1. e4</b><small>claim space in the centre</small></span><em>balanced</em></button><button class="branch" data-branch="d4"><span><b>1. d4</b><small>another central plan</small></span><em>balanced</em></button></div></section><aside class="card analysis-tutor" aria-label="chess tutor">
@@ -2115,7 +2128,9 @@ function renderReviewTab(panel){
     const bSub=Number.isFinite(playerRatings.b)?`est. Elo ${bElo} · actual ${playerRatings.b}`:`est. Elo ${bElo}`;
     const op=gameReviewSummary.opening||detectOpening(sanHistory);
     const opHtml=op?`<div class="review-opening-chip"><span class="eco-tag">${escapeHtml(op.eco)}</span><span>${escapeHtml(op.name)}</span></div>`:'';
-    bodyHtml=`${opHtml}<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div>`;
+    const mistakeCount=getRetryMistakeList().length;
+    const retryBtnHtml=mistakeCount?`<button type="button" class="primary" id="retryMistakesBtn">↺ retry mistakes (${mistakeCount})</button>`:`<button type="button" class="secondary" disabled>no mistakes to retry</button>`;
+    bodyHtml=`${opHtml}<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div><div class="review-card-actions">${retryBtnHtml}<button type="button" class="secondary" id="shareReviewCardBtn">⤓ share card</button></div>`;
   }else if(activeReviewCard===1){
     const curRev=gameReviewResults[cursor]||gameReviewResults[1];
     if(curRev){
@@ -2144,6 +2159,10 @@ function renderReviewTab(panel){
   const dp=$('deckPrevBtn'),dn=$('deckNextBtn');
   if(dp)dp.addEventListener('click',()=>setActiveReviewCard(activeReviewCard-1));
   if(dn)dn.addEventListener('click',()=>setActiveReviewCard(activeReviewCard+1));
+  const retryStart=$('retryMistakesBtn');
+  if(retryStart)retryStart.addEventListener('click',startRetryMistakes);
+  const shareBtn=$('shareReviewCardBtn');
+  if(shareBtn)shareBtn.addEventListener('click',downloadReviewSummaryCard);
 
   const curRev=gameReviewResults[cursor];
   const revPrev=$('revPrevBtn');
@@ -2396,7 +2415,151 @@ function updateLineDisplay(){const lines=[...latestLines.values()].sort((a,b)=>a
 function playUci(uci,source="opponent"){if(!uci||uci.length<4)return;if(dailySolveMode&&!puzzleEditMode&&game.turn()===dailySolveMode.userColor)return;try{const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4]}:{})});if(!m)return;lastMove=[m.from,m.to];history=history.slice(0,cursor+1);sanHistory=sanHistory.slice(0,cursor);sanHistory.push(m.san);history.push(game.fen());cursor++;selected=null;targets=[];playMoveSound(m,source);render({from:m.from,to:m.to});rememberPosition();analysePosition()}catch{}}
 function startSearch(fen){activeFen=fen;engineBusy=true;latestLines.clear();$('engineStatus').textContent='STOCKFISH · ANALYSING';$('enginePulse').style.background='#d5a45d';$('depthTag').textContent='DEPTH …';engine.postMessage('position fen '+fen);engine.postMessage('go depth 15');}
 function analysePosition(){if(!engineReady||!engine)return;const fen=game.fen();if(engineBusy){pendingFen=fen;engine.postMessage('stop');return}startSearch(fen);}
-function handleEngineMessage(line){if(typeof line!=='string')return;if(line==='uciok'){engine.postMessage('setoption name MultiPV value 3');engine.postMessage('isready');return}if(line==='readyok'){engineReady=true;$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';analysePosition();return}
+let engineMultiPv=3;
+function setEngineMultiPv(n){
+  engineMultiPv=n===1?1:3;
+  document.querySelectorAll('#mpvToggle [data-mpv]').forEach(b=>b.classList.toggle('active',+b.dataset.mpv===engineMultiPv));
+  if(engine&&engineReady){
+    try{
+      if(engineBusy){engine.postMessage('stop');engineBusy=false;}
+      engine.postMessage(`setoption name MultiPV value ${engineMultiPv}`);
+      analysePosition();
+    }catch{}
+  }
+}
+document.querySelectorAll('#mpvToggle [data-mpv]').forEach(b=>b.addEventListener('click',()=>setEngineMultiPv(+b.dataset.mpv)));
+
+let retryQueue=[], retryIdx=0, retryBackup=null;
+function getRetryMistakeList(){
+  if(!gameReviewResults)return [];
+  const severe=gameReviewResults.filter(r=>r&&['blunder','mistake','miss'].includes(r.label)&&r.bestSan);
+  if(severe.length)return severe;
+  return gameReviewResults.filter(r=>r&&r.label==='inaccuracy'&&r.bestSan);
+}
+function loadRetryMistakeAt(idx){
+  if(!retryQueue.length)return;
+  retryIdx=((idx%retryQueue.length)+retryQueue.length)%retryQueue.length;
+  const rv=retryQueue[retryIdx];
+  stopReviewAutoPlay();stopDailyOpponent();
+  game=new Chess(rv.beforeFen);
+  history=[rv.beforeFen];sanHistory=[];cursor=0;
+  selected=null;targets=[];lastMove=null;wrongMoveSq=null;puzzleHintState='';
+  clearAnnotations();
+  positionLoaded=true;puzzleEditMode=false;
+  dailySolveMode={userColor:rv.color,source:'retry'};
+  puzzleSolutionMoves=[rv.bestSan];puzzleStep=0;puzzleSolved=false;
+  flipped=rv.color==='b';
+  activeTutorPuzzle={title:`Retry mistake (${MV_META[rv.label].title})`,fen:rv.beforeFen,pgn:rv.bestSan,url:''};
+  const banner=$('retryBanner');
+  if(banner){
+    banner.hidden=false;
+    $('retryLabel').textContent=`MISTAKE ${retryIdx+1} / ${retryQueue.length} · ${MV_META[rv.label].title.toUpperCase()}`;
+    $('retryDesc').textContent=`Move ${Math.ceil(rv.ply/2)} · you played ${rv.san} — find the better move`;
+  }
+  resetTutorChat();render();analysePosition();
+}
+function startRetryMistakes(){
+  const list=getRetryMistakeList();
+  if(!list.length){toast('no mistakes found in this game!');return;}
+  if(!retryBackup){
+    retryBackup={history:history.slice(),sanHistory:sanHistory.slice(),cursor,flipped};
+  }
+  retryQueue=list;
+  loadRetryMistakeAt(0);
+  toast(`retrying ${list.length} mistake${list.length===1?'':'s'} — ask the tutor for a hint anytime!`);
+}
+function exitRetryMistakes(){
+  const banner=$('retryBanner');
+  if(banner)banner.hidden=true;
+  stopDailyOpponent();
+  dailySolveMode=null;puzzleEditMode=false;puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
+  wrongMoveSq=null;puzzleHintState='';
+  if(retryBackup){
+    history=retryBackup.history;sanHistory=retryBackup.sanHistory;
+    cursor=Math.min(retryBackup.cursor,history.length-1);
+    flipped=retryBackup.flipped;
+    game=new Chess(history[cursor]);
+    const rv=gameReviewResults&&gameReviewResults[cursor];
+    lastMove=rv&&rv.from?[rv.from,rv.to]:null;
+    retryBackup=null;
+  }
+  retryQueue=[];
+  clearAnnotations();render();analysePosition();
+}
+const rPrev=$('retryPrevBtn'),rNext=$('retryNextBtn'),rHint=$('retryHintBtn'),rExit=$('retryExitBtn');
+if(rPrev)rPrev.addEventListener('click',()=>loadRetryMistakeAt(retryIdx-1));
+if(rNext)rNext.addEventListener('click',()=>loadRetryMistakeAt(retryIdx+1));
+if(rHint)rHint.addEventListener('click',()=>{
+  showPage('tutor');
+  sendTutorMessage('give me a hint without revealing the solution');
+});
+if(rExit)rExit.addEventListener('click',exitRetryMistakes);
+
+function downloadReviewSummaryCard(){
+  if(!gameReviewSummary){toast('run a game review first');return;}
+  const W=1200,H=630;
+  const c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  // Cocoa & Caramel dark background
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#241A15');bg.addColorStop(1,'#140F0C');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Subtle caramel halo
+  const halo=ctx.createRadialGradient(W*0.85,H*0.18,10,W*0.85,H*0.18,460);
+  halo.addColorStop(0,'rgba(198,154,97,0.22)');halo.addColorStop(1,'rgba(198,154,97,0)');
+  ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
+  // Card frame
+  ctx.strokeStyle='rgba(242,234,224,0.14)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(40,40,W-80,H-80,28);ctx.stroke();
+  // Wordmark
+  ctx.fillStyle='#C69A61';ctx.font='700 22px monospace';
+  ctx.fillText('CHESSLAB · GAME REVIEW',84,104);
+  // Opening
+  const op=gameReviewSummary.opening||detectOpening(sanHistory);
+  ctx.fillStyle='#F2EAE0';ctx.font='700 40px Georgia, serif';
+  ctx.fillText(op?`${op.eco}  ${op.name}`:'Game Review Summary',84,162);
+  // Two accuracy cards
+  const drawPlayerBox=(x,name,acc,elo,actual,accent)=>{
+    ctx.fillStyle='rgba(242,234,224,0.05)';
+    ctx.strokeStyle='rgba(242,234,224,0.12)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(x,212,496,178,20);ctx.fill();ctx.stroke();
+    ctx.fillStyle=accent;ctx.font='700 18px monospace';
+    ctx.fillText(String(name).slice(0,22).toUpperCase(),x+32,256);
+    ctx.fillStyle='#F2EAE0';ctx.font='700 66px Georgia, serif';
+    ctx.fillText(`${acc}%`,x+32,334);
+    ctx.fillStyle='#C69A61';ctx.font='600 18px monospace';
+    ctx.fillText(Number.isFinite(actual)?`EST. ELO ${elo}  ·  ACTUAL ${actual}`:`EST. ELO ${elo}`,x+32,368);
+  };
+  const wElo=gameReviewSummary.predictedElo?.w??'—';
+  const bElo=gameReviewSummary.predictedElo?.b??'—';
+  drawPlayerBox(84,playerNames.w||'White',gameReviewSummary.accuracy.w,wElo,playerRatings.w,'#F2EAE0');
+  drawPlayerBox(620,playerNames.b||'Black',gameReviewSummary.accuracy.b,bElo,playerRatings.b,'#C69A61');
+  // Bottom key move counts
+  const keys=[['brilliant','!!','#26C6DA'],['great','!','#5C9CE6'],['best','★','#6AB04C'],['inaccuracy','?!','#F1C40F'],['mistake','?','#E67E22'],['blunder','??','#E74C3C']];
+  let kx=84;
+  for(const [k,sym,col] of keys){
+    const wc=gameReviewSummary.counts.w[k]||0,bc=gameReviewSummary.counts.b[k]||0;
+    ctx.fillStyle='rgba(242,234,224,0.045)';
+    ctx.beginPath();ctx.roundRect(kx,424,158,108,16);ctx.fill();
+    ctx.fillStyle=col;ctx.font='700 26px monospace';
+    ctx.fillText(sym,kx+20,466);
+    ctx.fillStyle='#B9AA9B';ctx.font='600 13px monospace';
+    ctx.fillText(k.toUpperCase(),kx+60,463);
+    ctx.fillStyle='#F2EAE0';ctx.font='700 22px monospace';
+    ctx.fillText(`${wc}  /  ${bc}`,kx+20,506);
+    kx+=174;
+  }
+  ctx.fillStyle='rgba(242,234,224,0.45)';ctx.font='600 14px monospace';
+  ctx.fillText('chesslab-studio.vercel.app',84,564);
+  const link=document.createElement('a');
+  link.download='chesslab-review.png';
+  link.href=c.toDataURL('image/png');
+  link.click();
+  toast('review summary card downloaded!');
+}
+
+function handleEngineMessage(line){if(typeof line!=='string')return;if(line==='uciok'){engine.postMessage(`setoption name MultiPV value ${engineMultiPv}`);engine.postMessage('isready');return}if(line==='readyok'){engineReady=true;$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';analysePosition();return}
 const info=line.match(/^info depth (\d+).*?multipv (\d+).*?score (cp|mate) (-?\d+).*? pv (.+)$/);if(info){const depth=+info[1],multipv=+info[2],kind=info[3],score=+info[4],pv=info[5].trim();const entry={depth,multipv,cp:kind==='cp'?score:score*100,mate:kind==='mate'?score:undefined,pv,pvSan:pvToSan(activeFen||game.fen(),pv),turn:(activeFen||game.fen()).split(' ')[1]};latestLines.set(multipv,entry);updateLineDisplay();return}
 if(line.startsWith('bestmove')){engineBusy=false;if(pendingFen){const next=pendingFen;pendingFen=null;startSearch(next);return}$('engineStatus').textContent='STOCKFISH 19 · READY';$('enginePulse').style.background='#68a889';const uci=line.split(/\s+/)[1];if(uci&&uci!=='(none)'&&!latestLines.size){$('bestMove').textContent=uciToSan(activeFen||game.fen(),uci);$('bestText').textContent='Stockfish has selected this move. Increase the search depth for a more detailed analysis.'}return}}
 function initEngine(){try{engine=new Worker('assets/engine/stockfish-19-lite-single.js');engine.onmessage=e=>handleEngineMessage(e.data);engine.onerror=e=>{$('engineStatus').textContent='ENGINE LOAD FAILED';$('enginePulse').style.background='#b96b68';$('bestText').textContent='Could not load the local Stockfish files. Check that both engine files are in assets/engine, then refresh.';toast('could not load local Stockfish files')};engine.postMessage('uci')}catch(e){$('engineStatus').textContent='ENGINE UNAVAILABLE';$('bestText').textContent='The browser could not start the Stockfish worker. Check that this page is running on localhost.'}}
