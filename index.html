@@ -2835,11 +2835,42 @@ function resolvePuzzleStartFromPgn(pgn, initialPly, uciSolution){
 }
 async function loadNextLivePuzzle(){
   const btn=$('pzStartTrainerBtn');
-  if(btn){btn.disabled=true;btn.textContent='loading puzzle…';}
+  if(btn){btn.disabled=true;btn.textContent='Loading puzzle…';}
+  const angleLookup={
+    'all':'mix','pin':'pin','fork':'fork','mate in 1':'mateIn1','mate in 2':'mateIn2',
+    'mate in 3+':'mateIn3','mating net':'mate','opposition':'pawnEndgame','pawn endgame':'pawnEndgame',
+    'promotion':'promotion','queen sacrifice':'sacrifice','sacrifice':'sacrifice',"scholar's mate":'mateIn1',
+    'skewer':'skewer','smothered mate':'smotheredMate','back rank':'backRankMate',
+    'discovered attack':'discoveredAttack','trapped piece':'trappedPiece','under promotion':'underPromotion','endgame':'endgame'
+  };
+  const diffLookup={'all':'normal','beginner':'easier','club':'normal','advanced':'harder','master':'hardest'};
   try{
-    const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(pzTopic)}&difficulty=${encodeURIComponent(pzDiff)}`);
-    const data=await r.json();
-    if(!r.ok)throw Error(data.error||'could not load a new puzzle');
+    let data=null;
+    try{
+      const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(pzTopic)}&difficulty=${encodeURIComponent(pzDiff)}`);
+      if(r.ok)data=await r.json();
+    }catch{}
+    // Direct CORS-friendly fallback from the user's own IP (avoids shared serverless rate limits)
+    if(!data||!data.pgn||!data.solution){
+      const ang=angleLookup[pzTopic]||'mix';
+      const df=diffLookup[pzDiff]||'normal';
+      const dr=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(ang)}&difficulty=${encodeURIComponent(df)}`,{headers:{Accept:'application/json'}});
+      if(dr.ok){
+        const raw=await dr.json();
+        if(raw?.puzzle&&raw?.game){
+          data={
+            id:raw.puzzle.id,
+            rating:raw.puzzle.rating,
+            themes:raw.puzzle.themes||[],
+            initialPly:raw.puzzle.initialPly,
+            solution:raw.puzzle.solution||[],
+            pgn:raw.game.pgn||'',
+            title:`Puzzle #${raw.puzzle.id}`
+          };
+        }
+      }
+    }
+    if(!data||!data.pgn||!data.solution)throw Error('Could not load a new puzzle right now.');
     const resolved=resolvePuzzleStartFromPgn(data.pgn||'',data.initialPly||0,data.solution||[]);
     const pz={
       id:data.id,
@@ -2856,9 +2887,9 @@ async function loadNextLivePuzzle(){
     pzHistIdx=pzHistory.length-1;
     launchTrainerPuzzle(pz);
   }catch(err){
-    toast(err?.message||'could not load a new puzzle — please try again');
+    toast('Could not load a new puzzle right now. Please try again.');
   }finally{
-    if(btn){btn.disabled=false;btn.textContent='▶ start training';}
+    if(btn){btn.disabled=false;btn.textContent='▶ Start training';}
   }
 }
 function nextTrainerPuzzle(){
