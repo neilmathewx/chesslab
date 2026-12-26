@@ -909,11 +909,11 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 #page-review > #grArchiveCard:not([hidden]){margin-bottom:auto!important}
 /* Natural-kerning Exposure variable-weight wordmark + calm idle cross-fade to Yatra One Hindi (शतरंज) */
 .cj-word-stack{display:inline-grid;place-items:center;position:relative}
-.cj-word-stack > .cj-en-word,.cj-word-stack > .cj-hi-word{grid-area:1/1;transition:opacity .75s cubic-bezier(.22,.75,.25,1),transform .75s cubic-bezier(.22,.75,.25,1),filter .75s ease;white-space:nowrap}
-.cj-word-stack > .cj-en-word{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
-.cj-word-stack > .cj-hi-word{font-family:'Yatra One',serif;font-weight:400;font-size:.92em;line-height:1.05;color:#E6C5A7;opacity:0;transform:translateY(10px) scale(.96);filter:blur(4px);pointer-events:none}
-.cj-word-stack.show-hi > .cj-en-word{opacity:0;transform:translateY(-10px) scale(.96);filter:blur(4px)}
-.cj-word-stack.show-hi > .cj-hi-word{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+.cj-word-stack > .cj-en-word,.cj-word-stack > .cj-hi-word{grid-area:1/1;transition:opacity .75s cubic-bezier(.22,.75,.25,1),transform .75s cubic-bezier(.22,.75,.25,1);white-space:nowrap}
+.cj-word-stack > .cj-en-word{opacity:1;transform:translateY(0) scale(1)}
+.cj-word-stack > .cj-hi-word{font-family:'Yatra One',serif;font-weight:400;font-size:.92em;line-height:1.05;color:#E6C5A7;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none}
+.cj-word-stack.show-hi > .cj-en-word{opacity:0;transform:translateY(-10px) scale(.96)}
+.cj-word-stack.show-hi > .cj-hi-word{opacity:1;transform:translateY(0) scale(1)}
 #page-analysis.mode-review #openImport{display:none!important}
 #page-analysis:not(.mode-review) #backToReviewListBtn{display:none!important}
 #page-analysis:not(.mode-tutor) #returnToReviewBtn{display:none!important}
@@ -1365,8 +1365,6 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   background-repeat:repeat;
   background-position:center center;
   opacity:0;
-  -webkit-mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,transparent 36%,rgba(0,0,0,.55) 70%,#000 100%);
-  mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,transparent 36%,rgba(0,0,0,.55) 70%,#000 100%);
   will-change:opacity,transform;
   animation:paisley-emerge 12s cubic-bezier(.35,.05,.25,1) infinite;
 }
