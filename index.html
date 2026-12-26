@@ -5740,7 +5740,7 @@ function initWordmarkAnimation(){
   const emblemBtn=$('enterChesslab');
   if(!wordmarkEl||!emblemBtn)return;
   const text='chatranj';
-  wordmarkEl.innerHTML=`<span class="cj-word-stack" id="cjWordStack"><span class="cj-en-word">${[...text].map((ch,i)=>`<span class="vf-char${i<4?' cj-chat-tint':''}">${ch}</span>`).join('')}</span><span class="cj-hi-word" lang="hi">शतरंज</span></span>`;
+  wordmarkEl.innerHTML=`<span class="cj-word-stack" id="cjWordStack"><span class="cj-en-word">${[...text].map((ch,i)=>`<span class="vf-char${i<4?' cj-chat-tint':''}">${ch}</span>`).join('')}</span><span class="cj-hi-word" lang="hi">शत<span style="color:#F2EAE0">रंज</span></span></span>`;
   const stack=$('cjWordStack');
   vfChars=[...wordmarkEl.querySelectorAll('.vf-char')];
   emblemBtn.addEventListener('pointermove',e=>{
