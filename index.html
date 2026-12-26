@@ -2581,7 +2581,7 @@ function renderReviewTab(panel){
     const opHtml=op?`<div class="review-opening-chip"><span class="eco-tag">${escapeHtml(op.eco)}</span><span>${escapeHtml(op.name)}</span></div>`:'';
     const mistakeCount=getRetryMistakeList().length;
     const retryBtnHtml=mistakeCount?`<button type="button" class="primary" id="retryMistakesBtn">↺ retry mistakes (${mistakeCount})</button>`:`<button type="button" class="secondary" disabled>no mistakes to retry</button>`;
-    bodyHtml=`${opHtml}<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div><div class="review-card-actions">${retryBtnHtml}<button type="button" class="secondary" id="shareReviewCardBtn">⤓ share card</button></div>`;
+    bodyHtml=`${opHtml}<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div><div class="review-card-actions">${retryBtnHtml}</div>`;
   }else if(activeReviewCard===1){
     const curRev=gameReviewResults[cursor]||gameReviewResults[1];
     if(curRev){
