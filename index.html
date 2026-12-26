@@ -411,7 +411,7 @@ body:before{
     radial-gradient(circle at 58% 76%,rgba(198,154,97,.18) 0%,transparent 56%)!important;
   filter:none!important;
   will-change:transform!important;
-  animation:workspace-aurora-a 13s cubic-bezier(.45,.05,.55,.95) infinite!important;
+  animation:none!important;
   mask-image:none!important;
   -webkit-mask-image:none!important;
 }
@@ -427,8 +427,8 @@ body:after{
   background:
     radial-gradient(circle at 72% 52%,rgba(220,174,126,.16) 0%,transparent 50%),
     radial-gradient(circle at 28% 72%,rgba(130,84,60,.22) 0%,transparent 54%)!important;
-  will-change:transform!important;
-  animation:workspace-aurora-b 17s cubic-bezier(.45,.05,.55,.95) infinite!important;
+  will-change:auto!important;
+  animation:none!important;
 }
 body.light-mode:before{
   opacity:.82!important;
@@ -477,8 +477,8 @@ body.light-mode .home-screen{
     radial-gradient(circle at 74% 30%,rgba(150,104,72,.30) 0%,transparent 54%),
     radial-gradient(circle at 60% 74%,rgba(198,154,97,.26) 0%,transparent 56%)!important;
   filter:none!important;
-  will-change:transform!important;
-  animation:home-aurora-a 11s cubic-bezier(.45,.05,.55,.95) infinite!important;
+  will-change:auto!important;
+  animation:none!important;
   opacity:.96!important;
 }
 body.light-mode .home-screen:before{
@@ -500,8 +500,8 @@ body.light-mode .home-screen:before{
     radial-gradient(circle at 70% 48%,rgba(220,174,126,.22) 0%,transparent 50%),
     radial-gradient(circle at 30% 70%,rgba(130,84,60,.30) 0%,transparent 54%)!important;
   filter:none!important;
-  will-change:transform!important;
-  animation:home-aurora-b 15s cubic-bezier(.45,.05,.55,.95) infinite!important;
+  will-change:auto!important;
+  animation:none!important;
   opacity:.92!important;
 }
 /* Lightweight warm film grain (single octave, no blend-mode bottleneck) eliminates gradient banding */
