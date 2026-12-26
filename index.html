@@ -1040,6 +1040,11 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .retry-banner .retry-meta small{font:600 9.5px 'JetBrains Mono',monospace;color:var(--navy);letter-spacing:.03em;text-transform:uppercase}
 .retry-banner .retry-btns{display:flex;gap:6px;flex:0 0 auto}
 .retry-banner .retry-btns button{padding:5px 8px!important;font-size:10px!important;border-radius:7px!important}
+.danger-zone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:500 11px 'Manrope',sans-serif;color:var(--muted)}
+.danger-btn{border:1px solid rgba(196,104,96,.38);background:transparent;color:#B85A52;font:600 11px 'Manrope',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+.danger-btn:hover{background:#B85A52;color:#FAF7F1;border-color:#B85A52}
+.danger-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.danger-confirm span{color:#B85A52;font-weight:600}
 
 /* Wave 3: Cloud Sync & Review History Trend */
 .trend-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;margin-bottom:12px}
@@ -1160,6 +1165,15 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
       <input id="chesscomUsername" placeholder="chess.com username" autocomplete="off">
       <button class="primary" type="submit" id="chesscomConnectBtn">connect</button>
     </form>
+    <div class="danger-zone" id="clDangerZone">
+      <span>permanently remove this account and its synced data</span>
+      <button type="button" class="danger-btn" id="clDeleteBtn">delete account</button>
+      <div class="danger-confirm" id="clDeleteConfirm" hidden>
+        <span>are you sure?</span>
+        <button type="button" class="secondary" id="clDeleteCancel">cancel</button>
+        <button type="button" class="danger-btn" id="clDeleteConfirmBtn" style="background:#B85A52;color:#FAF7F1;border-color:#B85A52">yes, delete</button>
+      </div>
+    </div>
   </section>
   <section class="card cc-profile" id="chesscomProfile" hidden></section>
   <section class="card page-list" id="chesscomGames"><div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
@@ -3466,6 +3480,36 @@ document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b
     ccLoadedKey='';
   }
 }));
+const clDeleteBtn=$('clDeleteBtn'),clDeleteConfirm=$('clDeleteConfirm'),clDeleteCancel=$('clDeleteCancel'),clDeleteConfirmBtn=$('clDeleteConfirmBtn');
+if(clDeleteBtn&&clDeleteConfirm){
+  clDeleteBtn.addEventListener('click',()=>{clDeleteBtn.hidden=true;clDeleteConfirm.hidden=false;});
+  if(clDeleteCancel)clDeleteCancel.addEventListener('click',()=>{clDeleteConfirm.hidden=true;clDeleteBtn.hidden=false;});
+  if(clDeleteConfirmBtn)clDeleteConfirmBtn.addEventListener('click',async()=>{
+    clDeleteConfirmBtn.disabled=true;clDeleteConfirmBtn.textContent='deleting…';
+    try{
+      const {error}=await sb.rpc('delete_my_account');
+      if(error)throw error;
+      try{await sb.auth.signOut({scope:'local'});}catch{}
+      currentSbUser=null;
+      localStorage.removeItem('chesslabSessionUser');
+      localStorage.removeItem('chesslabLinks');
+      localStorage.removeItem('chesslabSaved');
+      localStorage.removeItem('chesslabNoteEntries');
+      ccLoadedKey='';ccGamesCache=[];
+      clDeleteConfirm.hidden=true;clDeleteBtn.hidden=false;
+      const rh=$('reviewHistoryCard');if(rh){rh.hidden=true;rh.innerHTML='';}
+      $('clEmailInput').value='';$('clPassInput').value='';
+      if($('clDisplayNameInput'))$('clDisplayNameInput').value='';
+      if($('clLinkedUserInput'))$('clLinkedUserInput').value='';
+      initChesscomView();
+      toast('account deleted — you can sign up again anytime with the same email.');
+    }catch(err){
+      toast(err?.message||'could not delete account — make sure delete_my_account() SQL is added in Supabase');
+    }finally{
+      clDeleteConfirmBtn.disabled=false;clDeleteConfirmBtn.textContent='yes, delete';
+    }
+  });
+}
 const clForgotBtn=$('clForgotBtn');
 if(clForgotBtn)clForgotBtn.addEventListener('click',async()=>{
   const email=($('clEmailInput').value||'').trim().toLowerCase();
