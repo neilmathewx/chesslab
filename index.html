@@ -3501,7 +3501,12 @@ function exitRetryMistakes(){
   clearAnnotations();render();analysePosition();
 }
 // Infinite Puzzles Trainer (streams real puzzles filtered by difficulty & topic)
-let pzDiff='all', pzTopic='all', pzHistory=[], pzHistIdx=-1, activeBannerMode='retry';
+let pzDiff='all', pzTopic='all', pzDiffs=new Set(), pzTopics=new Set(), pzHistory=[], pzHistIdx=-1, activeBannerMode='retry';
+function pickFromMulti(set){
+  if(!set||!set.size)return 'all';
+  const arr=[...set];
+  return arr[Math.floor(Math.random()*arr.length)];
+}
 function getPzStats(){try{return JSON.parse(localStorage.getItem('chesslabPuzzleStats')||'{"solved":0,"streak":0}');}catch{return {solved:0,streak:0};}}
 function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
 function updatePzStatsUI(){
@@ -3587,7 +3592,10 @@ async function loadNextLivePuzzle(){
   try{
     let data=null;
     try{
-      const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(pzTopic)}&difficulty=${encodeURIComponent(pzDiff)}`);
+      const chosenDiff=pickFromMulti(pzDiffs);
+      const chosenTopic=pickFromMulti(pzTopics);
+      pzDiff=chosenDiff; pzTopic=chosenTopic;
+      const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(chosenTopic)}&difficulty=${encodeURIComponent(chosenDiff)}`);
       if(r.ok)data=await r.json();
     }catch{}
     // Direct CORS-friendly fallback from the user's own IP (avoids shared serverless rate limits)
@@ -3649,17 +3657,31 @@ function prevTrainerPuzzle(){
   }
 }
 document.querySelectorAll('[data-pz-diff]').forEach(b=>b.addEventListener('click',()=>{
-  pzDiff=b.dataset.pzDiff;
-  document.querySelectorAll('[data-pz-diff]').forEach(x=>x.classList.toggle('active',x===b));
+  const v=b.dataset.pzDiff;
+  if(v==='all')pzDiffs.clear();
+  else{if(pzDiffs.has(v))pzDiffs.delete(v);else pzDiffs.add(v);}
+  pzDiff=pzDiffs.size?[...pzDiffs][0]:'all';
+  document.querySelectorAll('[data-pz-diff]').forEach(x=>{
+    const xv=x.dataset.pzDiff;
+    x.classList.toggle('active',xv==='all'?!pzDiffs.size:pzDiffs.has(xv));
+  });
+  syncClDropdown('pzDiffDd',pzDiffs);
 }));
 document.querySelectorAll('[data-pz-topic]').forEach(b=>b.addEventListener('click',()=>{
-  pzTopic=b.dataset.pzTopic;
-  document.querySelectorAll('[data-pz-topic]').forEach(x=>x.classList.toggle('active',x===b));
+  const v=b.dataset.pzTopic;
+  if(v==='all')pzTopics.clear();
+  else{if(pzTopics.has(v))pzTopics.delete(v);else pzTopics.add(v);}
+  pzTopic=pzTopics.size?[...pzTopics][0]:'all';
+  document.querySelectorAll('[data-pz-topic]').forEach(x=>{
+    const xv=x.dataset.pzTopic;
+    x.classList.toggle('active',xv==='all'?!pzTopics.size:pzTopics.has(xv));
+  });
+  syncClDropdown('pzTopicDd',pzTopics);
 }));
 if($('pzStartTrainerBtn'))$('pzStartTrainerBtn').addEventListener('click',loadNextLivePuzzle);
 
 // 50-Opening Repertoire Library (Drill move-by-move or Spar from position)
-let opLibrary=[], opLoaded=false, opColor='all', opStyle='all', opQuery='', opViewMode='all', opActiveFamily=null, activeOpeningObj=null;
+let opLibrary=[], opLoaded=false, opColors=new Set(), opStyles=new Set(), opQuery='', opViewMode='all', opActiveFamily=null, activeOpeningObj=null;
 async function initOpeningsView(){
   if(!opLoaded){
     opLoaded=true;
@@ -3702,8 +3724,8 @@ function renderOpeningsGrid(){
   }
   const q=opQuery.trim().toLowerCase();
   const list=opLibrary.filter(o=>{
-    if(opColor!=='all'&&o.color!==opColor)return false;
-    if(opStyle!=='all'&&o.style!==opStyle)return false;
+    if(opColors.size&&!opColors.has(o.color))return false;
+    if(opStyles.size&&!opStyles.has(o.style))return false;
     if(q&&!(o.name.toLowerCase().includes(q)||o.eco.toLowerCase().includes(q)))return false;
     return true;
   });
@@ -3851,13 +3873,23 @@ function startOpeningSpar(o){
 const opSearchInput=$('opSearchInput');
 if(opSearchInput)opSearchInput.addEventListener('input',e=>{opQuery=e.target.value||'';renderOpeningsGrid();});
 document.querySelectorAll('[data-op-color]').forEach(b=>b.addEventListener('click',()=>{
-  opColor=b.dataset.opColor;
-  document.querySelectorAll('[data-op-color]').forEach(x=>x.classList.toggle('active',x===b));
+  const v=b.dataset.opColor;
+  if(v==='all')opColors.clear();
+  else{if(opColors.has(v))opColors.delete(v);else opColors.add(v);}
+  document.querySelectorAll('[data-op-color]').forEach(x=>{
+    const xv=x.dataset.opColor;
+    x.classList.toggle('active',xv==='all'?!opColors.size:opColors.has(xv));
+  });
   renderOpeningsGrid();
 }));
 document.querySelectorAll('[data-op-style]').forEach(b=>b.addEventListener('click',()=>{
-  opStyle=b.dataset.opStyle;
-  document.querySelectorAll('[data-op-style]').forEach(x=>x.classList.toggle('active',x===b));
+  const v=b.dataset.opStyle;
+  if(v==='all')opStyles.clear();
+  else{if(opStyles.has(v))opStyles.delete(v);else opStyles.add(v);}
+  document.querySelectorAll('[data-op-style]').forEach(x=>{
+    const xv=x.dataset.opStyle;
+    x.classList.toggle('active',xv==='all'?!opStyles.size:opStyles.has(xv));
+  });
   renderOpeningsGrid();
 }));
 
@@ -4627,10 +4659,22 @@ function closeAllClDropdowns(){
 function syncClDropdown(ddId, val){
   const dd=$(ddId);if(!dd)return;
   const opts=[...dd.querySelectorAll('.cl-dd-opt')];
-  let matched=opts.find(o=>o.dataset.val===val)||opts[0];
-  opts.forEach(o=>o.classList.toggle('selected',o===matched));
+  const sel=val instanceof Set?val:(val&&val!=='all'?new Set([val]):new Set());
+  opts.forEach(o=>{
+    const ov=o.dataset.val||'all';
+    o.classList.toggle('selected',ov==='all'?!sel.size:sel.has(ov));
+  });
   const lbl=dd.querySelector('.cl-dd-val');
-  if(lbl&&matched)lbl.textContent=matched.querySelector('span')?.textContent||val;
+  if(!lbl)return;
+  if(!sel.size){
+    const allOpt=opts.find(o=>o.dataset.val==='all')||opts[0];
+    lbl.textContent=allOpt?.querySelector('span')?.textContent||'All';
+  }else if(sel.size<=2){
+    const names=[...sel].map(v=>opts.find(o=>o.dataset.val===v)?.querySelector('span')?.textContent||v);
+    lbl.textContent=names.join(', ');
+  }else{
+    lbl.textContent=`${sel.size} selected`;
+  }
 }
 document.querySelectorAll('.cl-dd').forEach(dd=>{
   const trigger=dd.querySelector('.cl-dd-trigger');
@@ -4640,11 +4684,21 @@ document.querySelectorAll('.cl-dd').forEach(dd=>{
     closeAllClDropdowns();
     if(!wasOpen){dd.classList.add('open');trigger.setAttribute('aria-expanded','true');}
   });
-  dd.querySelectorAll('.cl-dd-opt').forEach(opt=>opt.addEventListener('click',()=>{
+  dd.querySelectorAll('.cl-dd-opt').forEach(opt=>opt.addEventListener('click',e=>{
+    e.stopPropagation();
     const val=opt.dataset.val||'all';
-    if(dd.dataset.dd==='diff'){pzDiff=val;syncClDropdown('pzDiffDd',val);}
-    if(dd.dataset.dd==='topic'){pzTopic=val;syncClDropdown('pzTopicDd',val);}
-    closeAllClDropdowns();
+    if(dd.dataset.dd==='diff'){
+      if(val==='all'){pzDiffs.clear();closeAllClDropdowns();}
+      else{if(pzDiffs.has(val))pzDiffs.delete(val);else pzDiffs.add(val);}
+      pzDiff=pzDiffs.size?[...pzDiffs][0]:'all';
+      syncClDropdown('pzDiffDd',pzDiffs);
+    }
+    if(dd.dataset.dd==='topic'){
+      if(val==='all'){pzTopics.clear();closeAllClDropdowns();}
+      else{if(pzTopics.has(val))pzTopics.delete(val);else pzTopics.add(val);}
+      pzTopic=pzTopics.size?[...pzTopics][0]:'all';
+      syncClDropdown('pzTopicDd',pzTopics);
+    }
   }));
 });
 document.addEventListener('click',closeAllClDropdowns);
@@ -4878,7 +4932,7 @@ function showPage(name){
       [ey,h1].forEach(el=>{if(!el)return;el.classList.remove('heading-swap');void el.offsetWidth;el.classList.add('heading-swap');});
       if(activeSlot){activeSlot.classList.remove('panel-swap-in');void activeSlot.offsetWidth;activeSlot.classList.add('panel-swap-in');}
     }
-    if(isPuzzlesMode){updatePzStatsUI();syncClDropdown('pzDiffDd',pzDiff);syncClDropdown('pzTopicDd',pzTopic);}
+    if(isPuzzlesMode){updatePzStatsUI();syncClDropdown('pzDiffDd',pzDiffs);syncClDropdown('pzTopicDd',pzTopics);}
   }
   if(current!==target){
     if(current){current.classList.add('leaving');setTimeout(()=>{current.classList.remove('active','leaving')},150)}
