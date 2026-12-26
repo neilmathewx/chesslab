@@ -1153,6 +1153,24 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
     </form>
     <small class="cc-note">Your chesslab account uses Supabase Auth — never enter your Chess.com or Lichess password.</small>
   </section>
+  <section class="card cc-connect" id="clOnboardingCard" hidden>
+    <div class="eyebrow" style="margin-bottom:6px">ONE QUICK STEP</div>
+    <h2 id="clOnboardTitle" style="font-family:'Exposure',Georgia,serif;margin:0 0 6px">welcome to chesslab</h2>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.55">Link your Chess.com or Lichess username to finish setting up your chesslab account and unlock instant game reviews.</p>
+    <form id="clOnboardForm" class="gr-form">
+      <label>CHESS PLATFORM</label>
+      <div class="platform-switch" id="clOnboardPlatform">
+        <button type="button" class="platform-btn active" data-onboard-plat="chesscom">chess.com</button>
+        <button type="button" class="platform-btn" data-onboard-plat="lichess">lichess</button>
+      </div>
+      <label for="clOnboardUserInput" style="margin-top:6px">USERNAME</label>
+      <input id="clOnboardUserInput" placeholder="e.g. Hikaru or your username" autocomplete="off" required>
+      <div class="gr-actions" style="justify-content:space-between;align-items:center;margin-top:10px">
+        <button type="button" class="forgot-link" id="clOnboardSkipBtn">skip for now</button>
+        <button class="primary" type="submit" id="clOnboardSubmit">finish setup →</button>
+      </div>
+    </form>
+  </section>
   <section class="card cc-connect" id="clAccountBar" hidden>
     <div class="cc-profile" style="padding:0;box-shadow:none;border:0;background:transparent">
       <div class="cc-id"><div><h2 id="clSignedInName">signed in</h2><small id="clSignedInMeta">chesslab account</small></div></div>
@@ -3437,16 +3455,65 @@ function syncAccountPlatformUI(plat){
   document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b.classList.toggle('active',b.dataset.platform===activePlatform));
   if($('chesscomUsername'))$('chesscomUsername').placeholder=activePlatform==='lichess'?'lichess username':'chess.com username';
 }
+let clOnboardPlat='chesscom', clOnboardSkipped=false;
+document.querySelectorAll('[data-onboard-plat]').forEach(b=>b.addEventListener('click',()=>{
+  clOnboardPlat=b.dataset.onboardPlat;
+  document.querySelectorAll('[data-onboard-plat]').forEach(x=>x.classList.toggle('active',x===b));
+  if($('clOnboardUserInput'))$('clOnboardUserInput').placeholder=clOnboardPlat==='lichess'?'your lichess username':'your chess.com username';
+}));
+const clOnboardForm=$('clOnboardForm');
+if(clOnboardForm)clOnboardForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const uname=($('clOnboardUserInput').value||'').trim();
+  if(!uname){toast('enter your chess.com or lichess username');return;}
+  const btn=$('clOnboardSubmit');
+  btn.disabled=true;btn.textContent='saving…';
+  try{
+    const session=getClSession();
+    if(session){
+      const map=getClLinks();
+      map[`sb:${session.id}`]={linkedPlatform:clOnboardPlat,linkedUsername:uname};
+      saveClLinks(map);
+    }
+    const {data,error}=await sb.auth.updateUser({
+      data:{linked_platform:clOnboardPlat,linked_username:uname}
+    });
+    if(error)throw error;
+    if(data?.user)currentSbUser=data.user;
+    clOnboardSkipped=false;
+    toast(`linked ${clOnboardPlat==='lichess'?'Lichess':'Chess.com'} account: ${uname}`);
+    initChesscomView();
+  }catch(err){
+    toast(err?.message||'could not save username');
+  }finally{
+    btn.disabled=false;btn.textContent='finish setup →';
+  }
+});
+const clOnboardSkipBtn=$('clOnboardSkipBtn');
+if(clOnboardSkipBtn)clOnboardSkipBtn.addEventListener('click',()=>{
+  clOnboardSkipped=true;
+  initChesscomView();
+});
+
 function initChesscomView(){
   const session=getClSession();
-  const authCard=$('clAuthCard'),accBar=$('clAccountBar'),logoutBtn=$('clLogoutBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
+  const authCard=$('clAuthCard'),onboardCard=$('clOnboardingCard'),accBar=$('clAccountBar'),logoutBtn=$('clLogoutBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
   if(!session){
-    authCard.hidden=false;accBar.hidden=true;logoutBtn.hidden=true;prof.hidden=true;
-    ccLoadedKey='';ccGamesCache=[];
+    authCard.hidden=false;if(onboardCard)onboardCard.hidden=true;accBar.hidden=true;logoutBtn.hidden=true;prof.hidden=true;
+    ccLoadedKey='';ccGamesCache=[];clOnboardSkipped=false;
     list.innerHTML='<div class="empty-state">sign in or create a chesslab account above to link your Chess.com or Lichess profile and review your recent games.</div>';
     return;
   }
-  authCard.hidden=true;accBar.hidden=false;logoutBtn.hidden=false;
+  authCard.hidden=true;logoutBtn.hidden=false;
+  // First-time sign-in (e.g. Google OAuth) with no linked Chess.com / Lichess username yet
+  if(!session.linkedUsername&&!clOnboardSkipped&&onboardCard){
+    onboardCard.hidden=false;accBar.hidden=true;prof.hidden=true;
+    if($('clOnboardTitle'))$('clOnboardTitle').textContent=`welcome, ${session.displayName||'player'}!`;
+    list.innerHTML='<div class="empty-state">link your Chess.com or Lichess username above to complete your chesslab setup.</div>';
+    return;
+  }
+  if(onboardCard)onboardCard.hidden=true;
+  accBar.hidden=false;
   $('clSignedInName').textContent=session.displayName||session.username;
   const plat=session.linkedPlatform==='lichess'?'lichess':'chesscom';
   syncAccountPlatformUI(plat);
@@ -3619,19 +3686,32 @@ if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
     googleSignInBtn.disabled=false;
   }
 });
-function syncSupabaseUser(user){
+const isOAuthReturn=/access_token=|refresh_token=|type=recovery/.test(window.location.hash)||/[?&]code=/.test(window.location.search);
+function openAccountAfterAuth(){
+  const home=$('homeScreen'),app=$('app');
+  if(home&&home.style.display!=='none'){
+    home.style.display='none';
+    if(app)app.style.display='';
+  }
+  showPage('chesscom');
+}
+function syncSupabaseUser(user, fromOAuth=false){
   if(!user||!user.email)return;
   currentSbUser=user;
   localStorage.setItem('chesslabSessionUser',`sb:${user.id}`);
+  if(fromOAuth||isOAuthReturn){
+    openAccountAfterAuth();
+  }
   initChesscomView();
 }
 sb.auth.getSession().then(({data})=>{
-  if(data?.session?.user)syncSupabaseUser(data.session.user);
+  if(data?.session?.user)syncSupabaseUser(data.session.user,isOAuthReturn);
 }).catch(()=>{});
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
-    showPage('chesscom');
+    openAccountAfterAuth();
     $('clAuthCard').hidden=false;
+    if($('clOnboardingCard'))$('clOnboardingCard').hidden=true;
     $('clAccountBar').hidden=true;
     $('clAuthForm').hidden=true;
     $('clResetForm').hidden=false;
@@ -3639,7 +3719,7 @@ sb.auth.onAuthStateChange((event,session)=>{
     return;
   }
   if((event==='SIGNED_IN'||event==='USER_UPDATED')&&session?.user){
-    syncSupabaseUser(session.user);
+    syncSupabaseUser(session.user,event==='SIGNED_IN'&&isOAuthReturn);
     syncSavedPositionsFromCloud();
     syncNotesFromCloud();
     loadReviewHistory();
