@@ -411,7 +411,7 @@ body:before{
     radial-gradient(circle at 58% 76%,rgba(198,154,97,.14) 0%,transparent 44%)!important;
   filter:none!important;
   will-change:transform!important;
-  animation:none!important;
+  animation:workspace-aurora-a 13s cubic-bezier(.45,.05,.55,.95) infinite!important;
   mask-image:none!important;
   -webkit-mask-image:none!important;
 }
@@ -427,8 +427,8 @@ body:after{
   background:
     radial-gradient(circle at 72% 52%,rgba(220,174,126,.14) 0%,transparent 40%),
     radial-gradient(circle at 28% 72%,rgba(130,84,60,.18) 0%,transparent 42%)!important;
-  will-change:auto!important;
-  animation:none!important;
+  will-change:transform!important;
+  animation:workspace-aurora-b 17s cubic-bezier(.45,.05,.55,.95) infinite!important;
 }
 body.light-mode:before{
   opacity:.82!important;
@@ -1379,12 +1379,12 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   68%{opacity:.13;transform:scale(1.008)}
   100%{opacity:.02;transform:scale(1.03)}
 }
+/* Show emerging woodblock paisleys ONLY on the landing page, never inside the studio */
+body:has(#homeScreen[style*="none"]) .paisley-backdrop{display:none!important}
 @media(prefers-reduced-motion:reduce){
   .paisley-backdrop{animation:none!important;opacity:.10!important;transform:none!important}
 }
-/* Disable all animations globally except the emerging corner/edge paisley backdrop */
-*:not(.paisley-backdrop),*:not(.paisley-backdrop)::before,*:not(.paisley-backdrop)::after{animation:none!important}
-.paisley-backdrop{animation:paisley-emerge 12s cubic-bezier(.35,.05,.25,1) infinite!important}
+/* Re-enable smooth drifting Cocoa & Caramel aurora gradients inside the studio */
 .home-tagline,.enter-button,.emerge-word .vf-char,.home-theme-toggle,.worm-line,.worm-area,.worm-dot{opacity:1!important;transform:none!important}
 .worm-line{stroke-dashoffset:0!important}
 </style>
