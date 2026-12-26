@@ -1270,6 +1270,12 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 /* Hide section eyebrow captions and center headings in a unified hairline top bar aligned with the sidebar logo */
 .boardcontrols{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px;flex-wrap:wrap}
 .boardcontrols .controlgroup{justify-content:center!important}
+/* Keep eval bar hugging the chessboard and align top/bottom player bars to the board edges */
+.boardwrap-row{display:flex!important;align-items:stretch!important;justify-content:center!important;gap:10px!important}
+.boardwrap-row .boardwrap{margin:0!important;flex:0 1 auto!important}
+#page-analysis .boardcard .boardtop{width:100%!important;max-width:min(100%,calc(100vh - 285px + 44px),604px)!important;margin-left:auto!important;margin-right:auto!important}
+#page-analysis .boardcard .boardtop:first-child{margin-bottom:8px!important}
+#page-analysis .boardcard .boardtop:not(:first-child){margin-top:8px!important;margin-bottom:4px!important}
 .pagehead .eyebrow{display:none!important}
 .pagehead{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;min-height:40px!important;gap:14px;padding-bottom:14px!important;border-bottom:1px solid var(--line)!important}
 .pagehead h1{margin:0!important;line-height:1!important;text-align:center!important}
