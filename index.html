@@ -1096,6 +1096,9 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 .pz-card h3{margin:0;font:600 15px 'Exposure',Georgia,serif;color:var(--ink)}
 .pz-tags{display:flex;gap:5px;flex-wrap:wrap}
 .pz-tag{font:600 9px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:5px;background:var(--pale);color:var(--muted);border:1px solid var(--line)}
+.square.hint-origin{z-index:2;box-shadow:inset 0 0 0 4px #D99B38!important}
+.square.hint-origin::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(217,155,56,.34) 0%,rgba(217,155,56,.08) 70%,transparent 75%);pointer-events:none;animation:hint-pulse 1.5s ease-in-out infinite}
+@keyframes hint-pulse{0%,100%{opacity:.6}50%{opacity:1}}
 </style>
 </head>
 <body class="light-mode">
@@ -1435,12 +1438,17 @@ function isPieceCompatibleArrow(from,to){
     default: return true;
   }
 }
+let hintHighlightSq=null, hintArrow=null, hintClickCount=0, hintLastFen='';
 function clearAnnotations(){
-  wrongMoveSq=null;puzzleHintState='';
-  if(!rcSquares.size&&!rcArrows.length&&!rcDragFrom)return;
+  wrongMoveSq=null;puzzleHintState='';hintHighlightSq=null;hintArrow=null;
+  if(!rcSquares.size&&!rcArrows.length&&!rcDragFrom){
+    renderArrows();
+    document.querySelectorAll('#board .hint-origin').forEach(el=>el.classList.remove('hint-origin'));
+    return;
+  }
   rcSquares.clear();rcArrows.length=0;rcDragFrom=null;rcDragTo=null;
   renderArrows();
-  document.querySelectorAll('#board .rc-red,#board .rc-green').forEach(el=>el.classList.remove('rc-red','rc-green'));
+  document.querySelectorAll('#board .rc-red,#board .rc-green,#board .hint-origin').forEach(el=>el.classList.remove('rc-red','rc-green','hint-origin'));
 }
 function buildArrowSvg(from,to,colorKey,opacity=1){
   const a=squareCenter(from),b=squareCenter(to);
@@ -1482,6 +1490,10 @@ function renderArrows(){
     if(bFrom&&bTo&&bFrom!==bTo&&originPiece&&originPiece.color===curRev.color&&!rcArrows.some(a=>a.from===bFrom&&a.to===bTo)){
       parts.push(buildArrowSvg(bFrom,bTo,'green',0.42));
     }
+  }
+  // Progressive hint arrow (shown on 3rd hint click)
+  if(hintArrow&&hintArrow.from&&hintArrow.to){
+    parts.push(buildArrowSvg(hintArrow.from,hintArrow.to,'green',0.88));
   }
   for(const ar of rcArrows)parts.push(buildArrowSvg(ar.from,ar.to,ar.color,1));
   if(rcDragFrom&&rcDragTo&&rcDragFrom!==rcDragTo&&isPieceCompatibleArrow(rcDragFrom,rcDragTo)){
@@ -2453,7 +2465,7 @@ if(reviewGameBtn)reviewGameBtn.addEventListener('click',runFullGameReview);
 function squareName(file,rank){return 'abcdefgh'[file]+rank}
 function render(animatedMove=null){const board=$('board');const sourceRect=animatedMove?board.querySelector(`[data-square=\"${animatedMove.from}\"]`)?.getBoundingClientRect():null;board.innerHTML='';const files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
 const pieceNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
-for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].to===name){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
+for(const rank of ranks)for(const file of files){const name=squareName(file,rank),piece=game.get(name),sq=document.createElement('button');sq.className='square '+(((file+rank)%2===0)?'light':'dark');sq.setAttribute('aria-label',piece?`${name}, ${piece.color==='w'?'white':'black'} ${pieceNames[piece.type]}`:`${name}, empty`);if(game.isCheck()&&piece?.type==='k'&&piece.color===game.turn())sq.classList.add(game.isCheckmate()?'in-checkmate':'in-check');sq.dataset.square=name;if(selected===name)sq.classList.add('selected');if(lastMove&&lastMove.includes(name))sq.classList.add('last');if(wrongMoveSq===name)sq.classList.add('is-wrong');if(hintHighlightSq===name)sq.classList.add('hint-origin');if(gameReviewResults&&gameReviewResults[cursor]&&gameReviewResults[cursor].to===name){const rv=gameReviewResults[cursor],meta=MV_META[rv.label];if(rv&&meta){const bd=document.createElement('span');bd.className='square-badge '+meta.cls;bd.innerHTML=meta.sym;bd.title=meta.title;sq.appendChild(bd)}}const rcColor=rcSquares.get(name);if(rcColor)sq.classList.add(rcColor==='green'?'rc-green':'rc-red');if(targets.includes(name))sq.classList.add(piece?'capture':'target');if(piece){const img=document.createElement('img');img.className='piece '+(piece.color==='w'?'white':'black');img.src='assets/pieces/'+piece.color+piece.type.toUpperCase()+'.svg';img.alt=(piece.color==='w'?'white ':'black ')+pieceNames[piece.type];img.draggable=false;img.dataset.piece=piece.color+piece.type;sq.appendChild(img)}if((!flipped&&file===0)||(flipped&&file===7)){const c=document.createElement('span');c.className='coord rank';c.textContent=rank;sq.appendChild(c)}if((!flipped&&rank===1)||(flipped&&rank===8)){const c=document.createElement('span');c.className='coord file';c.textContent='abcdefgh'[file];sq.appendChild(c)}sq.addEventListener('click',()=>{if(dragJustFinished){dragJustFinished=false;return;}onSquare(name)});sq.addEventListener('pointerdown',e=>startPieceDrag(e,name));board.appendChild(sq)}
 if(animatedMove&&sourceRect){const destination=board.querySelector(`[data-square=\"${animatedMove.to}\"] .piece`);const targetRect=board.querySelector(`[data-square=\"${animatedMove.to}\"]`)?.getBoundingClientRect();if(destination&&targetRect){const dx=sourceRect.left-targetRect.left,dy=sourceRect.top-targetRect.top;destination.animate([{transform:`translate(${dx}px,${dy}px) scale(.96)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'})}}
 if(animatedMove&&game.isCheck()){const mate=game.isCheckmate(),kingColor=game.turn();let kingAt=null;for(let r=0;r<8&&!kingAt;r++)for(let f=0;f<8;f++){const name=squareName(f,8-r),piece=game.get(name);if(piece?.type==='k'&&piece.color===kingColor){kingAt=name;break}}const kingCell=kingAt&&board.querySelector(`[data-square=\"${kingAt}\"]`);board.classList.remove('check-feedback','mate-feedback');void board.offsetWidth;board.classList.add(mate?'mate-feedback':'check-feedback');if(kingCell){kingCell.classList.add(mate?'mate-flash':'check-flash');setTimeout(()=>kingCell.classList.remove('check-flash','mate-flash'),1000)}setTimeout(()=>board.classList.remove('check-feedback','mate-feedback'),1000)}
 if($('topPlayerDot')){const topC=flipped?'w':'b',botC=flipped?'b':'w';$('topPlayerDot').textContent=flipped?'♔':'♚';$('topPlayerName').textContent=playerNames[topC]|| (flipped?'white':'black');$('topPlayerRole').textContent=flipped?'white':'black';$('botPlayerDot').textContent=flipped?'♚':'♔';$('botPlayerName').textContent=playerNames[botC]|| (flipped?'black':'white');$('botPlayerRole').textContent=flipped?'black':'white';}
@@ -3090,7 +3102,38 @@ $('refreshDaily').addEventListener('click',()=>loadDailyPuzzle(true));$('solveDa
 // Daily-puzzle tutor: a separate Stockfish worker analyses the puzzle without interrupting the main board engine.
 const tutorHistory=[];
 let tutorChatGeneration=0;
-function resetTutorChat(){
+function resolveSolutionMoveCoords(fen, engineLine=''){
+  const pCtx=getActivePuzzleSolutionContext(fen);
+  const analysisFen=pCtx?pCtx.solveFen:fen;
+  let san='';
+  if(pCtx&&pCtx.expectedSan){
+    san=pCtx.expectedSan;
+  }else{
+    const pvMatch=String(engineLine||'').match(/PV 1 \([^)]*eval ([^)]+)\):\s*(.+)/);
+    if(pvMatch)san=pvMatch[2].trim().split(/\s+/)[0]||'';
+    if(!san&&latestLines.has(1))san=(latestLines.get(1).pvSan||'').split(/\s+/)[0]||'';
+  }
+  if(!san)return null;
+  try{
+    const tmp=new Chess(analysisFen);
+    const mv=tmp.move(san);
+    if(!mv)return null;
+    const pieceMap={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+    const traits=[];
+    if(tmp.isCheckmate())traits.push('a forcing checkmate');
+    else if(tmp.isCheck())traits.push('a strong check');
+    if(mv.captured)traits.push(`capturing the opponent's ${pieceMap[mv.captured]||'piece'}`);
+    if(mv.promotion)traits.push('promoting the pawn');
+    return {
+      from:mv.from,to:mv.to,san:mv.san,fen:analysisFen,
+      pieceWord:`your ${pieceMap[mv.piece]||'piece'}`,
+      ideaText:traits.length?traits.join(' and '):'stronger piece coordination and pressure',
+      isWrong:Boolean(pCtx&&pCtx.isWrong),
+      wrongMove:pCtx?.wrongMove||''
+    };
+  }catch{return null;}
+}
+function resetTutorChat(){hintHighlightSq=null;hintArrow=null;hintClickCount=0;hintLastFen='';
   tutorChatGeneration++;
   $('tutorSend').disabled=false;
   tutorHistory.length=0;
@@ -3288,6 +3331,36 @@ async function sendTutorMessage(message){
     const engineLine=await getTutorEngineLine(fen);
     if(generation!==tutorChatGeneration)return;
     const pCtx=getActivePuzzleSolutionContext(fen);
+    const isHintAsk=/\b(hint|clue|nudge|without|don'?t reveal|do not reveal|hide|no notation)\b/i.test(cleanMsg);
+    if(isHintAsk){
+      const keyFen=pCtx?pCtx.solveFen:fen;
+      if(hintLastFen!==keyFen){hintLastFen=keyFen;hintClickCount=0;}
+      hintClickCount++;
+      const mvInfo=resolveSolutionMoveCoords(fen,engineLine);
+      if(mvInfo&&hintClickCount===2){
+        // Hint 2: highlight the piece to move on the board (no arrow yet, no notation)
+        hintHighlightSq=mvInfo.from;hintArrow=null;
+        render();
+        const reply=`Look at the highlighted piece — **${mvInfo.pieceWord}**. ${mvInfo.isWrong?`First undo your last move, then focus on moving that piece for `:''}It's the key to creating ${mvInfo.ideaText}. Click **give me a hint** once more if you want me to draw the exact arrow.`;
+        tutorRenderContent(typing,reply);typing.classList.remove('typing');
+        tutorHistory.push({role:'assistant',content:reply});
+        return;
+      }
+      if(mvInfo&&hintClickCount>=3){
+        // Hint 3: draw the green arrow from piece -> ideal destination + explain the solution
+        hintHighlightSq=mvInfo.from;hintArrow={from:mvInfo.from,to:mvInfo.to};
+        if(mvInfo.isWrong&&cursor>0){
+          cursor--;game=new Chess(history[cursor]);selected=null;targets=[];lastMove=null;
+          wrongMoveSq=null;puzzleHintState='';
+        }
+        render();
+        const lineStr=(pCtx&&puzzleSolutionMoves.slice(puzzleStep,puzzleStep+4).join(' '))||'';
+        const reply=`Follow the green arrow: **${mvInfo.san}** (${mvInfo.from} → ${mvInfo.to}). It delivers ${mvInfo.ideaText}${lineStr&&lineStr!==mvInfo.san?`, continuing with \`${lineStr}\``:''}.`;
+        tutorRenderContent(typing,reply);typing.classList.remove('typing');
+        tutorHistory.push({role:'assistant',content:reply});
+        return;
+      }
+    }
     const puzzleContext=activeTutorPuzzle?{
       title:activeTutorPuzzle.title||'puzzle',
       fen:pCtx?pCtx.solveFen:activeTutorPuzzle.fen,
