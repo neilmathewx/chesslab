@@ -1277,6 +1277,16 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   #page-analysis .boardcard{padding:14px 16px!important}
   #page-analysis .boardwrap{max-width:min(100%,min(63vh,600px))!important}
   #page-analysis .workspace{gap:16px!important}
+  /* Fit Chess Tutor cleanly inside a single 100vh viewport with internal chat scroll only */
+  #page-analysis.mode-tutor{height:100vh!important;max-height:100vh!important;padding-bottom:14px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  #page-analysis.mode-tutor .pagehead{flex:0 0 auto!important;margin-bottom:12px!important}
+  #page-analysis.mode-tutor .workspace{flex:1 1 auto!important;min-height:0!important;align-items:stretch!important;overflow:hidden!important}
+  #page-analysis.mode-tutor .boardcard{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;overflow:hidden!important}
+  #page-analysis.mode-tutor .boardwrap{max-width:min(100%,calc(100vh - 285px),560px)!important}
+  #page-analysis.mode-tutor .rightcol{height:100%!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+  #page-analysis.mode-tutor .panel-slot-tutor{flex:1 1 auto!important;min-height:0!important;height:100%!important;display:flex!important;flex-direction:column!important}
+  #page-analysis.mode-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+  #page-analysis.mode-tutor .tutor-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
 }
 
 /* #5 Remove empty gap above board controls when player labels hidden */
