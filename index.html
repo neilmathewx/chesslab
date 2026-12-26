@@ -4848,7 +4848,7 @@ function showPage(name){
   const navKey=isReviewBoardMode?'review':name;
   document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===navKey));
   if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=isReviewBoardMode?'Game Review':(pageNames[name]||name);
-  window.location.hash=navKey;
+  if(window.location.hash!=='#'+navKey){window.location.hash=navKey;}
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
   if(name==='puzzles')initPuzzlesView();
   if(name==='openings')initOpeningsView();
@@ -5600,4 +5600,9 @@ document.querySelectorAll('[data-sidebar-toggle]').forEach(btn=>{
 });
 if($('pageBreadcrumb'))$('pageBreadcrumb').textContent='analysis studio';render();
 if(location.hash&&location.hash.slice(1)!=='analysis'&&pageNames[location.hash.slice(1)]){showPage(location.hash.slice(1))}
+window.addEventListener('hashchange',()=>{
+  const raw=(location.hash||'').replace(/^#/,'');
+  if(!raw||raw.includes('access_token=')||raw.includes('error_description='))return;
+  if(pageNames[raw])showPage(raw);
+});
 </script></body></html>
