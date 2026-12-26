@@ -1,0 +1,164 @@
+[
+  {
+    "id": "m1-scholars",
+    "title": "Scholar's Mate Finish",
+    "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "solution": ["Qxf7#"],
+    "rating": 650,
+    "difficulty": "beginner",
+    "themes": ["mate in 1"]
+  },
+  {
+    "id": "m1-fools",
+    "title": "Fool's Mate Pattern",
+    "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+    "solution": ["Qh4#"],
+    "rating": 620,
+    "difficulty": "beginner",
+    "themes": ["mate in 1"]
+  },
+  {
+    "id": "m1-backrank-rook",
+    "title": "Weak Back Rank",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "solution": ["Rd8#"],
+    "rating": 720,
+    "difficulty": "beginner",
+    "themes": ["mate in 1", "back rank"]
+  },
+  {
+    "id": "m1-backrank-queen",
+    "title": "Corridor Mate",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/4Q1K1 w - - 0 1",
+    "solution": ["Qe8#"],
+    "rating": 700,
+    "difficulty": "beginner",
+    "themes": ["mate in 1", "back rank"]
+  },
+  {
+    "id": "m1-smother-finish",
+    "title": "Smothered Mate Finish",
+    "fen": "6rk/6pp/8/5N2/8/8/6PP/6K1 w - - 0 1",
+    "solution": ["Ne7"],
+    "rating": 1400,
+    "difficulty": "club",
+    "themes": ["smothered mate"]
+  },
+  {
+    "id": "smother-classic",
+    "title": "Philidor's Smothered Mate",
+    "fen": "6rk/6pp/7N/8/8/8/6Q1/6K1 w - - 0 1",
+    "solution": ["Qg8+", "Rxg8", "Nf7#"],
+    "rating": 1650,
+    "difficulty": "advanced",
+    "themes": ["smothered mate", "mate in 2", "sacrifice"]
+  },
+  {
+    "id": "smother-setup",
+    "title": "Smothered Mate Setup",
+    "fen": "5r1k/6pp/7N/8/8/8/1Q4PP/6K1 w - - 0 1",
+    "solution": ["Qg7+"],
+    "rating": 1700,
+    "difficulty": "advanced",
+    "themes": ["smothered mate", "sacrifice"]
+  },
+  {
+    "id": "m2-backrank-sac",
+    "title": "Back-Rank Decoy",
+    "fen": "3r2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
+    "solution": ["Qxd8+"],
+    "rating": 920,
+    "difficulty": "beginner",
+    "themes": ["back rank", "sacrifice"]
+  },
+  {
+    "id": "m2-deflection-rook",
+    "title": "Rook Battery Back Rank",
+    "fen": "4r1k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "solution": ["Rd8"],
+    "rating": 1150,
+    "difficulty": "club",
+    "themes": ["back rank", "pin"]
+  },
+  {
+    "id": "skewer-rook-8th",
+    "title": "Rook Skewer on the 8th",
+    "fen": "2k4r/8/8/8/8/8/8/R5K1 w - - 0 1",
+    "solution": ["Ra8+"],
+    "rating": 940,
+    "difficulty": "beginner",
+    "themes": ["skewer", "endgame"]
+  },
+  {
+    "id": "skewer-king-queen",
+    "title": "Pin the Queen to the King",
+    "fen": "4k3/8/8/8/8/8/4R3/3qK3 w - - 0 1",
+    "solution": ["Re1"],
+    "rating": 1120,
+    "difficulty": "club",
+    "themes": ["pin", "skewer"]
+  },
+  {
+    "id": "pin-rook-king",
+    "title": "Absolute File Pin",
+    "fen": "4k3/4r3/8/8/8/8/4R3/4K3 w - - 0 1",
+    "solution": ["Rxe7+"],
+    "rating": 820,
+    "difficulty": "beginner",
+    "themes": ["pin", "endgame"]
+  },
+  {
+    "id": "fork-royal-c7",
+    "title": "Knight Fork on King & Queen",
+    "fen": "4k3/8/3q4/2N5/8/8/8/4K3 w - - 0 1",
+    "solution": ["Ne6"],
+    "rating": 1180,
+    "difficulty": "club",
+    "themes": ["fork"]
+  },
+  {
+    "id": "fork-royal-e6",
+    "title": "Classic Royal Fork",
+    "fen": "3qk3/8/8/5N2/8/8/8/4K3 w - - 0 1",
+    "solution": ["Nd6+"],
+    "rating": 1050,
+    "difficulty": "beginner",
+    "themes": ["fork"]
+  },
+  {
+    "id": "fork-rook-king",
+    "title": "Knight Fork on King & Rook",
+    "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+    "solution": ["Nc7+"],
+    "rating": 980,
+    "difficulty": "beginner",
+    "themes": ["fork"]
+  },
+  {
+    "id": "discovered-check-rook",
+    "title": "Discovered Check Tactics",
+    "fen": "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1",
+    "solution": ["Nxc7+"],
+    "rating": 1220,
+    "difficulty": "club",
+    "themes": ["discovered attack", "fork"]
+  },
+  {
+    "id": "m2-queen-rook-mate",
+    "title": "Back-Rank Mate in 2",
+    "fen": "5rk1/5ppp/8/8/8/8/5QPP/3R2K1 w - - 0 1",
+    "solution": ["Qxf8+", "Kxf8", "Rd8#"],
+    "rating": 1350,
+    "difficulty": "club",
+    "themes": ["mate in 2", "back rank", "sacrifice"]
+  },
+  {
+    "id": "m1-queen-knight",
+    "title": "Queen & Knight Kiss",
+    "fen": "6k1/5ppp/6N1/8/8/8/5QPP/6K1 w - - 0 1",
+    "solution": ["Qf8#"],
+    "rating": 1080,
+    "difficulty": "beginner",
+    "themes": ["mate in 1", "smothered mate"]
+  }
+]
