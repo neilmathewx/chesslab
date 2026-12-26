@@ -1357,9 +1357,94 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 
 /* #9 Snappier Eval Bar transition */
 .eval-rail-fill{transition:height .22s cubic-bezier(.22,.75,.25,1)!important}
+/* Subtle self-drawing Indian paisley (boteh) ink backdrop across all pages */
+.paisley-backdrop{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.home-screen{background:transparent!important;z-index:1!important}
+.home-screen > .home-center{position:relative;z-index:2}
+.app{position:relative;z-index:1}
+.paisley-backdrop svg{width:100%;height:100%;display:block}
+.paisley-group .ps-outer,.paisley-group .ps-inner,.paisley-group .ps-core,.paisley-group .ps-stem{fill:none;stroke:#DFB88C;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.paisley-group .ps-outer{stroke-width:1.15;opacity:.14}
+.paisley-group .ps-inner{stroke-width:.85;opacity:.10}
+.paisley-group .ps-core{stroke-width:.75;opacity:.11}
+.paisley-group .ps-stem{stroke-width:.8;opacity:.10}
+.paisley-group .ps-dot{fill:#DFB88C;opacity:0;animation:paisley-dot 18s ease-in-out infinite}
+.paisley-group{animation:paisley-drift 22s ease-in-out infinite alternate}
+.paisley-group .ps-outer{animation:paisley-draw 18s cubic-bezier(.45,.05,.25,1) infinite}
+.paisley-group .ps-inner{animation:paisley-draw-inner 18s cubic-bezier(.45,.05,.25,1) infinite}
+.paisley-group .ps-core,.paisley-group .ps-stem{animation:paisley-draw-core 18s cubic-bezier(.45,.05,.25,1) infinite}
+.paisley-p2,.paisley-p2 .ps-outer,.paisley-p2 .ps-inner,.paisley-p2 .ps-core,.paisley-p2 .ps-stem,.paisley-p2 .ps-dot{animation-delay:-5s}
+.paisley-p3,.paisley-p3 .ps-outer,.paisley-p3 .ps-inner,.paisley-p3 .ps-core,.paisley-p3 .ps-stem,.paisley-p3 .ps-dot{animation-delay:-9s}
+.paisley-p4,.paisley-p4 .ps-outer,.paisley-p4 .ps-inner,.paisley-p4 .ps-core,.paisley-p4 .ps-stem,.paisley-p4 .ps-dot{animation-delay:-13s}
+.paisley-p5,.paisley-p5 .ps-outer,.paisley-p5 .ps-inner,.paisley-p5 .ps-core,.paisley-p5 .ps-stem,.paisley-p5 .ps-dot{animation-delay:-3s}
+.paisley-p6,.paisley-p6 .ps-outer,.paisley-p6 .ps-inner,.paisley-p6 .ps-core,.paisley-p6 .ps-stem,.paisley-p6 .ps-dot{animation-delay:-11s}
+@keyframes paisley-draw{
+  0%{stroke-dashoffset:1;opacity:0}
+  10%{opacity:.14}
+  38%{stroke-dashoffset:0;opacity:.14}
+  72%{stroke-dashoffset:0;opacity:.11}
+  92%{stroke-dashoffset:0;opacity:0}
+  100%{stroke-dashoffset:1;opacity:0}
+}
+@keyframes paisley-draw-inner{
+  0%,14%{stroke-dashoffset:1;opacity:0}
+  24%{opacity:.10}
+  50%{stroke-dashoffset:0;opacity:.10}
+  74%{stroke-dashoffset:0;opacity:.08}
+  92%{stroke-dashoffset:0;opacity:0}
+  100%{stroke-dashoffset:1;opacity:0}
+}
+@keyframes paisley-draw-core{
+  0%,26%{stroke-dashoffset:1;opacity:0}
+  36%{opacity:.11}
+  58%{stroke-dashoffset:0;opacity:.11}
+  76%{stroke-dashoffset:0;opacity:.08}
+  92%{stroke-dashoffset:0;opacity:0}
+  100%{stroke-dashoffset:1;opacity:0}
+}
+@keyframes paisley-dot{
+  0%,36%{opacity:0}
+  50%,72%{opacity:.14}
+  92%,100%{opacity:0}
+}
+@keyframes paisley-drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,-8px,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .paisley-group,.paisley-group path,.paisley-group circle{animation:none!important;stroke-dashoffset:0!important}
+  .paisley-group .ps-outer{opacity:.09}
+  .paisley-group .ps-inner,.paisley-group .ps-core,.paisley-group .ps-stem{opacity:.06}
+  .paisley-group .ps-dot{opacity:.08}
+}
 </style>
 </head>
 <body class="dark-mode">
+<div class="paisley-backdrop" id="paisleyBackdrop" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <g id="botehMotif">
+        <path class="ps-outer" pathLength="1" d="M 0,-72 C 26,-70 46,-46 46,-16 C 46,24 18,58 -10,66 C -34,72 -52,56 -48,34 C -44,10 -22,6 -20,-16 C -18,-36 -30,-52 -16,-62 C -10,-66 -6,-72 0,-72 Z"/>
+        <path class="ps-inner" pathLength="1" d="M 0,-55 C 18,-53 31,-35 31,-13 C 31,15 11,42 -9,48 C -25,52 -36,42 -33,27 C -30,13 -16,9 -14,-8 C -12,-24 -20,-38 -10,-47 C -6,-51 -3,-55 0,-55 Z"/>
+        <path class="ps-core" pathLength="1" d="M 1,-32 C 11,-28 16,-14 14,1 C 12,16 1,28 -9,26 C -17,24 -18,12 -12,4 C -6,-4 -2,-16 1,-32 Z"/>
+        <path class="ps-stem" pathLength="1" d="M -2,-68 C -10,-80 -4,-94 8,-92"/>
+        <circle class="ps-dot" cx="0" cy="4" r="2.6"/>
+        <circle class="ps-dot" cx="12" cy="-22" r="1.9"/>
+        <circle class="ps-dot" cx="-18" cy="36" r="1.9"/>
+        <circle class="ps-dot" cx="22" cy="14" r="1.7"/>
+        <circle class="ps-dot" cx="4" cy="44" r="1.6"/>
+        <circle class="ps-dot" cx="8" cy="-46" r="1.6"/>
+        <circle class="ps-dot" cx="-28" cy="-4" r="1.4"/>
+      </g>
+    </defs>
+    <g class="paisley-group paisley-p1" transform="translate(115,155) rotate(-22) scale(1.15)"><use href="#botehMotif"/></g>
+    <g class="paisley-group paisley-p2" transform="translate(1320,175) rotate(28) scale(1.22)"><use href="#botehMotif"/></g>
+    <g class="paisley-group paisley-p3" transform="translate(175,745) rotate(138) scale(1.08)"><use href="#botehMotif"/></g>
+    <g class="paisley-group paisley-p4" transform="translate(1290,740) rotate(-145) scale(1.18)"><use href="#botehMotif"/></g>
+    <g class="paisley-group paisley-p5" transform="translate(720,90) rotate(90) scale(0.72)"><use href="#botehMotif"/></g>
+    <g class="paisley-group paisley-p6" transform="translate(715,825) rotate(-88) scale(0.76)"><use href="#botehMotif"/></g>
+  </svg>
+</div>
 
 <section id="homeScreen" class="home-screen" aria-label="chatranj welcome">
   <div class="home-grain" aria-hidden="true"></div>
