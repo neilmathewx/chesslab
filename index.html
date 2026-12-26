@@ -841,6 +841,11 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .review-graph-wrap svg{display:block;width:100%;height:78px;cursor:pointer}
 .review-graph-legend{display:flex;justify-content:space-between;font:600 8px 'JetBrains Mono',monospace;color:var(--muted);margin-top:4px;letter-spacing:.08em}
 .review-counts{display:grid;gap:4px}
+.card.analysis.hide-eval-header .evalrow,
+.card.analysis.hide-eval-header .evalbar,
+.card.analysis.hide-eval-header .evallegend,
+.card.analysis.hide-eval-header .bestmove{display:none!important}
+.card.analysis.hide-eval-header #reviewCardTabs{margin-top:0}
 .review-count-row{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;gap:6px;padding:4px 6px;border-radius:7px;font:600 10px 'JetBrains Mono',monospace}
 .review-count-row:nth-child(odd){background:color-mix(in srgb,var(--pale) 60%,transparent)}
 .review-count-row .rc-label{display:flex;align-items:center;gap:6px;color:var(--ink)}
@@ -2134,16 +2139,25 @@ function estimateEloFromAccuracy(acc, opts={}){
   return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
 }
 let activeReviewCard=0;
+function syncReviewEvalVisibility(){
+  const card=document.querySelector('.card.analysis');
+  if(!card)return;
+  const hasReview=!!(gameReviewSummary&&gameReviewResults&&!gameReviewRunning);
+  const hide=hasReview&&(activeReviewCard===2||activeReviewCard===3);
+  card.classList.toggle('hide-eval-header',hide);
+}
 document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(btn=>{
   btn.addEventListener('click',()=>{
     activeReviewCard=parseInt(btn.dataset.rcard,10)||0;
     document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',b===btn));
+    syncReviewEvalVisibility();
     renderReviewTab($('tabContent'));
   });
 });
 function setActiveReviewCard(idx){
   activeReviewCard=((idx%4)+4)%4;
   document.querySelectorAll('#reviewCardTabs [data-rcard]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.rcard,10)===activeReviewCard));
+  syncReviewEvalVisibility();
   renderReviewTab($('tabContent'));
 }
 function renderMoveBadgeHtml(ply){
@@ -2656,6 +2670,7 @@ function buildEloWormSvg(){
 }
 function renderReviewTab(panel){
   if(!panel)return;
+  syncReviewEvalVisibility();
   if(gameReviewRunning){
     panel.innerHTML='<div class="tab-copy"><strong>analyzing your game…</strong><p>Stockfish is reviewing every move. Accuracy, predicted Elo, remarks, categories, and the Elo worm graph will appear here automatically.</p></div>';
     return;
