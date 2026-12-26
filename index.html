@@ -1250,6 +1250,9 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .op-mode-tabs button{border:0;background:transparent;color:var(--muted);font:700 11.5px 'Manrope',sans-serif;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .op-mode-tabs button.active{background:var(--navy);color:#241C19}
 .op-back-btn{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px}
+.best-compare-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(182,138,105,.10);border:1px solid var(--line);font:600 10.5px 'JetBrains Mono',monospace;margin:8px 0 4px}
+.best-compare-strip .cmp-played{color:#E08A80}
+.best-compare-strip .cmp-best{color:#7FC49E}
 </style>
 </head>
 <body class="dark-mode">
@@ -1871,6 +1874,20 @@ function detectOpening(sans){
     }
   }
   return best?{eco:best.eco,name:best.name}:null;
+}
+let bestPreviewActive=false, bestPreviewTimer=null, bestPreviewSavedCursor=null;
+function stopBestPreview(restoreBoard=false){
+  if(bestPreviewTimer){clearInterval(bestPreviewTimer);bestPreviewTimer=null;}
+  if(restoreBoard&&bestPreviewSavedCursor!==null&&history[bestPreviewSavedCursor]){
+    cursor=bestPreviewSavedCursor;
+    game=new Chess(history[cursor]);
+    const rv=gameReviewResults&&gameReviewResults[cursor];
+    lastMove=rv&&rv.from?[rv.from,rv.to]:null;
+    rcArrows.length=0;
+    render({from:rv?.from,to:rv?.to});
+  }
+  bestPreviewActive=false;
+  bestPreviewSavedCursor=null;
 }
 let reviewAutoPlayTimer=null;
 function stopReviewAutoPlay(){
@@ -2583,15 +2600,26 @@ function renderReviewTab(panel){
     const retryBtnHtml=mistakeCount?`<button type="button" class="primary" id="retryMistakesBtn">↺ retry mistakes (${mistakeCount})</button>`:`<button type="button" class="secondary" disabled>no mistakes to retry</button>`;
     bodyHtml=`${opHtml}<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div><div class="review-card-actions">${retryBtnHtml}</div>`;
   }else if(activeReviewCard===1){
-    const curRev=gameReviewResults[cursor]||gameReviewResults[1];
+    const displayPly=(bestPreviewActive&&bestPreviewSavedCursor!==null)?bestPreviewSavedCursor:cursor;
+    const curRev=gameReviewResults[displayPly]||gameReviewResults[1];
     if(curRev){
       const m=MV_META[curRev.label];
       const isSuboptimal=['inaccuracy','mistake','miss','blunder'].includes(curRev.label);
       const reasonText=explainMoveClassification(curRev);
       const moverName=playerNames[curRev.color]||(curRev.color==='w'?'White':'Black');
-      bodyHtml=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div><small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${cursor<=1?'disabled':''}>← prev</button><button type="button" class="secondary" id="revPlayBtn" title="auto-play / pause (Space)">${reviewAutoPlayTimer?'⏸':'▶'}</button><button type="button" class="secondary" id="revNextBtn" ${cursor>=history.length-1?'disabled':''}>next →</button>${isSuboptimal&&curRev.bestUci?`<button type="button" class="secondary" id="showBestArrowBtn">show best move</button>`:''}<button type="button" class="secondary" id="askReviewTutorBtn">ask tutor why</button></div></div>`;
+      const fmtEval=cp=>{if(!Number.isFinite(cp))return '0.0';const v=cp/100;return (v>0?'+':'')+v.toFixed(1);};
+      const compareHtml=(isSuboptimal&&curRev.bestSan)
+        ?`<div class="best-compare-strip"><span class="cmp-played">Played ${escapeHtml(curRev.san)} (${fmtEval(curRev.whiteCp)})</span><span class="cmp-best">Best ${escapeHtml(curRev.bestSan)} (${fmtEval(curRev.prevWhiteCp)})</span></div>`
+        :'';
+      const bestToggleBtn=(isSuboptimal&&curRev.bestUci)
+        ?`<button type="button" class="${bestPreviewActive?'primary':'secondary'}" id="showBestArrowBtn">${bestPreviewActive?'Back to played':'Show best move'}</button>`
+        :'';
+      const playLineBtn=(isSuboptimal&&bestPreviewActive&&curRev.prevPvSan)
+        ?`<button type="button" class="secondary" id="playBestLineBtn">Play line →</button>`
+        :'';
+      bodyHtml=`<div class="review-move-card"><div class="review-move-head"><strong>Move ${Math.ceil(curRev.ply/2)} · ${escapeHtml(moverName)} played ${curRev.san}</strong><span class="mv-badge ${m.cls}" style="padding:0 8px;width:auto">${m.sym} ${m.title}</span></div>${compareHtml}<small>${reasonText}</small><div class="review-move-actions"><button type="button" class="secondary" id="revPrevBtn" ${displayPly<=1?'disabled':''}>← Prev</button><button type="button" class="secondary" id="revPlayBtn" title="Auto-play / pause (Space)">${reviewAutoPlayTimer?'⏸':'▶'}</button><button type="button" class="secondary" id="revNextBtn" ${displayPly>=history.length-1?'disabled':''}>Next →</button>${bestToggleBtn}${playLineBtn}<button type="button" class="secondary" id="askReviewTutorBtn">Ask tutor why</button></div></div>`;
     }else{
-      bodyHtml='<div class="empty-state">step to any move to inspect its coaching remark.</div>';
+      bodyHtml='<div class="empty-state">Step to any move to inspect its coaching remark.</div>';
     }
   }else if(activeReviewCard===2){
     const countRows=MV_ORDER.map(k=>{
@@ -2615,13 +2643,14 @@ function renderReviewTab(panel){
   const shareBtn=$('shareReviewCardBtn');
   if(shareBtn)shareBtn.addEventListener('click',downloadReviewSummaryCard);
 
-  const curRev=gameReviewResults[cursor];
+  const activeRevPly=(bestPreviewActive&&bestPreviewSavedCursor!==null)?bestPreviewSavedCursor:cursor;
+  const curRev=gameReviewResults[activeRevPly];
   const revPrev=$('revPrevBtn');
-  if(revPrev)revPrev.addEventListener('click',()=>{stopReviewAutoPlay();if(cursor>1){cursor--;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();}});
+  if(revPrev)revPrev.addEventListener('click',()=>{stopBestPreview(false);stopReviewAutoPlay();if(cursor>1){cursor--;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});renderReviewTab(panel);analysePosition();}});
   const revPlay=$('revPlayBtn');
-  if(revPlay)revPlay.addEventListener('click',toggleReviewAutoPlay);
+  if(revPlay)revPlay.addEventListener('click',()=>{stopBestPreview(false);toggleReviewAutoPlay();});
   const revNext=$('revNextBtn');
-  if(revNext)revNext.addEventListener('click',()=>{stopReviewAutoPlay();if(cursor<history.length-1){cursor++;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});if(cursor===gameReviewResults.length-1&&gameReviewResults[cursor]?.afterFen===game.fen())setActiveReviewCard(2);else renderReviewTab(panel);analysePosition();}});
+  if(revNext)revNext.addEventListener('click',()=>{stopBestPreview(false);stopReviewAutoPlay();if(cursor<history.length-1){cursor++;game=new Chess(history[cursor]);const rv=gameReviewResults[cursor];lastMove=rv&&rv.from?[rv.from,rv.to]:null;playSoundForPly(cursor);clearAnnotations();render({from:rv?.from,to:rv?.to});if(cursor===gameReviewResults.length-1&&gameReviewResults[cursor]?.afterFen===game.fen())setActiveReviewCard(2);else renderReviewTab(panel);analysePosition();}});
   const wormSvg=$('eloWormSvg');
   if(wormSvg){
     const getMvFromEvent=e=>{
@@ -2687,12 +2716,53 @@ function renderReviewTab(panel){
   const showBtn=$('showBestArrowBtn');
   if(showBtn&&curRev&&curRev.bestUci&&curRev.ply>0){
     showBtn.addEventListener('click',()=>{
-      cursor=curRev.ply-1;game=new Chess(history[cursor]);selected=null;targets=[];lastMove=null;
-      render();
+      if(bestPreviewActive){
+        stopBestPreview(true);
+        renderReviewTab(panel);
+        return;
+      }
+      stopReviewAutoPlay();
+      bestPreviewSavedCursor=curRev.ply;
+      bestPreviewActive=true;
+      // Show the pre-move board cleanly WITHOUT overwriting cursor or losing Card 2 context
+      game=new Chess(history[curRev.ply-1]);
+      selected=null;targets=[];lastMove=null;
       rcArrows.length=0;
+      if(curRev.from&&curRev.to)rcArrows.push({from:curRev.from,to:curRev.to,color:'red'});
       rcArrows.push({from:curRev.bestUci.slice(0,2),to:curRev.bestUci.slice(2,4),color:'green'});
+      render();
       renderArrows();
-      toast(`best move was ${curRev.bestSan}`);
+      renderReviewTab(panel);
+    });
+  }
+  const playLineBtn=$('playBestLineBtn');
+  if(playLineBtn&&curRev&&curRev.prevPvSan){
+    playLineBtn.addEventListener('click',()=>{
+      if(bestPreviewTimer){clearInterval(bestPreviewTimer);bestPreviewTimer=null;}
+      const sans=curRev.prevPvSan.trim().split(/\s+/).slice(0,4).filter(Boolean);
+      if(!sans.length)return;
+      const gStep=new Chess(history[curRev.ply-1]);
+      game=new Chess(history[curRev.ply-1]);
+      rcArrows.length=0;selected=null;targets=[];lastMove=null;
+      render();
+      let idx=0;
+      playLineBtn.disabled=true;playLineBtn.textContent='Playing…';
+      bestPreviewTimer=setInterval(()=>{
+        if(idx>=sans.length){
+          clearInterval(bestPreviewTimer);bestPreviewTimer=null;
+          const b=$('playBestLineBtn');if(b){b.disabled=false;b.textContent='Replay line →';}
+          return;
+        }
+        try{
+          const mv=gStep.move(sans[idx]);
+          if(!mv){clearInterval(bestPreviewTimer);bestPreviewTimer=null;return;}
+          game=new Chess(gStep.fen());
+          lastMove=[mv.from,mv.to];
+          playMoveSound(mv,idx%2===0?'self':'opponent');
+          render({from:mv.from,to:mv.to});
+        }catch{clearInterval(bestPreviewTimer);bestPreviewTimer=null;}
+        idx++;
+      },650);
     });
   }
   const askBtn=$('askReviewTutorBtn');
