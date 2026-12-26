@@ -1382,6 +1382,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){
   .paisley-backdrop{animation:none!important;opacity:.10!important;transform:none!important}
 }
+/* Disable all animations globally except the emerging corner/edge paisley backdrop */
+*:not(.paisley-backdrop),*:not(.paisley-backdrop)::before,*:not(.paisley-backdrop)::after{animation:none!important}
+.paisley-backdrop{animation:paisley-emerge 12s cubic-bezier(.35,.05,.25,1) infinite!important}
+.home-tagline,.enter-button,.emerge-word .vf-char,.home-theme-toggle,.worm-line,.worm-area,.worm-dot{opacity:1!important;transform:none!important}
+.worm-line{stroke-dashoffset:0!important}
 </style>
 </head>
 <body class="dark-mode">
