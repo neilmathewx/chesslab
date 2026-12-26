@@ -1204,7 +1204,7 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
   #page-daily .daily-feature{
     display:grid!important;
     grid-template-columns:minmax(380px,1.15fr) minmax(260px,.85fr)!important;
-    grid-template-rows:auto!important;
+    grid-template-rows:auto auto auto auto auto auto!important;
     grid-template-areas:
       "preview meta"
       "preview title"
@@ -1214,17 +1214,19 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
       "preview credit"!important;
     column-gap:34px!important;
     row-gap:12px!important;
-    align-items:center!important;
-    align-content:center!important;
+    min-height:0!important;
+    height:auto!important;
+    align-items:start!important;
+    align-content:start!important;
   }
-  #page-daily .daily-preview{grid-area:preview!important;margin:0!important;min-height:min(66vh,540px)!important;padding:14px!important}
+  #page-daily .daily-preview{grid-area:preview!important;margin:0!important;min-height:0!important;padding:14px!important;align-self:start!important;position:sticky!important;top:24px!important}
   #page-daily .daily-preview img{max-height:min(64vh,520px)!important;width:100%!important;object-fit:contain!important}
-  #page-daily .daily-meta{grid-area:meta!important;align-self:end!important}
+  #page-daily .daily-meta{grid-area:meta!important;align-self:start!important;margin-top:0!important}
   #page-daily .daily-feature h2{grid-area:title!important;margin:0!important}
   #page-daily .daily-feature>p{grid-area:desc!important;margin:0!important}
   #page-daily .daily-actions{grid-area:actions!important;align-self:start!important}
   #page-daily .daily-solution{grid-area:sol!important;margin:0!important}
-  #page-daily .daily-credit{grid-area:credit!important;margin:0!important;align-self:start!important}
+  #page-daily .daily-credit{grid-area:credit!important;margin:0!important;padding-top:8px!important;align-self:start!important}
 }
 
 /* Openings Library section */
