@@ -1254,16 +1254,21 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .gr-account-list::-webkit-scrollbar{width:6px}
 .gr-account-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
 
-/* Hide section eyebrow captions and align headings, sidebar toggle, and header controls with the sidebar logo */
+/* Hide section eyebrow captions and center headings in a unified hairline top bar aligned with the sidebar logo */
 .pagehead .eyebrow{display:none!important}
-.pagehead{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:40px!important;gap:14px}
-.pagehead h1{margin:0!important;line-height:1!important}
-.pagehead > div:first-child{display:flex;align-items:center;min-height:40px}
-.pagehead .head-actions{display:flex!important;align-items:center!important;min-height:40px!important;gap:9px;margin:0!important}
+.pagehead{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;min-height:40px!important;gap:14px;padding-bottom:14px!important;border-bottom:1px solid var(--line)!important}
+.pagehead h1{margin:0!important;line-height:1!important;text-align:center!important}
+.pagehead > div:first-child{position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;pointer-events:none}
+.pagehead .head-actions{position:relative;z-index:1;display:flex!important;align-items:center!important;min-height:40px!important;gap:9px;margin:0 0 0 auto!important}
 .pagehead .sidebar-pill{width:40px!important;height:40px!important;margin:0!important}
 .pagehead .head-actions > button,.pagehead .head-actions > a,.pagehead .head-actions > span{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;box-sizing:border-box}
 .pagehead .head-actions > .sidebar-pill{display:grid!important;place-items:center!important;padding:0!important}
 .pagehead .head-actions > [hidden]{display:none!important}
+@media(max-width:600px){
+  .pagehead{justify-content:space-between!important}
+  .pagehead > div:first-child{position:static!important;transform:none!important;justify-content:flex-start!important}
+  .pagehead h1{text-align:left!important;font-size:24px!important}
+}
 
 /* #6 Tighten desktop layout so UI fits cleanly inside one viewport */
 @media(min-width:761px){
