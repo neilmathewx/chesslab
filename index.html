@@ -1099,6 +1099,20 @@ const SUPABASE_KEY='sb_publishable_gdle2U2DafhawnQ_0Q8oKQ_-_s9eLbT';
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 let playerNames={w:'white',b:'black'};
+let playerRatings={w:null,b:null};
+function extractPlayerRatings(pgn){
+  const raw=String(pgn||'');
+  const parseElo=re=>{
+    const m=raw.match(re);
+    if(!m||!m[1])return null;
+    const n=parseInt(m[1],10);
+    return Number.isFinite(n)&&n>=100&&n<=3500?n:null;
+  };
+  return {
+    w:parseElo(/\[WhiteElo\s+"(\d+)"\]/i),
+    b:parseElo(/\[BlackElo\s+"(\d+)"\]/i)
+  };
+}
 function extractPlayerNames(pgn, title=''){
   let w='white', b='black';
   const raw=String(pgn||'');
@@ -1439,13 +1453,41 @@ let gameReviewResults=null; // array indexed by ply (1..history.length-1)
 let gameReviewSummary=null;
 let gameReviewRunning=false;
 
-// Harsher Chess.com-style accuracy & predicted Elo mapping
+// CAPS2 / Lichess-style accuracy, volatility weighting & anchored predicted Elo
 function moveAccuracyFromWpLoss(wpLoss){
-  return Math.max(0,Math.min(100,100*Math.exp(-0.072*wpLoss)));
+  return Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wpLoss)-3.1669));
 }
-function estimateEloFromAccuracy(acc){
+function aggregateGameAccuracy(entries){
+  // entries: [{ acc, weight }] (excluding book moves when non-book moves exist)
+  const pool=entries.filter(e=>!e.isBook);
+  const list=pool.length?pool:entries;
+  if(!list.length)return 0;
+  let wSum=0,wAcc=0,invSum=0;
+  for(const e of list){
+    const w=Math.max(0.5,Math.min(12,e.weight||1));
+    wSum+=w;
+    wAcc+=e.acc*w;
+    invSum+=1/Math.max(5,e.acc);
+  }
+  const volMean=wAcc/wSum;
+  const harmMean=list.length/invSum;
+  return Math.round(((volMean+harmMean)/2)*10)/10;
+}
+function estimateEloFromAccuracy(acc, opts={}){
   const a=Math.max(0,Math.min(100,acc));
   const raw=400+Math.pow(a/100,2.35)*2150;
+  const baseElo=opts.baseElo;
+  const oppElo=opts.oppElo;
+  const plyCount=opts.plyCount||40;
+  if(Number.isFinite(baseElo)&&baseElo>=100){
+    const anchor=Number.isFinite(oppElo)&&oppElo>=100?(0.65*baseElo+0.35*oppElo):baseElo;
+    // Short games dampen extreme swings; longer games let accuracy drive more of the Game Rating
+    const lenFactor=Math.max(0.35,Math.min(1,plyCount/44));
+    const accWeight=0.52*lenFactor;
+    const blended=anchor*(1-accWeight)+raw*accWeight;
+    const clamped=Math.max(anchor-700,Math.min(anchor+700,blended));
+    return Math.round(Math.max(100,Math.min(3100,clamped))/10)*10;
+  }
   return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
 }
 let activeReviewCard=0;
@@ -1522,7 +1564,7 @@ function evalPositionWhiteCp(worker, fen, depth=9){
     worker.postMessage('go movetime 180');
   });
 }
-function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFen, afterFen, seqSoFar, prevLoss}){
+function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFen, afterFen, seqSoFar, prevLoss, playerElo}){
   if(legalCount===1)return 'forced';
   // Check book openings first (up to ply 12) so theory moves are never labeled Great/Best
   if(ply<=12&&BOOK_OPENINGS.has(seqSoFar))return 'book';
@@ -1534,18 +1576,21 @@ function classifyMove({ply, san, color, prevEval, nextEval, legalCount, beforeFe
   const gapToSecond=secondForMover!==null?Math.max(0,bestForMover-secondForMover):0;
   const isTopMove=prevEval.bestSan&&san.replace(/[+#!?]/g,'')===prevEval.bestSan.replace(/[+#!?]/g,'');
 
-  // Strict Chess.com-style Brilliant (!!):
+  // Rating-aware Chess.com-style Brilliant (!!):
   // Must be a TRUE material sacrifice (>= 2 points net loss on the board),
-  // top engine move (<= 10 cp loss), position stays clearly winning/strong (>= +0.50),
-  // and NOT already completely crushing beforehand (< +6.50).
+  // sound top engine move, and NOT already completely crushing beforehand.
   const matBefore=materialTotal(beforeFen,color);
   const matAfter=materialTotal(afterFen,color);
   const oppBefore=materialTotal(beforeFen,color==='w'?'b':'w');
   const oppAfter=materialTotal(afterFen,color==='w'?'b':'w');
   const netMatDelta=(matAfter-oppAfter)-(matBefore-oppBefore);
   const isTrueSacrifice=netMatDelta<=-2;
+  const elo=Number.isFinite(playerElo)?playerElo:1800;
+  const brMaxLoss=elo<1200?20:elo<1800?12:8;
+  const brMinEval=elo<1200?25:elo<1800?45:60;
+  const brMaxBefore=elo<1200?750:elo<1800?680:620;
 
-  if(ply>6&&(isTopMove||cpLoss<=10)&&isTrueSacrifice&&playedForMover>=50&&bestForMover<650)return 'brilliant';
+  if(ply>6&&(isTopMove||cpLoss<=brMaxLoss)&&isTrueSacrifice&&playedForMover>=brMinEval&&bestForMover<brMaxBefore)return 'brilliant';
   if(ply>6&&(isTopMove||cpLoss<=12)&&gapToSecond>=180&&playedForMover>=-30)return 'great';
   if(isTopMove||cpLoss<=10)return 'best';
   if(cpLoss<=25)return 'excellent';
@@ -1598,6 +1643,13 @@ async function runFullGameReview(){
     const counts={w:{},b:{}};
     MV_ORDER.forEach(k=>{counts.w[k]=0;counts.b[k]=0;});
     const accList={w:[],b:[]};
+    const whiteWps=evals.map(e=>cpToWinProb(e.whiteCp));
+    const windowSize=Math.max(2,Math.min(8,Math.ceil(total/10)));
+    const stdDev=arr=>{
+      if(arr.length<2)return 0.5;
+      const m=arr.reduce((a,b)=>a+b,0)/arr.length;
+      return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/arr.length);
+    };
     let prevLoss=0;
 
     for(let ply=1;ply<total;ply++){
@@ -1614,12 +1666,25 @@ async function runFullGameReview(){
       const wpAfter=cpToWinProb(evals[ply].whiteCp*sign);
       const wpLoss=Math.max(0,wpBefore-wpAfter);
       const moveAcc=moveAccuracyFromWpLoss(wpLoss);
-      accList[color].push(moveAcc);
-      const rollingElo=estimateEloFromAccuracy(accList[color].reduce((a,b)=>a+b,0)/accList[color].length);
       const cpLoss=Math.max(0,(evals[ply-1].whiteCp-evals[ply].whiteCp)*sign);
       const label=classifyMove({
         ply,san,color,prevEval:evals[ply-1],nextEval:evals[ply],
-        legalCount,beforeFen,afterFen,seqSoFar,prevLoss
+        legalCount,beforeFen,afterFen,seqSoFar,prevLoss,
+        playerElo:playerRatings[color]
+      });
+      // Volatility weight over nearby positions (balanced/sharp positions weigh more than +/-8 endgames)
+      const wStart=Math.max(0,ply-windowSize);
+      const wSlice=whiteWps.slice(wStart,ply+1);
+      const vol=stdDev(wSlice);
+      const balanceBoost=1+Math.max(0,1-Math.abs(wpBefore-50)/50)*0.6;
+      const weight=Math.max(0.5,Math.min(12,(0.6+vol*0.45)*balanceBoost));
+      accList[color].push({acc:moveAcc,weight,isBook:label==='book'});
+      const rollingAcc=aggregateGameAccuracy(accList[color]);
+      const oppColor=color==='w'?'b':'w';
+      const rollingElo=estimateEloFromAccuracy(rollingAcc,{
+        baseElo:playerRatings[color],
+        oppElo:playerRatings[oppColor],
+        plyCount:ply
       });
       prevLoss=cpLoss;
       counts[color][label]=(counts[color][label]||0)+1;
@@ -1637,15 +1702,18 @@ async function runFullGameReview(){
       });
     }
 
-    const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
-    const wAcc=Math.round(avg(accList.w)*10)/10;
-    const bAcc=Math.round(avg(accList.b)*10)/10;
+    const wAcc=aggregateGameAccuracy(accList.w);
+    const bAcc=aggregateGameAccuracy(accList.b);
+    const plyCount=total-1;
     gameReviewResults=results;
     gameReviewSummary={
       evals:evals.map(e=>e.whiteCp),
       counts,
       accuracy:{w:wAcc,b:bAcc},
-      predictedElo:{w:estimateEloFromAccuracy(wAcc),b:estimateEloFromAccuracy(bAcc)}
+      predictedElo:{
+        w:estimateEloFromAccuracy(wAcc,{baseElo:playerRatings.w,oppElo:playerRatings.b,plyCount}),
+        b:estimateEloFromAccuracy(bAcc,{baseElo:playerRatings.b,oppElo:playerRatings.w,plyCount})
+      }
     };
     gameReviewRunning=false;
     bar.style.width='100%';lbl.textContent='review complete';
@@ -1883,9 +1951,11 @@ function renderReviewTab(panel){
 
   let bodyHtml='';
   if(activeReviewCard===0){
-    const wElo=gameReviewSummary.predictedElo?.w??estimateEloFromAccuracy(gameReviewSummary.accuracy.w);
-    const bElo=gameReviewSummary.predictedElo?.b??estimateEloFromAccuracy(gameReviewSummary.accuracy.b);
-    bodyHtml=`<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">est. Elo ${wElo}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">est. Elo ${bElo}</small></div></div>`;
+    const wElo=gameReviewSummary.predictedElo?.w??estimateEloFromAccuracy(gameReviewSummary.accuracy.w,{baseElo:playerRatings.w,oppElo:playerRatings.b,plyCount:history.length-1});
+    const bElo=gameReviewSummary.predictedElo?.b??estimateEloFromAccuracy(gameReviewSummary.accuracy.b,{baseElo:playerRatings.b,oppElo:playerRatings.w,plyCount:history.length-1});
+    const wSub=Number.isFinite(playerRatings.w)?`est. Elo ${wElo} · actual ${playerRatings.w}`:`est. Elo ${wElo}`;
+    const bSub=Number.isFinite(playerRatings.b)?`est. Elo ${bElo} · actual ${playerRatings.b}`:`est. Elo ${bElo}`;
+    bodyHtml=`<div class="review-acc-grid"><div class="review-acc-card"><span>${escapeHtml(playerNames.w||'white')}</span><strong>${gameReviewSummary.accuracy.w}%</strong><small class="elo-sub">${wSub}</small></div><div class="review-acc-card"><span>${escapeHtml(playerNames.b||'black')}</span><strong>${gameReviewSummary.accuracy.b}%</strong><small class="elo-sub">${bSub}</small></div></div>`;
   }else if(activeReviewCard===1){
     const curRev=gameReviewResults[cursor]||gameReviewResults[1];
     if(curRev){
@@ -1939,7 +2009,7 @@ function renderReviewTab(panel){
     });
   }
 }
-function loadPgnAndReview(pgn, title='reviewed game', url='', userColor=''){
+function loadPgnAndReview(pgn, title='reviewed game', url='', userColor='', ratings=null){
   try{
     stopDailyOpponent();
     const replay=new Chess();
@@ -1956,6 +2026,11 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor=''){
     puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
     gameReviewResults=null;gameReviewSummary=null;
     playerNames=extractPlayerNames(pgn,title);
+    const pgnRatings=extractPlayerRatings(pgn);
+    playerRatings={
+      w:(ratings&&Number.isFinite(ratings.w))?ratings.w:pgnRatings.w,
+      b:(ratings&&Number.isFinite(ratings.b))?ratings.b:pgnRatings.b
+    };
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
     resetTutorChat();render();showPage('analysis');
@@ -1997,7 +2072,7 @@ async function initGameReviewView(){
     host.querySelectorAll('[data-gr-idx]').forEach(b=>b.addEventListener('click',()=>{
       const g=games[+b.dataset.grIdx];
       if(!g||!g.pgn){toast('no PGN available for this game');return;}
-      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w');
+      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
     }));
   }catch(err){
     host.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load games.')}</div>`;
@@ -2738,6 +2813,8 @@ async function fetchPlatformGames(platform, username){
       }
       return {
         white:wName,black:bName,speed:g.speed||'chess',
+        whiteRating:g.players?.white?.rating??null,
+        blackRating:g.players?.black?.rating??null,
         endTime:g.lastMoveAt||g.createdAt||0,
         resLabel,resCls,pgn:g.pgn||'',
         url:`https://lichess.org/${g.id}`,
@@ -2757,6 +2834,8 @@ async function fetchPlatformGames(platform, username){
     const isBlack=(g.black?.username||'').toLowerCase()===user.toLowerCase();
     return {
       white:g.white?.username||'?',black:g.black?.username||'?',
+      whiteRating:g.white?.rating??null,
+      blackRating:g.black?.rating??null,
       speed:g.time_class||'chess',
       endTime:g.end_time?g.end_time*1000:0,
       resLabel:r.label,resCls:r.cls,pgn:g.pgn||'',
@@ -2814,7 +2893,7 @@ async function loadLinkedPlatform(platform, username){
     list.querySelectorAll('[data-cc-open]').forEach(b=>b.addEventListener('click',()=>{
       const g=ccGamesCache[+b.dataset.ccOpen];
       if(!g||!g.pgn){toast('no PGN available for this game');return;}
-      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w');
+      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
     }));
   }catch(err){
     prof.hidden=true;
