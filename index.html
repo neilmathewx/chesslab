@@ -1489,6 +1489,36 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 /* Re-enable smooth drifting Cocoa & Caramel aurora gradients inside the studio */
 .home-tagline,.enter-button,.emerge-word .vf-char,.home-theme-toggle,.worm-line,.worm-area,.worm-dot{opacity:1!important;transform:none!important}
 .worm-line{stroke-dashoffset:0!important}
+/* Mobile phone layout polish (390px–760px) */
+@media(max-width:760px){
+  .content,.content.page-view,#page-daily{padding:16px 14px 96px!important}
+  .pagehead{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;min-height:38px!important;padding-bottom:12px!important;margin-bottom:14px!important;gap:10px!important}
+  .pagehead > div:first-child{position:static!important;transform:none!important;min-height:0!important;justify-content:flex-start!important}
+  .pagehead h1{font-size:23px!important;text-align:left!important}
+  .pagehead .head-actions{min-height:0!important;gap:6px!important;margin:0!important}
+  .pagehead .head-actions > .sidebar-pill{display:none!important}
+  .pagehead .head-actions > button,.pagehead .head-actions > a{min-height:34px!important;padding:0 12px!important;font-size:11.5px!important}
+  #page-analysis .boardcard{padding:12px 10px!important}
+  #page-analysis .boardcard .boardtop.is-bottom{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+  #page-analysis .boardcard .boardtop.is-bottom .boardcontrols{width:100%!important;justify-content:center!important}
+  #page-analysis .boardcard .boardcontrols .controlgroup{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:5px!important;width:100%!important}
+  #page-analysis .boardcard .boardtop.is-bottom .iconbtn{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:10px!important}
+  .boardtop-tags{gap:4px!important}
+  .turntag{font-size:9px!important;padding:4px 7px!important}
+  .gr-inline-form{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+  .gr-inline-form input,.gr-inline-form button{width:100%!important}
+  .gr-card{padding:18px 16px!important}
+  .gr-card h2{font-size:21px!important}
+  #page-daily .daily-feature{grid-template-columns:1fr!important;gap:14px!important;padding:14px!important}
+  #page-daily .daily-preview{aspect-ratio:1!important;min-height:0!important;max-height:300px!important;padding:8px!important;margin:0 auto!important;width:100%!important}
+  #page-daily .daily-actions{flex-wrap:wrap!important}
+  #page-daily .daily-actions button{flex:1 1 auto!important;justify-content:center!important}
+  .pz-worm-wrap.is-large{min-height:240px!important;padding:14px 12px 10px!important}
+  .pz-worm-wrap.is-large .pz-worm-stage{height:200px!important}
+  .list-row{flex-wrap:wrap!important;gap:8px!important}
+  .list-actions{width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+  .home-screen .emerge-word{font-size:clamp(54px,16vw,84px)!important}
+}
 </style>
 </head>
 <body class="dark-mode">
