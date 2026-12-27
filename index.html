@@ -1100,7 +1100,9 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 #accountPuzzleEloCard .pz-streak-head h4{font-size:26px}
 #accountPuzzleEloCard[hidden],#reviewHistoryCard,.lichess-auth-btn{display:none!important}
 .pz-worm-grid{stroke:rgba(216,200,183,.13);stroke-width:1;stroke-dasharray:3 3}
-.pz-worm-axis-lbl{font:600 8.5px 'JetBrains Mono',monospace;fill:var(--muted)}
+.pz-worm-axis-lbl{position:absolute;font:600 9.5px/1 'JetBrains Mono',monospace;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pz-worm-y-lbl{transform:translate(-100%,-50%);padding-right:8px;text-align:right}
+.pz-worm-x-lbl{bottom:2px;font-size:9.5px}
 .pz-worm-hit{fill:transparent;cursor:pointer}
 .pz-worm-tooltip{position:absolute;z-index:12;pointer-events:none;background:rgba(28,20,17,.96);border:1px solid rgba(230,195,154,.4);color:#F2EAE0;border-radius:8px;padding:4px 8px;font:600 10px 'JetBrains Mono',monospace;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.42);opacity:0;transform:translate(-50%,-115%);transition:opacity .12s ease}
 .pz-worm-tooltip.show{opacity:1}
@@ -4047,15 +4049,20 @@ function buildPzEloWormSvg(entries){
   }
   const baseY=H-padB;
   const areaD=`${lineD} L ${coords[coords.length-1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
-  const grid=[minV,midV,maxV].map(v=>{
+  const gridLines=[minV,midV,maxV].map(v=>{
     const y=yOf(v).toFixed(1);
-    return `<line class="pz-worm-grid" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/><text class="pz-worm-axis-lbl" x="${padL-8}" y="${(+y+3).toFixed(1)}" text-anchor="end">${v}</text>`;
+    return `<line class="pz-worm-grid" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/>`;
+  }).join('');
+  const yLabelsHtml=[minV,midV,maxV].map(v=>{
+    const pctY=(yOf(v)/H*100).toFixed(3);
+    const pctX=(padL/W*100).toFixed(3);
+    return `<span class="pz-worm-axis-lbl pz-worm-y-lbl" style="left:${pctX}%;top:${pctY}%">${v}</span>`;
   }).join('');
   const firstDate=fmtDate(coords[0].t);
   const lastDate=fmtDate(coords[coords.length-1].t);
-  const xLabels=coords.length>1
-    ?`<text class="pz-worm-axis-lbl" x="${padL}" y="${H-6}" text-anchor="start">${firstDate}</text><text class="pz-worm-axis-lbl" x="${W-padR}" y="${H-6}" text-anchor="end">${lastDate}</text>`
-    :`<text class="pz-worm-axis-lbl" x="${coords[0].x.toFixed(1)}" y="${H-6}" text-anchor="middle">${firstDate}</text>`;
+  const xLabelsHtml=coords.length>1
+    ?`<span class="pz-worm-axis-lbl pz-worm-x-lbl" style="left:${(padL/W*100).toFixed(3)}%">${firstDate}</span><span class="pz-worm-axis-lbl pz-worm-x-lbl" style="right:${(padR/W*100).toFixed(3)}%">${lastDate}</span>`
+    :`<span class="pz-worm-axis-lbl pz-worm-x-lbl" style="left:${(coords[0].x/W*100).toFixed(3)}%;transform:translateX(-50%)">${firstDate}</span>`;
   const dotsHtml=coords.map((c,i)=>{
     const isLast=i===coords.length-1;
     const isNeg=c.delta!==null&&c.delta<0;
@@ -4064,7 +4071,7 @@ function buildPzEloWormSvg(entries){
     return `<button type="button" class="${cls}" style="left:${(c.x/W*100).toFixed(3)}%;top:${(c.y/H*100).toFixed(3)}%" aria-label="${fmtDate(c.t)} ${c.elo} (${dStr})" data-pz-elo="${c.elo}" data-pz-date="${fmtDate(c.t)}" data-pz-delta="${dStr}" data-pz-px="${(c.x/W*100).toFixed(3)}" data-pz-py="${(c.y/H*100).toFixed(3)}"></button>`;
   }).join('');
   const gid='pzWormGrad_'+Math.random().toString(36).slice(2,7);
-  return `<div class="pz-worm-stage"><div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}${xLabels}<path class="pz-worm-area" d="${areaD}" fill="url(#${gid})"/><path class="pz-worm-line" d="${lineD}"/></svg>${dotsHtml}</div>`;
+  return `<div class="pz-worm-stage"><div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${gridLines}<path class="pz-worm-area" d="${areaD}" fill="url(#${gid})"/><path class="pz-worm-line" d="${lineD}"/></svg>${yLabelsHtml}${xLabelsHtml}${dotsHtml}</div>`;
 }
 function bindPzWormTooltips(host){
   const tip=host.querySelector('#pzWormTip');
