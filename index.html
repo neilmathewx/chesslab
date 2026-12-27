@@ -6324,7 +6324,30 @@ async function fetchPlatformGames(platform, username, limit=12){
       };
     });
   }
-  const aRes=await fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`);
+  // Try Vercel serverless proxy first (fast, avoids mobile carrier/CORS stalls against api.chess.com)
+  try{
+    const pxRes=await fetchWithTimeout(`/api/chesscom?action=games&username=${encodeURIComponent(user.toLowerCase())}&limit=${cap}`,{},15000);
+    if(pxRes.ok){
+      const pxData=await pxRes.json();
+      if(Array.isArray(pxData.games)){
+        return pxData.games.slice(0,cap).map(g=>{
+          const r=ccGameResult(g,user);
+          const isBlack=(g.black?.username||'').toLowerCase()===user.toLowerCase();
+          return {
+            white:g.white?.username||'?',black:g.black?.username||'?',
+            whiteRating:g.white?.rating??null,
+            blackRating:g.black?.rating??null,
+            speed:g.time_class||'chess',
+            endTime:g.end_time?g.end_time*1000:0,
+            resLabel:r.label,resCls:r.cls,pgn:g.pgn||'',
+            url:g.url||'',
+            userColor:isBlack?'b':'w'
+          };
+        });
+      }
+    }
+  }catch{}
+  const aRes=await fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`,{},15000);
   if(!aRes.ok)throw Error('Could not fetch Chess.com games for that username.');
   const aData=await aRes.json();
   const archives=aData.archives||[];
@@ -6376,13 +6399,27 @@ async function loadLinkedPlatform(platform, username, opts={}){
       prof.hidden=false;
       prof.innerHTML=`<div class="cc-id"><div class="cc-avatar" style="display:grid;place-items:center;font-size:22px">♞</div><div><h2>${escapeHtml(p.username||user)}</h2><small>${p.title?escapeHtml(p.title)+' · ':''}lichess</small></div></div><div class="cc-ratings"><div class="cc-rating-pill"><span>rapid</span><strong>${rapid}</strong></div><div class="cc-rating-pill"><span>blitz</span><strong>${blitz}</strong></div><div class="cc-rating-pill"><span>bullet</span><strong>${bullet}</strong></div></div>`;
     }else{
-      const [pRes,sRes]=await Promise.all([
-        fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}`),
-        fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/stats`)
-      ]);
-      if(!pRes.ok)throw Error('Could not find that Chess.com username.');
-      const profile=await pRes.json();
-      const stats=sRes.ok?await sRes.json():{};
+      let profile=null, stats={};
+      // Try Vercel serverless proxy first (much faster & more reliable on mobile networks)
+      try{
+        const pxRes=await fetchWithTimeout(`/api/chesscom?action=profile&username=${encodeURIComponent(user.toLowerCase())}`,{},15000);
+        if(pxRes.status===404)throw Error('Could not find that Chess.com username.');
+        if(pxRes.ok){
+          const px=await pxRes.json();
+          if(px?.profile){profile=px.profile;stats=px.stats||{};}
+        }
+      }catch(pxErr){
+        if(pxErr?.message==='Could not find that Chess.com username.')throw pxErr;
+      }
+      if(!profile){
+        const [pRes,sRes]=await Promise.all([
+          fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}`,{},15000),
+          fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/stats`,{},15000)
+        ]);
+        if(!pRes.ok)throw Error('Could not find that Chess.com username.');
+        profile=await pRes.json();
+        stats=sRes.ok?await sRes.json():{};
+      }
       const rapid=stats.chess_rapid?.last?.rating??'—';
       const blitz=stats.chess_blitz?.last?.rating??'—';
       const bullet=stats.chess_bullet?.last?.rating??'—';
