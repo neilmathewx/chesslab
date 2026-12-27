@@ -2604,6 +2604,7 @@ function openArchivedReview(entry){
   activeReviewSession=true;
   savedReviewReturn=null;
   suppressReviewReset=false;
+  syncGameReviewUrl(entry.url);
   resetTutorChat();
   suppressBoardIsolationOnce=true;
   showPage('review-board');
@@ -3207,6 +3208,18 @@ function renderReviewTab(panel){
     });
   }
 }
+function extractChesscomGameId(url){
+  const m=String(url||'').match(/chess\.com\/(?:game\/(?:live|daily)\/|live\/game\/)(\d+)/i);
+  return m?m[1]:'';
+}
+function syncGameReviewUrl(url){
+  const id=extractChesscomGameId(url);
+  if(!id)return;
+  const target='/game/'+id;
+  if(window.location.pathname!==target){
+    try{window.history.pushState({page:'review-board',gameId:id},'',target);}catch{}
+  }
+}
 function loadPgnAndReview(pgn, title='reviewed game', url='', userColor='', ratings=null){
   try{
     stopDailyOpponent();
@@ -3238,6 +3251,7 @@ function loadPgnAndReview(pgn, title='reviewed game', url='', userColor='', rati
     flipped=userColor==='b';$('flipBtn').disabled=false;
     activeTutorPuzzle={title,fen:fullFens[0],pgn,url};
     activeReviewSession=true;
+    syncGameReviewUrl(url);
     resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('review-board');
     const aTabBtn=document.querySelector('[data-workspace="analysis"]');
     if(aTabBtn)aTabBtn.click();
@@ -5031,7 +5045,10 @@ function showPage(name){
   const urlSlug=navKey==='chesscom'?'account':navKey;
   const targetPath='/'+urlSlug;
   const hasOAuthHash=(window.location.hash||'').includes('access_token=')||(window.location.hash||'').includes('error_description=');
-  if(!hasOAuthHash&&window.location.pathname!==targetPath&&!window.location.pathname.startsWith('/game/')){
+  if(!hasOAuthHash&&!isReviewBoardMode&&window.location.pathname!==targetPath){
+    try{window.history.pushState({page:navKey},'',targetPath);}catch{}
+  }
+  if(!hasOAuthHash&&isReviewBoardMode&&!window.location.pathname.startsWith('/game/')&&window.location.pathname!==targetPath){
     try{window.history.pushState({page:navKey},'',targetPath);}catch{}
   }
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
