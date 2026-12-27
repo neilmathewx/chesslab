@@ -6548,7 +6548,7 @@ function initChesscomView(){
   // First-time sign-in (e.g. Google OAuth) with no linked Chess.com / Lichess username yet
   if(!session.linkedUsername&&!clOnboardSkipped&&onboardCard){
     onboardCard.hidden=false;accBar.hidden=true;prof.hidden=true;
-    if($('clOnboardTitle'))$('clOnboardTitle').textContent=`welcome, ${session.displayName||'player'}!`;
+    if($('clOnboardTitle')){$('clOnboardTitle').textContent=`Welcome, ${String(session.displayName||'Player').replace(/\b\w/g,c=>c.toUpperCase())}!`;}
     list.innerHTML='<div class="empty-state">Link your Chess.com or Lichess username above to complete your chatranj setup.</div>';
     return;
   }
