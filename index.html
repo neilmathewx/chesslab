@@ -3871,12 +3871,12 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
   const sign=moveObj.color==='w'?1:-1;
   const epBefore=cpToWinProb(prevEval.whiteCp*sign)/100;
   const epAfter=cpToWinProb(nextEval.whiteCp*sign)/100;
-  liveTutorPrevEpLoss=Math.max(0,epBefore-epAfter);
+  const moveEpLoss=Math.max(0,epBefore-epAfter);
   const meta=MV_META[label]||MV_META.good;
   const rv={
     ply:cursor,san:moveObj.san,color:moveObj.color,label,from:moveObj.from,to:moveObj.to,
     beforeFen,afterFen,whiteCp:nextEval.whiteCp,prevWhiteCp:prevEval.whiteCp,
-    mate:nextEval.mate,prevMate:prevEval.mate,bestSan:prevEval.bestSan,bestUci:prevEval.bestUci
+    epLoss:moveEpLoss,mate:nextEval.mate,prevMate:prevEval.mate,bestSan:prevEval.bestSan,bestUci:prevEval.bestUci
   };
   liveTutorMoveInfo={
     from:moveObj.from,to:moveObj.to,san:moveObj.san,color:moveObj.color,label,afterFen,
@@ -3884,8 +3884,17 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
   };
   render();
   const isSuboptimal=['inaccuracy','mistake','miss','blunder'].includes(label);
+  const willAutoUndo=isSuboptimal&&isSavedPositionSession;
+  if(!willAutoUndo)liveTutorPrevEpLoss=moveEpLoss;
   const isNotBest=isSuboptimal||(prevEval.bestSan&&norm(moveObj.san)!==norm(prevEval.bestSan));
-  const reasonText=explainMoveClassification(rv);
+  const rawReason=explainMoveClassification(rv);
+  const cleanReason=String(rawReason||'')
+    .replace(/<strong>([\s\S]*?)<\/strong>/gi,'**$1**')
+    .replace(/<b>([\s\S]*?)<\/b>/gi,'**$1**')
+    .replace(/<[^>]+>/g,'')
+    .replace(/\s+/g,' ')
+    .trim()
+    .replace(/^([a-z])/,c=>c.toUpperCase());
   const evShift=`${formatTutorEval(prevEval)} → ${formatTutorEval(nextEval)}`;
   const bestHint=prevEval.bestSan?` Stockfish's top choice was **${prevEval.bestSan}**.`:'';
   const headline=isSuboptimal
@@ -3893,11 +3902,11 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
     :isNotBest
       ?`**${meta.title} (${meta.sym})** — solid, though not Stockfish's top pick. You played **${moveObj.san}** (${evShift}).`
       :`**${meta.title} (${meta.sym})!** You played **${moveObj.san}** (${evShift}).`;
-  const undoNote=(isSuboptimal&&isSavedPositionSession)?` Reverting automatically so you can retry!`:'';
-  const fullMsg=`${headline} ${reasonText}${isSuboptimal?bestHint:''}${undoNote}`;
+  const undoNote=willAutoUndo?` Reverting automatically so you can retry!`:'';
+  const fullMsg=`${headline} ${cleanReason}${isSuboptimal?bestHint:''}${undoNote}`;
   tutorAddMessage('assistant',fullMsg);
   tutorHistory.push({role:'assistant',content:fullMsg});
-  if(isSuboptimal&&isSavedPositionSession){
+  if(willAutoUndo){
     cancelAutoUndo();
     toast(`${meta.title} — not the best move. Reverting…`);
     autoUndoTimer=setTimeout(()=>{
