@@ -1531,6 +1531,41 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
   #opColorRow{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
   #opColorRow .pz-lbl{flex:0 0 100%!important;margin-bottom:2px!important}
 }
+/* Home dashboard (/home) */
+.home-dash{display:grid;gap:16px}
+.home-greeting{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 4px}
+.home-greeting h2{font:400 clamp(26px,3vw,34px) 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
+.home-greeting span{font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.home-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-kpi{padding:16px 18px;display:grid;gap:4px}
+.home-kpi small{font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.home-kpi strong{font:400 32px/1.1 'Exposure',Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.home-kpi em{font:500 11px 'Manrope',sans-serif;font-style:normal;color:var(--muted)}
+.home-kpi.is-accent strong{color:var(--accent)}
+.home-hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;align-items:stretch}
+.home-graph-card{padding:22px 24px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.home-daily-card{padding:20px 22px;display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.home-daily-card h3{font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
+.home-daily-card p{margin:0;font:500 12px/1.55 'Manrope',sans-serif;color:var(--muted)}
+.home-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-quick-card{padding:16px 18px;display:grid;gap:6px;text-align:left;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);transition:border-color .16s ease,transform .16s ease,background-color .16s ease}
+.home-quick-card:hover{border-color:var(--accent);transform:translateY(-2px);background:var(--pale)}
+.home-quick-card .hq-ico{font-size:17px;color:var(--accent);line-height:1}
+.home-quick-card b{font:400 20px 'Exposure',Georgia,serif;color:var(--ink)}
+.home-quick-card small{font:500 11.5px 'Manrope',sans-serif;color:var(--muted)}
+.home-recent-card{padding:18px 22px;display:grid;gap:10px}
+.home-recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-recent-head h4{font:400 20px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
+@media(max-width:980px){
+  .home-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-hero-grid{grid-template-columns:1fr}
+  .home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .home-kpi strong{font-size:26px}
+  .home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-graph-card{padding:16px 14px}
+}
 </style>
 </head>
 <body class="dark-mode">
@@ -1551,10 +1586,14 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 
 <div class="app" id="app" style="display:none">
 <aside class="sidebar"><div class="brand" id="brandHome" role="button" tabindex="0" title="Back to welcome screen" aria-label="Back to welcome screen"><div class="brandmark"><img src="assets/logo.png" alt="chatranj"></div><div class="brandname">chat<span>ranj.</span></div></div>
-<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a class="active" href="/tutor" data-page="tutor" data-label="Chess Tutor"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chess Tutor</span></a><a href="/daily" data-page="daily" data-label="Daily Puzzle"><span class="navicon">◷</span><span>Daily Puzzle</span></a><a href="/puzzles" data-page="puzzles" data-label="Puzzles"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><span>Puzzles</span></a><a href="/openings" data-page="openings" data-label="Openings"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Openings</span></a><a href="/review" data-page="review" data-label="Game Review"><span class="navicon">✦</span><span>Game Review</span></a><a href="/account" data-page="chesscom" data-label="Account"><span class="navicon">♟</span><span>Account</span></a><a href="/saved" data-page="saved" data-label="Saved Positions"><span class="navicon">☆</span><span>Saved Positions</span></a></nav></div>
+<div><div class="navlabel">WORKSPACE</div><nav class="nav"><a href="/home" data-page="home" data-label="Home"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span><span>Home</span></a><a class="active" href="/tutor" data-page="tutor" data-label="Chess Tutor"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chess Tutor</span></a><a href="/daily" data-page="daily" data-label="Daily Puzzle"><span class="navicon">◷</span><span>Daily Puzzle</span></a><a href="/puzzles" data-page="puzzles" data-label="Puzzles"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><span>Puzzles</span></a><a href="/openings" data-page="openings" data-label="Openings"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Openings</span></a><a href="/review" data-page="review" data-label="Game Review"><span class="navicon">✦</span><span>Game Review</span></a><a href="/account" data-page="chesscom" data-label="Account"><span class="navicon">♟</span><span>Account</span></a><a href="/saved" data-page="saved" data-label="Saved Positions"><span class="navicon">☆</span><span>Saved Positions</span></a></nav></div>
 <div><div class="navlabel">LEARN</div><nav class="nav"><a href="/notes" data-page="notes" data-label="Study Notes"><span class="navicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><span>Study Notes</span></a></nav></div>
 </aside>
 <main class="main">
+<section class="content page-view" id="page-home" data-view="home">
+  <div class="pagehead"><div><div class="eyebrow">YOUR CHESS DASHBOARD</div><h1>Home</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div>
+  <div class="home-dash" id="homeDashHost"></div>
+</section>
 <div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="secondary" id="returnToReviewBtn" type="button" hidden>← Return to game review</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
 <div class="workspace">
 <section class="card boardcard"><div class="boardtop is-top"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">Black</b><small id="topPlayerRole">Opponent</small></div></div><div class="boardtop-tags"><span class="turntag" id="moveCount">MOVE 1</span><span class="turntag" id="turnTag">WHITE TO MOVE</span></div></div>
@@ -5479,7 +5518,78 @@ $('saveNote').addEventListener('click',async()=>{
     toast(err?.message||'Could not save note to cloud.');
   }finally{btn.disabled=false;}
 });
-const pageNames={analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
+const pageNames={home:'Home',analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
+function renderHomeDashboard(){
+  const host=$('homeDashHost');
+  if(!host)return;
+  const s=getPzStats();
+  const signedIn=!!(currentSbUser||getClSession());
+  const rawName=currentSbUser?.user_metadata?.display_name||currentSbUser?.user_metadata?.full_name||currentSbUser?.email?.split('@')[0]||'';
+  const name=rawName?rawName.split(' ')[0]:'';
+  const hr=new Date().getHours();
+  const tod=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const greet=name?`${tod}, ${escapeHtml(name)}`:`${tod}`;
+  const dateStr=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const arch=readReviewArchive();
+  const latestRev=arch[0]||null;
+  const eloDisplay=Number.isFinite(s.elo)?s.elo:'—';
+  const eloHist=s.eloHistory&&s.eloHistory.length?s.eloHistory:(Number.isFinite(s.elo)?[{t:Date.now(),elo:s.elo}]:[]);
+  const graphHtml=!signedIn
+    ?`<div class="pz-streak-locked" style="padding:36px 12px"><h4 style="font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Puzzle Elo History</h4><p>Sign in to set your starting Puzzle Elo and track your progress curve over time.</p><button type="button" class="primary" id="homeSignInBtn">Sign in →</button></div>`
+    :!Number.isFinite(s.elo)
+      ?`<div class="pz-elo-setup" style="max-width:340px;margin:16px auto"><h4>Set your starting Puzzle Elo</h4><p>Choose an initial rating to start tracking your progress graph right here.</p><select id="homeInitEloSelect" class="pz-side-select" aria-label="Starting Puzzle Elo"><option value="800">800 — Beginner</option><option value="1200">1200 — Casual</option><option value="1500" selected>1500 — Club</option><option value="1800">1800 — Advanced</option><option value="2100">2100 — Master</option></select><button type="button" class="primary" id="homeInitEloSaveBtn" style="width:100%;justify-content:center;padding:10px 14px">Save Puzzle Elo</button></div>`
+      :`<div class="pz-streak-head"><h4>Puzzle Elo History</h4><span>Elo ${s.elo} · ${eloHist.length} ${eloHist.length===1?'entry':'entries'}</span></div><div class="pz-worm-wrap is-large">${buildPzEloWormSvg(eloHist)}</div>`;
+  const dailyTitle=dailyPuzzle?.title||'Daily Puzzle';
+  const dailyMeta=dailyPuzzle?.date||'TODAY';
+  const latestRevHtml=latestRev
+    ?`<div class="list-row"><div><strong>${escapeHtml(latestRev.title||`${latestRev.white} vs ${latestRev.black}`)}</strong><small>${latestRev.savedAt?new Date(latestRev.savedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Reviewed'}</small></div><div class="list-actions" style="align-items:center">${renderAccMiniCards(latestRev.summary?.accuracy)}<button type="button" class="instant-btn" id="homeOpenLatestRev">View</button></div></div>`
+    :`<div class="empty-state" style="padding:14px">No reviewed games yet. Paste a Chess.com or Lichess link in Game Review to get started.</div>`;
+  host.innerHTML=`
+    <div class="home-greeting"><h2>${greet}</h2><span>${escapeHtml(dateStr)}</span></div>
+    <div class="home-kpis">
+      <div class="card home-kpi is-accent"><small>Puzzle Elo</small><strong>${eloDisplay}</strong><em>${Number.isFinite(s.elo)?'Live rating':'Not set yet'}</em></div>
+      <div class="card home-kpi"><small>Puzzle Streak</small><strong>${s.streak||0}</strong><em>Best ${s.best||0}</em></div>
+      <div class="card home-kpi"><small>Puzzles Solved</small><strong>${s.solved||0}</strong><em>All-time</em></div>
+      <div class="card home-kpi"><small>Games Reviewed</small><strong>${arch.length}</strong><em>Archived locally</em></div>
+    </div>
+    <div class="home-hero-grid">
+      <section class="card home-graph-card" id="homeGraphCard">${graphHtml}</section>
+      <section class="card home-daily-card">
+        <div style="display:grid;gap:8px">
+          <div class="eyebrow">${escapeHtml(dailyMeta)}</div>
+          <h3>${escapeHtml(dailyTitle)}</h3>
+          <p>Warm up your calculation with today's featured puzzle and get coaching from the Chess Tutor.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="primary" id="homeOpenDailyBtn" style="flex:1 1 auto;justify-content:center">Open Daily Puzzle →</button>
+        </div>
+      </section>
+    </div>
+    <div class="home-quick-grid">
+      <button type="button" class="home-quick-card" data-home-go="tutor"><span class="hq-ico">✦</span><b>Chess Tutor</b><small>Analyse any position live</small></button>
+      <button type="button" class="home-quick-card" data-home-go="puzzles"><span class="hq-ico">◎</span><b>Puzzles</b><small>Train tactics &amp; climb Elo</small></button>
+      <button type="button" class="home-quick-card" data-home-go="openings"><span class="hq-ico">▤</span><b>Openings</b><small>50 lines · 10 full moves</small></button>
+      <button type="button" class="home-quick-card" data-home-go="review"><span class="hq-ico">↗</span><b>Game Review</b><small>Deep Stockfish analysis</small></button>
+    </div>
+    <section class="card home-recent-card">
+      <div class="home-recent-head"><h4>Latest Reviewed Game</h4><button type="button" class="secondary" data-home-go="review" style="padding:6px 12px;font-size:11px">All reviews →</button></div>
+      ${latestRevHtml}
+    </section>`;
+  if(signedIn&&Number.isFinite(s.elo))bindPzWormTooltips(host);
+  const si=$('homeSignInBtn');if(si)si.addEventListener('click',()=>showPage('chesscom'));
+  const es=$('homeInitEloSaveBtn');if(es)es.addEventListener('click',()=>{
+    const val=parseInt($('homeInitEloSelect')?.value||'1500',10);
+    const cur=getPzStats();
+    cur.elo=[800,1200,1500,1800,2100].includes(val)?val:1500;
+    cur.eloHistory=[{t:Date.now(),elo:cur.elo}];
+    savePzStats(cur);
+    renderHomeDashboard();
+    toast(`Puzzle Elo set to ${cur.elo}!`);
+  });
+  const od=$('homeOpenDailyBtn');if(od)od.addEventListener('click',()=>showPage('daily'));
+  const lr=$('homeOpenLatestRev');if(lr&&latestRev)lr.addEventListener('click',()=>openArchivedReview(latestRev));
+  host.querySelectorAll('[data-home-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.homeGo)));
+}
 function showPage(name){
   const isTutorMode=(name==='tutor');
   const isPuzzlesMode=(name==='puzzles');
@@ -5547,6 +5657,7 @@ function showPage(name){
   if(name==='puzzles')initPuzzlesView();
   if(name==='openings')initOpeningsView();
   if(name==='analysis'){const pa=$('page-analysis');if(pa&&!dailySolveMode)pa.classList.remove('is-puzzle-mode');}
+  if(name==='home')renderHomeDashboard();
   if(name==='review')initGameReviewView();
   if(name==='chesscom')initChesscomView();
   if(name==='notes'){renderNotes();syncNotesFromCloud();}
@@ -6193,7 +6304,7 @@ function enterChesslab(){
   const banner=$('retryBanner');if(banner)banner.hidden=true;
   const pa=$('page-analysis');if(pa)pa.classList.remove('is-puzzle-mode');
   clearAnnotations();resetTutorChat();render();
-  showPage('tutor');
+  showPage('home');
   home.classList.add('leaving');
   setTimeout(()=>{
     home.style.display='none';
