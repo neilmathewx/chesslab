@@ -108,7 +108,7 @@ html{background:var(--bg)}body{position:relative;isolation:isolate}
 .analysis-tutor{padding:20px;display:flex;flex-direction:column;min-height:490px;max-height:650px}
 .analysis-tutor .tutor-messages{min-height:190px}
 
-/* analysis studio: prioritize the tutor beside the board */
+/* chess tutor: prioritize the tutor beside the board */
 #page-analysis .explain{display:none}
 #page-analysis .analysis-tutor{order:-1;min-height:540px;max-height:720px}
 
@@ -1013,7 +1013,7 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
   }
   .app .sidebar .navicon{width:auto!important;height:auto!important;line-height:1!important;font-size:17px!important}
 }
-/* Dedicated chess tutor page + Analysis studio has ONLY position analysis */
+/* Dedicated chess tutor page */
 .tutor-standalone-host{max-width:860px;margin:0 auto}
 .tutor-standalone-host .analysis-tutor{min-height:calc(100vh - 200px);max-height:calc(100vh - 180px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 .tutor-standalone-host .tutor-messages{flex:1;min-height:240px;overflow-y:auto}
@@ -1709,7 +1709,7 @@ h1,h2,h3,h4,.home-greeting h2,.daily-feature h2,.pagehead h1{font-family:'Exposu
   <div class="pagehead"><div><div class="eyebrow">YOUR CHESS DASHBOARD</div><h1>Home</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button></div></div>
   <div class="home-dash" id="homeDashHost"></div>
 </section>
-<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR CHESS STUDY DESK</div><h1>Analysis Studio</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="secondary" id="returnToReviewBtn" type="button" hidden>← Return to game review</button><button class="secondary" id="openImportFen" type="button">＋ &nbsp;Import position</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
+<div class="content page-view active" id="page-analysis" data-view="analysis"><div class="pagehead"><div><div class="eyebrow">YOUR POSITION-AWARE GUIDE</div><h1>Chess Tutor</h1></div><div class="head-actions"><button class="sidebar-pill" data-sidebar-toggle type="button" title="toggle sidebar" aria-label="toggle sidebar" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button><button class="secondary" id="backToReviewListBtn" type="button">← Back to games</button><button class="secondary" id="returnToReviewBtn" type="button" hidden>← Return to game review</button><button class="secondary" id="openImportFen" type="button">＋ &nbsp;Import position</button><button class="importbtn" id="openImport">＋ &nbsp;Import puzzle</button></div></div>
 <div class="workspace">
 <section class="card boardcard"><div class="boardtop is-top"><div class="player"><div class="playerdot" id="topPlayerDot">♚</div><div><b id="topPlayerName">Black</b><small id="topPlayerRole">Opponent</small></div></div><div class="boardtop-tags"><span class="turntag" id="moveCount">MOVE 1</span><span class="turntag" id="turnTag">WHITE TO MOVE</span></div></div>
 <div class="boardwrap-row"><div class="eval-rail" id="evalRail" title="position evaluation"><span class="eval-rail-fill" id="evalRailFill"></span><span class="eval-rail-label" id="evalRailLabel">0.0</span></div><div class="boardwrap"><div class="boardstage"><div class="board" id="board" aria-label="Interactive chessboard"></div><svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="boardcoords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
@@ -5868,7 +5868,7 @@ $('saveNote').addEventListener('click',async()=>{
     toast(err?.message||'Could not save note to cloud.');
   }finally{btn.disabled=false;}
 });
-const pageNames={home:'Home',analysis:'Analysis Studio',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
+const pageNames={home:'Home',analysis:'Chess Tutor',tutor:'Chess Tutor',daily:'Daily Puzzle',puzzles:'Puzzles',openings:'Openings',review:'Game Review',chesscom:'Account',saved:'Saved Positions',notes:'Study Notes'};
 function renderHomeDashboard(){
   const host=$('homeDashHost');
   if(!host)return;
@@ -5976,8 +5976,8 @@ function showPage(name){
     if(isReviewBoardMode)pa.classList.remove('is-puzzle-mode');
     const ey=pa.querySelector('.pagehead .eyebrow');
     const h1=pa.querySelector('.pagehead h1');
-    if(ey)ey.textContent=isPuzzlesMode?'INFINITE TACTICS TRAINER':isTutorMode?'YOUR POSITION-AWARE GUIDE':isReviewBoardMode?'FULL-GAME ANALYSIS':'YOUR CHESS STUDY DESK';
-    if(h1)h1.textContent=isPuzzlesMode?'Puzzles':isTutorMode?'Chess Tutor':isReviewBoardMode?'Game Review':'Analysis Studio';
+    if(ey)ey.textContent=isPuzzlesMode?'INFINITE TACTICS TRAINER':isTutorMode?'YOUR POSITION-AWARE GUIDE':isReviewBoardMode?'FULL-GAME ANALYSIS':'YOUR POSITION-AWARE GUIDE';
+    if(h1)h1.textContent=isPuzzlesMode?'Puzzles':isTutorMode?'Chess Tutor':isReviewBoardMode?'Game Review':'Chess Tutor';
     if(modeChanged){
       const activeSlot=pa.querySelector(isPuzzlesMode?'.panel-slot-puzzles':isTutorMode?'.panel-slot-tutor':'.panel-slot-analysis');
       [ey,h1].forEach(el=>{if(!el)return;el.classList.remove('heading-swap');void el.offsetWidth;el.classList.add('heading-swap');});
@@ -6646,9 +6646,9 @@ if(ccForm)ccForm.addEventListener('submit',e=>{
   loadLinkedPlatform(activePlatform,$('chesscomUsername').value);
 });
 
-function renderSavedList(id,key){const list=$(id),items=JSON.parse(localStorage.getItem(key)||'[]');if(!items.length){list.innerHTML='<div class="empty-state">Nothing here yet.<br>Analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>`<div class="list-row"><div><strong>${it.label||'chess position'}</strong><small>${new Date(it.date).toLocaleString()} · ${it.fen.split(' ')[1]==='w'?'white':'black'} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');loadFen(arr[+b.dataset.openFen].fen);showPage('analysis')}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
-function loadFen(fen){try{stopDailyOpponent();dailySolveMode=null;puzzleEditMode=false;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();render();analysePosition()}catch{toast('Could not load this saved position.')}}
-document.querySelectorAll('[data-go-analysis]').forEach(b=>b.addEventListener('click',()=>showPage('analysis')));document.querySelectorAll('[data-save-current]').forEach(b=>b.addEventListener('click',saveCurrentPosition));
+function renderSavedList(id,key){const list=$(id),items=JSON.parse(localStorage.getItem(key)||'[]');if(!items.length){list.innerHTML='<div class="empty-state">Nothing here yet.<br>Analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>`<div class="list-row"><div><strong>${it.label||'chess position'}</strong><small>${new Date(it.date).toLocaleString()} · ${it.fen.split(' ')[1]==='w'?'white':'black'} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');const item=arr[+b.dataset.openFen];if(!item||!item.fen)return;showPage('tutor');loadFen(item.fen)}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
+function loadFen(fen){try{stopDailyOpponent();stopReviewAutoPlay();dailySolveMode=null;puzzleEditMode=false;puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';gameReviewResults=null;gameReviewSummary=null;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();resetTutorChat();render();analysePosition()}catch{toast('Could not load this saved position.')}}
+document.querySelectorAll('[data-go-analysis]').forEach(b=>b.addEventListener('click',()=>showPage('tutor')));document.querySelectorAll('[data-save-current]').forEach(b=>b.addEventListener('click',saveCurrentPosition));
 
 function enterChesslab(){
   const home=$('homeScreen'),app=$('app');
@@ -6805,7 +6805,7 @@ document.querySelectorAll('[data-sidebar-toggle]').forEach(btn=>{
     syncSidebarToggleButtons(closed);
   });
 });
-if($('pageBreadcrumb'))$('pageBreadcrumb').textContent='analysis studio';render();
+if($('pageBreadcrumb'))$('pageBreadcrumb').textContent='Chess Tutor';render();
 function resolveRouteFromLocation(){
   const rawHash=(location.hash||'').replace(/^#/,'');
   if(rawHash.includes('access_token=')||rawHash.includes('error_description='))return null;

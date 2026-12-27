@@ -81,7 +81,7 @@ After Ollama and the model are installed, and the Stockfish files have been
 downloaded, the chess tutor and local Stockfish analysis can run without an
 internet connection.
 
-The tutor chat automatically resets when you load a daily puzzle into the analysis studio. You can also use “clear chat” at any time.
+The tutor chat automatically resets when you load a daily puzzle into the Chess Tutor. You can also use “clear chat” at any time.
 
 The daily puzzle is retrieved from Chess.com's public puzzle API, so fetching
 a new daily puzzle or refreshing it still needs internet. A puzzle already
