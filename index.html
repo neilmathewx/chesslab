@@ -5009,7 +5009,12 @@ function showPage(name){
   const navKey=isReviewBoardMode?'review':name;
   document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===navKey));
   if($('pageBreadcrumb'))$('pageBreadcrumb').textContent=isReviewBoardMode?'Game Review':(pageNames[name]||name);
-  if(window.location.hash!=='#'+navKey){window.location.hash=navKey;}
+  const urlSlug=navKey==='chesscom'?'account':navKey;
+  const targetPath='/'+urlSlug;
+  const hasOAuthHash=(window.location.hash||'').includes('access_token=')||(window.location.hash||'').includes('error_description=');
+  if(!hasOAuthHash&&window.location.pathname!==targetPath&&!window.location.pathname.startsWith('/game/')){
+    try{window.history.pushState({page:navKey},'',targetPath);}catch{}
+  }
   if(name==='daily'&&!dailyPuzzle)loadDailyPuzzle();
   if(name==='puzzles')initPuzzlesView();
   if(name==='openings')initOpeningsView();
@@ -5664,8 +5669,8 @@ function enterChesslab(){
 function returnToLanding(skipHistory=false){
   const home=$('homeScreen'),app=$('app');
   if(!home||!app)return;
-  if(!skipHistory&&window.location.hash){
-    try{window.history.pushState(null,'',window.location.pathname+window.location.search);}catch{}
+  if(!skipHistory&&(window.location.hash||window.location.pathname!=='/')){
+    try{window.history.pushState(null,'','/');}catch{}
   }
   app.style.display='none';
   home.style.display='';
@@ -5789,28 +5794,44 @@ document.querySelectorAll('[data-sidebar-toggle]').forEach(btn=>{
   });
 });
 if($('pageBreadcrumb'))$('pageBreadcrumb').textContent='analysis studio';render();
-if(location.hash&&location.hash.slice(1)!=='analysis'&&pageNames[location.hash.slice(1)]){showPage(location.hash.slice(1))}
-function syncRouteFromHash(){
-  const raw=(location.hash||'').replace(/^#/,'');
-  if(raw.includes('access_token=')||raw.includes('error_description='))return;
+function resolveRouteFromLocation(){
+  const rawHash=(location.hash||'').replace(/^#/,'');
+  if(rawHash.includes('access_token=')||rawHash.includes('error_description='))return null;
+  const p=(location.pathname||'').replace(/^\/+|\/+$/g,'').toLowerCase();
+  if(p==='account'||p==='chesscom')return 'chesscom';
+  if(p&&pageNames[p])return p;
+  if(rawHash==='account'||rawHash==='chesscom')return 'chesscom';
+  if(rawHash&&pageNames[rawHash])return rawHash;
+  return '';
+}
+function syncRouteFromHistory(){
+  const key=resolveRouteFromLocation();
+  if(key===null)return; // Leave Supabase OAuth hash intact
   const home=$('homeScreen'),app=$('app');
-  if(!raw){
+  if(!key){
     if(app&&app.style.display!=='none')returnToLanding(true);
     return;
   }
-  if(pageNames[raw]){
+  if(pageNames[key]){
     if(home&&home.style.display!=='none'){
       home.style.display='none';
       if(app)app.style.display='';
       if(!engine)initEngine();
     }
-    showPage(raw);
+    showPage(key);
   }
 }
-window.addEventListener('hashchange',syncRouteFromHash);
-window.addEventListener('popstate',syncRouteFromHash);
-// Direct deep-link (e.g. /#tutor, /#puzzles, or /game/190793889272) opens straight into the app
+window.addEventListener('hashchange',syncRouteFromHistory);
+window.addEventListener('popstate',syncRouteFromHistory);
+// Direct deep-link (e.g. /tutor, /puzzles, /daily, /account, /game/190793889272) opens straight into the app
 (function(){
+  const initRoute=resolveRouteFromLocation();
+  if(initRoute&&initRoute!=='analysis'&&pageNames[initRoute]){
+    const home=$('homeScreen'),app=$('app');
+    if(home&&app){home.style.display='none';app.style.display='';if(!engine)initEngine();}
+    showPage(initRoute);
+    return;
+  }
   const gameMatch=(location.pathname||'').match(/^\/game\/(?:(live|daily)\/)?(\d+)/i);
   if(gameMatch){
     const kind=(gameMatch[1]||'live').toLowerCase();
