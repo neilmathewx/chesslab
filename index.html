@@ -1346,10 +1346,12 @@ button:focus,button:focus-visible,.nav a:focus,.nav a:focus-visible,.mobile-nav 
 .boardwrap-row .boardwrap{margin:0!important;flex:0 1 auto!important}
 #page-analysis .boardcard .boardtop{width:100%!important;max-width:min(100%,calc(100vh - 285px + 44px),604px)!important;margin-left:auto!important;margin-right:auto!important}
 #page-analysis .boardcard .boardtop.is-top{margin-bottom:8px!important}
-#page-analysis .boardcard .boardtop.is-bottom{margin-top:8px!important;margin-bottom:0!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+#page-analysis .boardcard .boardtop.is-bottom{margin-top:8px!important;margin-bottom:0!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:nowrap!important}
 .boardtop-tags{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#page-analysis .boardcard .boardtop.is-bottom .boardcontrols{margin:0!important;padding:0!important;flex:0 1 auto!important;justify-content:flex-end!important}
-#page-analysis .boardcard .boardtop.is-bottom .iconbtn{width:38px!important;height:38px!important}
+#page-analysis .boardcard .boardtop.is-bottom .player{flex:0 1 auto!important;min-width:0!important;overflow:hidden}
+#page-analysis .boardcard .boardtop.is-bottom .boardcontrols{margin:0!important;padding:0!important;flex:0 0 auto!important;justify-content:flex-end!important;flex-wrap:nowrap!important}
+#page-analysis .boardcard .boardtop.is-bottom .controlgroup{display:flex!important;flex-wrap:nowrap!important;gap:5px!important}
+#page-analysis .boardcard .boardtop.is-bottom .iconbtn{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:9px!important}
 @media(max-width:640px){
   #page-analysis .boardcard .boardtop.is-bottom{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
   #page-analysis .boardcard .boardtop.is-bottom .boardcontrols{justify-content:center!important}
