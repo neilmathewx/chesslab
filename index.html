@@ -3617,7 +3617,7 @@ async function loadGrPlatformGames(platform,username,host){
   try{
     const games=await fetchPlatformGames(platform,clean,100);
     if(!games.length){host.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
-    const PAGE_SIZE=5;
+    const PAGE_SIZE=3;
     const totalPages=Math.max(1,Math.ceil(games.length/PAGE_SIZE));
     let page=0;
     const renderPage=()=>{
