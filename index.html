@@ -3750,33 +3750,39 @@ async function loadNextLivePuzzle(){
   };
   const diffLookup={'all':'normal','beginner':'easier','club':'normal','advanced':'harder','master':'hardest'};
   try{
+    const seenIds=new Set(pzHistory.map(p=>String(p?.id||'')));
     let data=null;
-    try{
-      const chosenDiff=pickFromMulti(pzDiffs);
-      const chosenTopic=pickFromMulti(pzTopics);
-      pzDiff=chosenDiff; pzTopic=chosenTopic;
-      const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(chosenTopic)}&difficulty=${encodeURIComponent(chosenDiff)}`);
-      if(r.ok)data=await r.json();
-    }catch{}
-    // Direct CORS-friendly fallback from the user's own IP (avoids shared serverless rate limits)
-    if(!data||!data.pgn||!data.solution){
-      const ang=angleLookup[pzTopic]||'mix';
-      const df=diffLookup[pzDiff]||'normal';
-      const dr=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(ang)}&difficulty=${encodeURIComponent(df)}`,{headers:{Accept:'application/json'}});
-      if(dr.ok){
-        const raw=await dr.json();
-        if(raw?.puzzle&&raw?.game){
-          data={
-            id:raw.puzzle.id,
-            rating:raw.puzzle.rating,
-            themes:raw.puzzle.themes||[],
-            initialPly:raw.puzzle.initialPly,
-            solution:raw.puzzle.solution||[],
-            pgn:raw.game.pgn||'',
-            title:`Puzzle #${raw.puzzle.id}`
-          };
+    const chosenDiff=pickFromMulti(pzDiffs);
+    const chosenTopic=pickFromMulti(pzTopics);
+    pzDiff=chosenDiff; pzTopic=chosenTopic;
+    for(let attempt=0;attempt<3;attempt++){
+      data=null;
+      const cb=`${Date.now()}-${attempt}-${Math.random().toString(36).slice(2,6)}`;
+      try{
+        const r=await fetch(`/api/next-puzzle?topic=${encodeURIComponent(chosenTopic)}&difficulty=${encodeURIComponent(chosenDiff)}&cb=${encodeURIComponent(cb)}`,{cache:'no-store'});
+        if(r.ok)data=await r.json();
+      }catch{}
+      // Direct CORS-friendly fallback from the user's own IP (avoids shared serverless rate limits)
+      if(!data||!data.pgn||!data.solution||seenIds.has(String(data.id||''))){
+        const ang=angleLookup[pzTopic]||'mix';
+        const df=diffLookup[pzDiff]||'normal';
+        const dr=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(ang)}&difficulty=${encodeURIComponent(df)}&cb=${encodeURIComponent(cb)}`,{headers:{Accept:'application/json'},cache:'no-store'});
+        if(dr.ok){
+          const raw=await dr.json();
+          if(raw?.puzzle&&raw?.game){
+            data={
+              id:raw.puzzle.id,
+              rating:raw.puzzle.rating,
+              themes:raw.puzzle.themes||[],
+              initialPly:raw.puzzle.initialPly,
+              solution:raw.puzzle.solution||[],
+              pgn:raw.game.pgn||'',
+              title:`Puzzle #${raw.puzzle.id}`
+            };
+          }
         }
       }
+      if(data&&data.pgn&&data.solution&&!seenIds.has(String(data.id||'')))break;
     }
     if(!data||!data.pgn||!data.solution)throw Error('Could not load a new puzzle right now.');
     const resolved=resolvePuzzleStartFromPgn(data.pgn||'',data.initialPly||0,data.solution||[]);
@@ -4115,12 +4121,8 @@ function showSolvedCelebration(){
   try{if(soundsEnabled){const ctx=getSfxContext();if(ctx)softChime(ctx,ctx.currentTime,523.25,0.08,0.35);}}catch{}
   const pop=$('solvedPop');
   if(!pop)return;
-  const st=getPzStats();
-  if($('solvedStreakLabel')){
-    $('solvedStreakLabel').textContent=dailySolveMode?.source==='trainer'
-      ?`Streak · ${st.streak||1}  ·  Solved · ${st.solved||1}`
-      :'Great calculation';
-  }
+  const lbl=$('solvedStreakLabel');
+  if(lbl){lbl.textContent='';lbl.hidden=true;}
   const nb=$('solvedNextBtn');
   if(nb)nb.hidden=!(dailySolveMode?.source==='trainer'||activeBannerMode==='retry');
   pop.classList.add('show');
@@ -4130,7 +4132,7 @@ if($('solvedStayBtn'))$('solvedStayBtn').addEventListener('click',hideSolvedCele
 if($('solvedBackdrop'))$('solvedBackdrop').addEventListener('click',hideSolvedCelebration);
 if($('solvedNextBtn'))$('solvedNextBtn').addEventListener('click',()=>{
   hideSolvedCelebration();
-  if(activeBannerMode==='trainer')nextTrainerPuzzle();
+  if(dailySolveMode?.source==='trainer'||activeBannerMode==='trainer')nextTrainerPuzzle();
   else loadRetryMistakeAt(retryIdx+1);
 });
 
