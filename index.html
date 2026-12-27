@@ -2462,13 +2462,17 @@ function isOfferedPieceSacrifice(beforeFen, afterFen, color, toSq){
   const matAfter=materialTotal(afterFen,color);
   const oppBefore=materialTotal(beforeFen,color==='w'?'b':'w');
   const oppAfter=materialTotal(afterFen,color==='w'?'b':'w');
-  if((matAfter-oppAfter)-(matBefore-oppBefore)<=-2)return true;
-  // Or offered sacrifice: moved piece (value >= 3) left en prise on toSq
+  const netDelta=(matAfter-oppAfter)-(matBefore-oppBefore);
+  if(netDelta<=-2)return true;
+  // Or offered sacrifice: moved piece (value >= 3) left en prise on toSq,
+  // AND losing it would be a real net material loss (>= 2 pts) — NOT an equal piece exchange like Nxe5 fxe5
   if(!toSq)return false;
   try{
     const g=new Chess(afterFen);
     const moved=g.get(toSq);
     if(!moved||moved.color!==color||(vals[moved.type]||0)<3)return false;
+    const netIfRecaptured=netDelta-(vals[moved.type]||0);
+    if(netIfRecaptured>-2)return false;
     const opp=color==='w'?'b':'w';
     const oppMoves=g.moves({verbose:true});
     const capturesTo=oppMoves.filter(m=>m.to===toSq&&m.color===opp);
