@@ -3754,6 +3754,7 @@ function promptPromotion(color){
     back.hidden=false;
   });
 }
+const AUTO_UNDO_DELAY_MS=3500;
 let autoUndoTimer=null;
 function cancelAutoUndo(){if(autoUndoTimer){clearTimeout(autoUndoTimer);autoUndoTimer=null;}}
 let liveTutorMoveInfo=null;
@@ -3920,7 +3921,7 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
         selected=null;targets=[];
         render();analysePosition();
       }
-    },1900);
+    },AUTO_UNDO_DELAY_MS);
     return;
   }
   if(isSavedPositionSession&&!game.isGameOver()){
@@ -3998,7 +3999,7 @@ if(dailySolveMode&&!puzzleEditMode){
         render();
         analysePosition();
       }
-    },1700);
+    },AUTO_UNDO_DELAY_MS);
     return;
   }
   if(usingSolution){
