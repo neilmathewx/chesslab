@@ -1560,13 +1560,32 @@ body:has(#homeScreen[style*="none"]):after{display:none!important;content:none!i
   mask-image:radial-gradient(circle at 0% 0%,#000 0%,rgba(0,0,0,.62) 34%,transparent 66%);
   will-change:opacity,transform;
 }
-.home-paisley-corners .is-tl{top:-20px;left:-20px;--sx:1;--sy:1;transform:scale(1,1);animation:corner-paisley-drift 12s ease-in-out infinite alternate}
-.home-paisley-corners .is-tr{top:-20px;right:-20px;--sx:-1;--sy:1;transform:scale(-1,1);animation:corner-paisley-drift 14s ease-in-out -3s infinite alternate}
-.home-paisley-corners .is-bl{bottom:-20px;left:-20px;--sx:1;--sy:-1;transform:scale(1,-1);animation:corner-paisley-drift 15s ease-in-out -6s infinite alternate}
-.home-paisley-corners .is-br{bottom:-20px;right:-20px;--sx:-1;--sy:-1;transform:scale(-1,-1);animation:corner-paisley-drift 13s ease-in-out -9s infinite alternate}
-@keyframes corner-paisley-drift{
+.home-paisley-corners .is-tl{top:-20px;left:-20px;--sx:1;--sy:1;transform:scale(1,1);animation:corner-paisley-glow-a 11s ease-in-out infinite}
+.home-paisley-corners .is-tr{top:-20px;right:-20px;--sx:-1;--sy:1;transform:scale(-1,1);animation:corner-paisley-glow-b 14.5s ease-in-out -3.5s infinite}
+.home-paisley-corners .is-bl{bottom:-20px;left:-20px;--sx:1;--sy:-1;transform:scale(1,-1);animation:corner-paisley-glow-c 13s ease-in-out -6s infinite}
+.home-paisley-corners .is-br{bottom:-20px;right:-20px;--sx:-1;--sy:-1;transform:scale(-1,-1);animation:corner-paisley-glow-a 16s ease-in-out -9s infinite}
+@keyframes corner-paisley-glow-a{
+  0%{opacity:.10}
+  22%{opacity:.30}
+  44%{opacity:.17}
+  68%{opacity:.36}
+  88%{opacity:.14}
+  100%{opacity:.10}
+}
+@keyframes corner-paisley-glow-b{
   0%{opacity:.14}
-  100%{opacity:.28}
+  28%{opacity:.34}
+  52%{opacity:.11}
+  76%{opacity:.29}
+  100%{opacity:.14}
+}
+@keyframes corner-paisley-glow-c{
+  0%{opacity:.12}
+  18%{opacity:.24}
+  40%{opacity:.37}
+  66%{opacity:.16}
+  84%{opacity:.28}
+  100%{opacity:.12}
 }
 @media(prefers-reduced-motion:reduce){
   .home-paisley-corners span{animation:none!important;opacity:.20!important}
