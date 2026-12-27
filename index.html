@@ -4025,7 +4025,62 @@ function getPzStats(){
     };
   }catch{return {solved:0,streak:0,best:0,elo:null,eloHistory:[],history:[]};}
 }
-function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
+let pzCloudSyncTimer=null;
+function pushPzStatsToCloud(s){
+  if(!currentSbUser)return;
+  if(pzCloudSyncTimer)clearTimeout(pzCloudSyncTimer);
+  pzCloudSyncTimer=setTimeout(()=>{
+    pzCloudSyncTimer=null;
+    try{
+      sb.auth.updateUser({data:{puzzle_stats:{
+        solved:Number(s.solved)||0,
+        streak:Number(s.streak)||0,
+        best:Math.max(Number(s.best)||0,Number(s.streak)||0),
+        elo:(s.elo!==undefined&&s.elo!==null&&Number.isFinite(Number(s.elo)))?Number(s.elo):null,
+        eloHistory:Array.isArray(s.eloHistory)?s.eloHistory.slice(-30):[],
+        history:Array.isArray(s.history)?s.history.slice(-14):[],
+        updatedAt:Date.now()
+      }}}).catch(()=>{});
+    }catch{}
+  },350);
+}
+function pullPzStatsFromCloud(user){
+  if(!user)return;
+  const remote=user.user_metadata?.puzzle_stats;
+  const local=getPzStats();
+  if(remote&&typeof remote==='object'){
+    const rSolved=Number(remote.solved)||0;
+    const rElo=(remote.elo!==undefined&&remote.elo!==null&&Number.isFinite(Number(remote.elo)))?Number(remote.elo):null;
+    const rTime=Number(remote.updatedAt)||0;
+    const lTime=Number(JSON.parse(localStorage.getItem('chesslabPuzzleStats')||'{}').updatedAt)||0;
+    const useRemote=(rTime>lTime)||(!Number.isFinite(local.elo)&&Number.isFinite(rElo))||(rSolved>(local.solved||0));
+    if(useRemote){
+      const merged={
+        solved:rSolved,
+        streak:Number(remote.streak)||0,
+        best:Math.max(Number(remote.best)||0,Number(remote.streak)||0,Number(local.best)||0),
+        elo:rElo,
+        eloHistory:Array.isArray(remote.eloHistory)?remote.eloHistory.slice(-30):[],
+        history:Array.isArray(remote.history)?remote.history.slice(-14):[],
+        updatedAt:rTime||Date.now()
+      };
+      localStorage.setItem('chesslabPuzzleStats',JSON.stringify(merged));
+      updatePzStatsUI();
+      if(typeof renderHomeDashboard==='function'&&$('page-home')?.classList.contains('active'))renderHomeDashboard();
+      return;
+    }
+  }
+  if(Number.isFinite(local.elo)||(local.solved||0)>0){
+    pushPzStatsToCloud(local);
+  }
+}
+function savePzStats(s){
+  const stamped={...s,updatedAt:Date.now()};
+  localStorage.setItem('chesslabPuzzleStats',JSON.stringify(stamped));
+  updatePzStatsUI();
+  if(typeof renderHomeDashboard==='function'&&$('page-home')?.classList.contains('active'))renderHomeDashboard();
+  pushPzStatsToCloud(stamped);
+}
 function buildPzEloWormSvg(entries){
   const pts=entries.length?entries:[{t:Date.now(),elo:1500}];
   const W=620,H=190,padL=42,padR=16,padT=16,padB=26;
@@ -6325,12 +6380,23 @@ function syncSupabaseUser(user, fromOAuth=false){
   if(!user||!user.email)return;
   currentSbUser=user;
   localStorage.setItem('chesslabSessionUser',`sb:${user.id}`);
+  pullPzStatsFromCloud(user);
+  if(user.user_metadata?.linked_username){
+    const map=getClLinks();
+    map[`sb:${user.id}`]={
+      ...(map[`sb:${user.id}`]||{}),
+      linkedPlatform:user.user_metadata.linked_platform||'chesscom',
+      linkedUsername:user.user_metadata.linked_username
+    };
+    saveClLinks(map);
+  }
   if(fromOAuth){
     isOAuthReturn=false;
     openAccountAfterAuth();
     try{history.replaceState(null,'','/account');}catch{}
   }
   initChesscomView();
+  if(typeof renderHomeDashboard==='function'&&$('page-home')?.classList.contains('active'))renderHomeDashboard();
 }
 // Manually rescue tokens even if a redirect produced a double-hash like #chesscom#access_token=...
 (async()=>{
