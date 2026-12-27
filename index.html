@@ -1459,14 +1459,39 @@ button:focus,button:focus-visible,.nav a:focus,.nav a:focus-visible,.mobile-nav 
 /* Authentic Cocoa & Caramel block-print paisley pattern softly emerging around the corners & outer edges */
 .paisley-backdrop{
   position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  opacity:1;
+  transform:none;
+  will-change:auto;
+  animation:none;
+}
+.paisley-backdrop::before,
+.paisley-backdrop::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
   background-image:url('assets/paisley-pattern.png');
   background-size:460px auto;
   background-repeat:repeat;
   background-position:center center;
-  opacity:.14;
-  transform:none;
-  will-change:auto;
-  animation:none;
+}
+.paisley-backdrop::before{
+  opacity:.08;
+}
+.paisley-backdrop::after{
+  filter:brightness(1.9) saturate(1.22);
+  opacity:.34;
+  -webkit-mask-image:linear-gradient(125deg,transparent 28%,rgba(0,0,0,.95) 50%,transparent 72%);
+  -webkit-mask-size:240% 240%;
+  -webkit-mask-repeat:no-repeat;
+  mask-image:linear-gradient(125deg,transparent 28%,rgba(0,0,0,.95) 50%,transparent 72%);
+  mask-size:240% 240%;
+  mask-repeat:no-repeat;
+  animation:paisley-light-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes paisley-light-breathe{
+  0%{-webkit-mask-position:0% 0%;mask-position:0% 0%}
+  100%{-webkit-mask-position:100% 100%;mask-position:100% 100%}
 }
 .home-screen{z-index:1!important;background:transparent!important}
 .home-screen > .home-center{position:relative;z-index:2}
@@ -1485,6 +1510,7 @@ body:has(#homeScreen:not([style*="none"])):before,
 body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:none!important}
 @media(prefers-reduced-motion:reduce){
   .paisley-backdrop{animation:none!important;opacity:.10!important;transform:none!important}
+  .paisley-backdrop::after{animation:none!important;display:none!important}
 }
 /* Re-enable smooth drifting Cocoa & Caramel aurora gradients inside the studio */
 .home-tagline,.enter-button,.emerge-word .vf-char,.home-theme-toggle,.worm-line,.worm-area,.worm-dot{opacity:1!important;transform:none!important}
