@@ -63,12 +63,13 @@ export default async function handler(req, res) {
     }
 
     if (host.endsWith('chess.com')) {
-      const gm = path.match(/^\/game\/(?:(live|daily)\/)?(\d+)/i);
+      const gm = path.match(/^\/(?:analysis\/)?(?:game\/(?:(live|daily)\/)?|(live|daily)\/game\/)(\d+)/i);
       if (!gm) {
         return res.status(400).json({ error: 'Use a Chess.com game link like chess.com/game/<id> or paste the PGN.' });
       }
-      const modes = gm[1] ? [gm[1].toLowerCase()] : ['live', 'daily'];
-      const gid = gm[2];
+      const modeHint = (gm[1] || gm[2] || '').toLowerCase();
+      const modes = modeHint ? [modeHint] : ['live', 'daily'];
+      const gid = gm[3];
       let data = null;
       for (const mode of modes) {
         const r = await fetch(`https://www.chess.com/callback/${mode}/game/${gid}`, {

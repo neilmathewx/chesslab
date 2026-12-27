@@ -3215,13 +3215,23 @@ function renderReviewTab(panel){
 function extractChesscomGameId(url,pgn=''){
   const src=[String(url||''),String(pgn||'')];
   for(const s of src){
-    const m=s.match(/chess\.com\/(?:game\/(?:(?:live|daily)\/)?|live\/game\/|daily\/game\/)(\d+)/i);
+    const m=s.match(/chess\.com\/(?:analysis\/)?(?:game\/(?:(?:live|daily)\/)?|(?:live|daily)\/game\/)(\d+)/i);
     if(m&&m[1])return m[1];
   }
   return '';
 }
+function extractLichessGameId(url,pgn=''){
+  const src=[String(url||''),String(pgn||'')];
+  for(const s of src){
+    const m=s.match(/lichess\.org\/([a-zA-Z0-9]{8,12})(?:[\/?#\s"]|$)/i);
+    if(m&&m[1])return m[1].slice(0,8);
+  }
+  return '';
+}
 function syncGameReviewUrl(url,pgn=''){
-  const id=extractChesscomGameId(url,pgn);
+  const ccId=extractChesscomGameId(url,pgn);
+  const liId=ccId?'':extractLichessGameId(url,pgn);
+  const id=ccId||liId;
   if(!id)return;
   const target='/game/'+id;
   if(window.location.pathname!==target){
@@ -5876,20 +5886,24 @@ window.addEventListener('popstate',syncRouteFromHistory);
     showPage(initRoute);
     return;
   }
-  const gameMatch=(location.pathname||'').match(/^\/game\/(?:(live|daily)\/)?(\d+)/i);
+  const gameMatch=(location.pathname||'').match(/^\/game\/(?:(live|daily)\/)?([a-zA-Z0-9]{6,16})/i);
   if(gameMatch){
-    const kind=(gameMatch[1]||'live').toLowerCase();
+    const kind=(gameMatch[1]||'').toLowerCase();
     const gameId=gameMatch[2];
-    const chessUrl=`https://www.chess.com/game/${kind}/${gameId}`;
+    const isNumeric=/^\d+$/.test(gameId);
+    const sourceUrl=isNumeric
+      ?`https://www.chess.com/game/${kind?kind+'/':''}${gameId}`
+      :`https://lichess.org/${gameId.slice(0,8)}`;
+    const label=isNumeric?`Chess.com game #${gameId}`:`Lichess game #${gameId.slice(0,8)}`;
     const home=$('homeScreen'),app=$('app');
     if(home&&app){home.style.display='none';app.style.display='';if(!engine)initEngine();}
     showPage('review');
-    toast(`Loading Chess.com game #${gameId}…`);
+    toast(`Loading ${label}…`);
     (async()=>{
       try{
-        const res=await fetch('/api/import-game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:chessUrl})});
+        const res=await fetch('/api/import-game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:sourceUrl})});
         const data=await res.json();
-        if(!res.ok)throw Error(data.error||'Could not import that Chess.com game.');
+        if(!res.ok)throw Error(data.error||`Could not import that ${isNumeric?'Chess.com':'Lichess'} game.`);
         if(data.uciMoves&&data.uciMoves.length){
           const step=new Chess(data.initialFen||undefined);
           const fullSans=[];
@@ -5898,13 +5912,13 @@ window.addEventListener('popstate',syncRouteFromHistory);
             if(!mv)break;
             fullSans.push(mv.san);
           }
-          if(!fullSans.length)throw Error('Could not decode Chess.com game moves.');
-          loadPgnAndReview(step.pgn()||fullSans.join(' '),data.title||`Chess.com game #${gameId}`,data.url||chessUrl,'w');
+          if(!fullSans.length)throw Error('Could not decode game moves.');
+          loadPgnAndReview(step.pgn()||fullSans.join(' '),data.title||label,data.url||sourceUrl,'w');
         }else{
-          loadPgnAndReview(data.pgn,data.title||`Chess.com game #${gameId}`,data.url||chessUrl,'w');
+          loadPgnAndReview(data.pgn,data.title||label,data.url||sourceUrl,'w');
         }
       }catch(err){
-        toast(err?.message||'Could not load Chess.com game.');
+        toast(err?.message||'Could not load game.');
       }
     })();
     return;
