@@ -1073,7 +1073,9 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 #page-analysis.mode-puzzles .panel-slot-tutor{display:none!important}
 #page-analysis.mode-puzzles .panel-slot-puzzles{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;gap:16px!important}
 .pz-side-stack{display:flex;flex-direction:column;gap:16px;height:100%;min-height:0}
-.pz-side-card{padding:22px 24px;display:grid;gap:15px;align-content:start;flex:0 0 auto}
+.pz-side-card{padding:16px 20px;display:grid;gap:10px;align-content:start;flex:0 0 auto}
+.pz-dd-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.pz-dd-row{grid-template-columns:1fr}}
 .pz-streak-card{padding:18px 20px;display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;justify-content:center}
 #pzStreakHost{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;justify-content:center}
 .pz-streak-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -1529,8 +1531,9 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 <aside class="pz-side-stack" id="puzzlesSideCard" aria-label="Puzzle setup">
   <section class="card pz-side-card">
   <div>
-    <h3 style="font:400 24px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Choose your puzzle</h3>
+    <h3 style="font:400 21px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Choose your puzzle</h3>
   </div>
+  <div class="pz-dd-row">
   <div>
     <label>Difficulty</label>
     <div class="cl-dd" id="pzDiffDd" data-dd="diff">
@@ -1578,7 +1581,8 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
       </div>
     </div>
   </div>
-  <button type="button" class="primary" id="pzSideStartBtn" style="width:100%;justify-content:center;padding:12px 16px;font-size:13px;font-weight:700;margin-top:4px">▶ Start puzzle</button>
+  </div>
+  <button type="button" class="primary" id="pzSideStartBtn" style="width:100%;justify-content:center;padding:10px 14px;font-size:12.5px;font-weight:700;margin-top:2px">▶ Start puzzle</button>
   </section>
   <section class="card pz-streak-card" id="pzStreakCard" aria-label="Puzzle streak">
     <div id="pzStreakHost"></div>
