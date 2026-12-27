@@ -1354,9 +1354,11 @@ button:focus,button:focus-visible,.nav a:focus,.nav a:focus-visible,.mobile-nav 
 body.light-mode #page-analysis .boardcard .boardcontrols .controlgroup{background:rgba(250,247,241,.92)!important}
 #page-analysis .boardcard .retry-banner{width:100%!important;max-width:min(100%,calc(100vh - 285px),600px)!important;margin:0 auto!important;background:rgba(42,31,27,.86)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:9px 14px!important;box-shadow:0 8px 24px rgba(10,6,4,.28)!important;flex:0 0 auto!important}
 body.light-mode #page-analysis .boardcard .retry-banner{background:rgba(250,247,241,.92)!important}
-#page-analysis .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
-#page-analysis.mode-tutor .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
-#page-analysis .boardcard .boardtop{width:100%!important;max-width:min(100%,calc(100vh - 285px + 44px),644px)!important;margin-left:auto!important;margin-right:auto!important;flex:0 0 auto!important}
+#page-analysis .boardwrap{max-width:min(100%,calc(100vh - 225px),640px)!important}
+#page-analysis.mode-tutor .boardwrap{max-width:min(100%,calc(100vh - 225px),640px)!important}
+#page-analysis .boardcard .boardtop{width:100%!important;max-width:min(100%,calc(100vh - 225px + 44px),684px)!important;margin-left:auto!important;margin-right:auto!important;flex:0 0 auto!important}
+#page-analysis .boardcard:has(#retryBanner:not([hidden])) .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
+#page-analysis .boardcard:has(#retryBanner:not([hidden])) .boardtop{max-width:min(100%,calc(100vh - 285px),600px)!important}
 #page-analysis .boardcard .boardtop.is-top{margin-bottom:0!important}
 #page-analysis .boardcard .boardtop.is-bottom{margin-top:0!important;margin-bottom:0!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:nowrap!important}
 .boardtop-tags{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -1393,14 +1395,15 @@ body.light-mode #page-analysis .boardcard .retry-banner{background:rgba(250,247,
   .content,#page-daily{padding:25px 26px 22px!important}
   .pagehead{margin-bottom:14px!important}
   #page-analysis .boardcard{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-  #page-analysis .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
+  #page-analysis .boardwrap{max-width:min(100%,calc(100vh - 225px),640px)!important}
   #page-analysis .workspace{gap:18px!important}
   /* Fit Chess Tutor cleanly inside a single 100vh viewport with internal chat scroll only */
   #page-analysis.active.mode-tutor{height:100vh!important;max-height:100vh!important;padding-bottom:14px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
   #page-analysis.mode-tutor .pagehead{flex:0 0 auto!important;margin-bottom:12px!important}
   #page-analysis.mode-tutor .workspace{flex:1 1 auto!important;min-height:0!important;align-items:stretch!important;overflow:hidden!important}
   #page-analysis.mode-tutor .boardcard{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;overflow:visible!important}
-  #page-analysis.mode-tutor .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
+  #page-analysis.mode-tutor .boardwrap{max-width:min(100%,calc(100vh - 225px),640px)!important}
+  #page-analysis.mode-tutor .boardcard:has(#retryBanner:not([hidden])) .boardwrap{max-width:min(100%,calc(100vh - 285px),600px)!important}
   #page-analysis.mode-tutor .rightcol{height:100%!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
   #page-analysis.mode-tutor .panel-slot-tutor{flex:1 1 auto!important;min-height:0!important;height:100%!important;display:flex!important;flex-direction:column!important}
   #page-analysis.mode-tutor .analysis-tutor{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
