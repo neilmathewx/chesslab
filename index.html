@@ -4249,9 +4249,15 @@ function showSolvedCelebration(){
   if(!pop)return;
   const lbl=$('solvedStreakLabel');
   if(lbl){lbl.textContent='';lbl.hidden=true;}
+  const isRetry=dailySolveMode?.source==='retry';
+  const heading=pop.querySelector('h3');
+  if(heading)heading.textContent=isRetry?'Mistake Fixed':'Puzzle Solved';
   const nb=$('solvedNextBtn');
-  const showNext=!!(dailySolveMode?.source==='trainer'||activeBannerMode==='retry');
-  if(nb)nb.hidden=!showNext;
+  const showNext=!!(dailySolveMode?.source==='trainer'||isRetry);
+  if(nb){
+    nb.hidden=!showNext;
+    nb.textContent=isRetry?'Next mistake →':'Next puzzle →';
+  }
   const actions=pop.querySelector('.solved-pop-actions');
   if(actions)actions.hidden=!showNext;
   pop.classList.add('show');
