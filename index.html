@@ -37,7 +37,7 @@
 
 .page-view:not(.active){display:none!important}
 .page-view{display:none;opacity:1;transform:none}
-.page-view.active{display:block;opacity:1!important;transform:none!important;animation:none!important}
+.page-view.active{display:block}
 .page-view.leaving{display:block;animation:page-leave .18s ease both;pointer-events:none}
 @keyframes page-arrive{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes page-leave{to{opacity:0;transform:translateY(-7px);filter:blur(2px)}}
@@ -1025,9 +1025,10 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .card-deck-nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
 .card-deck-nav button{padding:5px 10px!important;border-radius:8px!important;font-size:10px!important}
 /* Gentle, silky-smooth section & card transitions (GPU-only, zero blur) */
-.page-view.active{display:block;opacity:1!important;transform:none!important;animation:none!important}
+.page-view.active{display:block}
 .page-view.leaving{display:block;animation:page-leave .15s ease both!important;pointer-events:none}
-@keyframes page-arrive{from{opacity:0;transform:translateY(10px) scale(.994)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes page-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-view.active.view-enter{animation:page-arrive .26s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes page-leave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-5px)}}
 .panel-swap-in{animation:panel-swap .28s cubic-bezier(.22,.75,.25,1) both}
 @keyframes panel-swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -4998,8 +4999,10 @@ function showPage(name){
   const current=document.querySelector('.page-view.active');
   // Toggle between Analysis, Game Review board, Chess Tutor, and Puzzles setup on the shared live chessboard
   const pa=$('page-analysis');
+  let modeChangedFlag=false;
   if(pa&&viewKey==='analysis'){
     const modeChanged=pa.classList.contains('mode-tutor')!==isTutorMode||pa.classList.contains('mode-puzzles')!==isPuzzlesMode||pa.classList.contains('mode-review')!==isReviewBoardMode;
+    modeChangedFlag=modeChanged;
     pa.classList.toggle('mode-tutor',isTutorMode);
     pa.classList.toggle('mode-puzzles',isPuzzlesMode);
     pa.classList.toggle('mode-review',isReviewBoardMode);
@@ -5017,8 +5020,10 @@ function showPage(name){
     if(isPuzzlesMode){updatePzStatsUI();syncClDropdown('pzDiffDd',pzDiffs);syncClDropdown('pzTopicDd',pzTopics);}
   }
   document.querySelectorAll('.page-view').forEach(p=>{if(p!==target)p.classList.remove('active','leaving');});
-  if(current!==target){
-    target.classList.remove('leaving','active');void target.offsetWidth;target.classList.add('active');
+  if(current!==target||modeChangedFlag){
+    target.classList.remove('leaving','active','view-enter');
+    void target.offsetWidth;
+    target.classList.add('active','view-enter');
   }
   const navKey=isReviewBoardMode?'review':name;
   document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===navKey));
