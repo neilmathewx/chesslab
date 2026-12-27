@@ -1512,7 +1512,8 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
   .gr-card{padding:18px 16px!important}
   .gr-card h2{font-size:21px!important}
   #page-daily .daily-feature{grid-template-columns:1fr!important;gap:14px!important;padding:14px!important}
-  #page-daily .daily-preview{aspect-ratio:1!important;min-height:0!important;max-height:300px!important;padding:8px!important;margin:0 auto!important;width:100%!important}
+  #page-daily .daily-preview{width:min(100%,320px)!important;max-width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1!important;padding:6px!important;margin:0 auto!important;overflow:visible!important;position:static!important}
+  #page-daily .daily-board{width:100%!important;height:auto!important;aspect-ratio:1!important;max-width:100%!important}
   #page-daily .daily-actions{flex-wrap:wrap!important}
   #page-daily .daily-actions button{flex:1 1 auto!important;justify-content:center!important}
   .pz-worm-wrap.is-large{min-height:240px!important;padding:14px 12px 10px!important}
