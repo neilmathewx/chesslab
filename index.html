@@ -5246,12 +5246,40 @@ function buildStockfishCoachReply(message, fen, engineLine=''){
   if(stage===2)return `Take a closer look at ${pieceWord} — it's the key piece right now. See what happens to the opponent's king safety and escape squares.`;
   return `Think about how ${pieceWord} can combine with your other pieces to create ${ideaText}. Once you force a reply, the follow-up should stand out!`;
 }
+let tutorOffTopicCount=0;
+function isChessRelatedMessage(text){
+  const s=String(text||'').trim();
+  if(!s)return false;
+  // Short in-context chess follow-ups
+  if(/^(why|explain|hint|clue|help|more|continue|go on|what next|and then|next|elaborate|tell me more|show me)[?.!\s]*$/i.test(s))return true;
+  // Algebraic move or square notation (e.g. e4, Nf3, Qxd5+, O-O, a7, f2)
+  if(/\b(O-O(?:-O)?|[KQBNR][a-h]?[1-8]?x?[a-h][1-8](?:=[QBNR])?[+#]?|[a-h]x[a-h][1-8](?:=[QBNR])?[+#]?|[a-h][1-8](?:=[QBNR])?[+#]?)\b/.test(s))return true;
+  // Explicit chess vocabulary & opening names
+  return /\b(chess|chessboard|board|move|moves|check|checkmate|mate|stalemate|pin|pinned|fork|skewer|sacrifice|sac|tactic|tactical|tactics|opening|openings|endgame|middlegame|castle|castling|en passant|promot\w*|gambit|blunder|mistake|inaccuracy|brilliant|great move|best move|last move|my move|next move|worst move|good move|bad move|better move|forced|book|hint|clue|nudge|threat|threaten\w*|attack\w*|defen[cs]\w*|plan|position|eval|evaluation|advantage|disadvantage|equal|winning|losing|stockfish|engine|depth|line|lines|variation|tempo|space|cent(?:er|re)|develop\w*|exchange|trade|capture\w*|hang(?:ing)?|trapped|opposition|zugzwang|file|rank|diagonal|square|outpost|weakness|structure|isolated|doubled|passed|pawn|knight|bishop|rook|queen|king|piece|pieces|white|black|opponent|elo|rating|puzzle|review|pgn|fen|ply|theory|fianchetto|discovered|back rank|smothered|scholar'?s|candidate|sicilian|french|caro[- ]?kann|italian|giuoco|ruy\s*lopez|berlin|london|scotch|vienna|petrov|philidor|stafford|indian|catalan|slav|gr[uü]nfeld|najdorf|dragon|sveshnikov|alapin|smith[- ]?morra|winawer|tarrasch|nimzo|benko|dutch|english|r[eé]ti|pirc|modern|alekhine|scandinavian|evans|danish)\b/i.test(s);
+}
 async function sendTutorMessage(message){
   if(!message.trim())return;
   const generation=tutorChatGeneration;
   const input=$('tutorInput'),send=$('tutorSend');
   const fen=game.fen();
   const cleanMsg=message.trim();
+  // Guardrail: reject non-chess questions with a 3-strike silence rule
+  if(!isChessRelatedMessage(cleanMsg)){
+    tutorOffTopicCount++;
+    tutorAddMessage('user',cleanMsg);
+    tutorHistory.push({role:'user',content:cleanMsg});
+    input.value='';
+    if(tutorOffTopicCount<3){
+      const warn=tutorOffTopicCount===1
+        ?`I'm your **Chess Tutor**, so I only answer chess-related questions. Please ask me about a move, tactic, opening, or this position.`
+        :`Please ask a chess-related question — I can't respond to off-topic messages.`;
+      tutorAddMessage('assistant',warn);
+      tutorHistory.push({role:'assistant',content:warn});
+    }
+    // On strike 3+, stay completely silent until the user asks a chess question
+    return;
+  }
+  tutorOffTopicCount=0;
   // Track hints used during Puzzles Trainer for Puzzle Elo scoring
   if(dailySolveMode?.source==='trainer'&&!puzzleSolved){
     trainerPuzzleHints++;
