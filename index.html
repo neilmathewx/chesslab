@@ -1548,9 +1548,9 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 .home-daily-card h3{font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
 .home-daily-card p{margin:0;font:500 12px/1.55 'Manrope',sans-serif;color:var(--muted)}
 .home-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.home-quick-card{padding:16px 18px;display:grid;gap:6px;text-align:left;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);transition:border-color .16s ease,transform .16s ease,background-color .16s ease}
+.home-quick-card{padding:18px 16px;display:grid;gap:7px;text-align:center;justify-items:center;align-content:center;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);transition:border-color .16s ease,transform .16s ease,background-color .16s ease}
 .home-quick-card:hover{border-color:var(--accent);transform:translateY(-2px);background:var(--pale)}
-.home-quick-card .hq-ico{font-size:17px;color:var(--accent);line-height:1}
+.home-quick-card .hq-ico{font-size:19px;color:var(--accent);line-height:1;display:grid;place-items:center;width:22px;height:22px}
 .home-quick-card b{font:400 20px 'Exposure',Georgia,serif;color:var(--ink)}
 .home-quick-card small{font:500 11.5px 'Manrope',sans-serif;color:var(--muted)}
 .home-recent-card{padding:18px 22px;display:grid;gap:10px}
@@ -5566,10 +5566,10 @@ function renderHomeDashboard(){
       </section>
     </div>
     <div class="home-quick-grid">
-      <button type="button" class="home-quick-card" data-home-go="tutor"><span class="hq-ico">✦</span><b>Chess Tutor</b><small>Analyse any position live</small></button>
-      <button type="button" class="home-quick-card" data-home-go="puzzles"><span class="hq-ico">◎</span><b>Puzzles</b><small>Train tactics &amp; climb Elo</small></button>
-      <button type="button" class="home-quick-card" data-home-go="openings"><span class="hq-ico">▤</span><b>Openings</b><small>50 lines · 10 full moves</small></button>
-      <button type="button" class="home-quick-card" data-home-go="review"><span class="hq-ico">↗</span><b>Game Review</b><small>Deep Stockfish analysis</small></button>
+      <button type="button" class="home-quick-card" data-home-go="tutor"><span class="hq-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><b>Chess Tutor</b><small>Analyse any position live</small></button>
+      <button type="button" class="home-quick-card" data-home-go="puzzles"><span class="hq-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span><b>Puzzles</b><small>Train tactics &amp; climb Elo</small></button>
+      <button type="button" class="home-quick-card" data-home-go="openings"><span class="hq-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><b>Openings</b><small>50 lines · 10 full moves</small></button>
+      <button type="button" class="home-quick-card" data-home-go="review"><span class="hq-ico">✦</span><b>Game Review</b><small>Deep Stockfish analysis</small></button>
     </div>
     <section class="card home-recent-card">
       <div class="home-recent-head"><h4>Latest Reviewed Game</h4><button type="button" class="secondary" data-home-go="review" style="padding:6px 12px;font-size:11px">All reviews →</button></div>
