@@ -907,6 +907,13 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .gr-archive-list::-webkit-scrollbar{width:6px}
 .gr-archive-list::-webkit-scrollbar-thumb{background:#5E4A3E;border-radius:999px}
 .list-actions button.instant-btn{border-color:color-mix(in srgb,var(--accent) 65%,transparent);color:var(--accent)}
+.gr-acc-pair{display:inline-flex;align-items:center;gap:5px;flex:none}
+.gr-acc-mini{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;font:700 10px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;border:1px solid var(--line);white-space:nowrap}
+.gr-acc-mini small{font:700 8.5px/1 'JetBrains Mono',monospace;opacity:.7;letter-spacing:.04em}
+.gr-acc-mini.is-w{background:rgba(242,234,224,.13);color:#F2EAE0;border-color:rgba(242,234,224,.26)}
+.gr-acc-mini.is-b{background:rgba(20,14,11,.55);color:#D8C8B7;border-color:rgba(216,200,183,.18)}
+body.light-mode .gr-acc-mini.is-w{background:#FAF7F1;color:#3A2820;border-color:#D8C8B7}
+body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:#49352C}
 .gr-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 6px;margin-top:6px;border-top:1px solid var(--line);font:600 10px 'JetBrains Mono',monospace;color:var(--muted)}
 .gr-pager button{padding:5px 10px;font-size:11px;border-radius:8px}
 .gr-pager button:hover,.card-deck-nav button:hover,.review-move-actions button:hover,.list-actions button:hover{transform:translateY(-1px)!important;box-shadow:0 4px 12px rgba(28,17,12,.16)!important}
@@ -2638,6 +2645,10 @@ function openArchivedReview(entry){
   toast('Loaded from archive — instant review.');
   return true;
 }
+function renderAccMiniCards(acc){
+  if(!acc||!Number.isFinite(acc.w)||!Number.isFinite(acc.b))return '';
+  return `<span class="gr-acc-pair" title="White & Black accuracy"><span class="gr-acc-mini is-w"><small>W</small><b>${acc.w}%</b></span><span class="gr-acc-mini is-b"><small>B</small><b>${acc.b}%</b></span></span>`;
+}
 function renderReviewArchiveList(){
   const card=$('grArchiveCard'),host=$('grArchiveList');
   if(!card||!host)return;
@@ -2646,8 +2657,8 @@ function renderReviewArchiveList(){
   if(!list.length){host.innerHTML='';return;}
   host.innerHTML=list.map((it,i)=>{
     const dt=it.savedAt?new Date(it.savedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-    const acc=it.summary?.accuracy?`W ${it.summary.accuracy.w}% · B ${it.summary.accuracy.b}%`:'';
-    return `<div class="list-row"><div><strong>${escapeHtml(it.title||`${it.white} vs ${it.black}`)}</strong><small>${escapeHtml([acc,dt].filter(Boolean).join(' · '))}</small></div><div class="list-actions" style="align-items:center"><button type="button" class="instant-btn" data-arch-open="${i}">View</button><button type="button" class="secondary" data-arch-del="${i}" title="Remove from archive" style="padding:4px 8px">×</button></div></div>`;
+    const accHtml=renderAccMiniCards(it.summary?.accuracy);
+    return `<div class="list-row"><div><strong>${escapeHtml(it.title||`${it.white} vs ${it.black}`)}</strong><small>${escapeHtml(dt||'Reviewed')}</small></div><div class="list-actions" style="align-items:center">${accHtml}<button type="button" class="instant-btn" data-arch-open="${i}">View</button><button type="button" class="secondary" data-arch-del="${i}" title="Remove from archive" style="padding:4px 8px">×</button></div></div>`;
   }).join('');
   host.querySelectorAll('[data-arch-open]').forEach(b=>b.addEventListener('click',()=>{
     const it=list[+b.dataset.archOpen];
@@ -3349,8 +3360,10 @@ async function loadGrPlatformGames(platform,username,host){
       const slice=games.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
       const rowsHtml=slice.map((g,i)=>{
         const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-        const isCached=!!getArchivedReview(g.url,null);
-        return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" class="${isCached?'instant-btn':''}" data-gr-idx="${page*PAGE_SIZE+i}">${isCached?'View':'Review'}</button></div></div>`;
+        const archived=getArchivedReview(g.url,null);
+        const isCached=!!archived;
+        const accHtml=renderAccMiniCards(archived?.summary?.accuracy);
+        return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center">${accHtml}<span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" class="${isCached?'instant-btn':''}" data-gr-idx="${page*PAGE_SIZE+i}">${isCached?'View':'Review'}</button></div></div>`;
       }).join('');
       const pagerHtml=totalPages>1
         ?`<div class="gr-pager"><button type="button" class="secondary" data-gr-page="prev" ${page===0?'disabled':''}>← Prev</button><span>${page+1} / ${totalPages} · ${games.length} games</span><button type="button" class="secondary" data-gr-page="next" ${page>=totalPages-1?'disabled':''}>Next →</button></div>`
