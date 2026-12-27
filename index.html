@@ -5663,7 +5663,7 @@ if(googleSignInBtn)googleSignInBtn.addEventListener('click',async()=>{
 });
 const rawHash=window.location.hash||'';
 const rawSearch=window.location.search||'';
-const isOAuthReturn=/access_token=|refresh_token=|type=recovery/.test(rawHash)||/[?&]code=/.test(rawSearch);
+let isOAuthReturn=/access_token=|refresh_token=|type=recovery/.test(rawHash)||/[?&]code=/.test(rawSearch);
 function openAccountAfterAuth(){
   const home=$('homeScreen'),app=$('app');
   if(home&&home.style.display!=='none'){
@@ -5678,8 +5678,9 @@ function syncSupabaseUser(user, fromOAuth=false){
   currentSbUser=user;
   localStorage.setItem('chesslabSessionUser',`sb:${user.id}`);
   if(fromOAuth){
+    isOAuthReturn=false;
     openAccountAfterAuth();
-    try{history.replaceState(null,'',window.location.pathname+'#chesscom');}catch{}
+    try{history.replaceState(null,'','/account');}catch{}
   }
   initChesscomView();
 }
