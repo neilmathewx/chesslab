@@ -1282,6 +1282,8 @@ body.light-mode .retry-banner{background:#EFE3D4!important;border-color:#C9AD92!
 .solved-star{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(230,195,154,.28),rgba(198,154,97,.08));border:1px solid rgba(230,195,154,.4);color:#E6C39A;font-size:20px}
 .solved-pop-card h3{margin:0;font:400 26px 'Exposure',Georgia,serif;color:#F2EAE0;letter-spacing:-.02em}
 .solved-pop-card p{margin:0;font:600 10.5px 'JetBrains Mono',monospace;color:#C69A61;letter-spacing:.08em;text-transform:uppercase}
+#solvedStayBtn{display:none!important}
+.solved-pop-actions[hidden]{display:none!important}
 .solved-pop-actions{display:flex;gap:10px;margin-top:8px}
 .solved-pop-actions button{padding:9px 16px!important;border-radius:10px!important;font-size:12px!important}
 
@@ -4231,13 +4233,16 @@ function launchConfettiBurst(){
   };
   requestAnimationFrame(step);
 }
+let solvedAutoHideTimer=null;
 function hideSolvedCelebration(){
+  if(solvedAutoHideTimer){clearTimeout(solvedAutoHideTimer);solvedAutoHideTimer=null;}
   const pop=$('solvedPop');
   if(!pop)return;
   pop.classList.remove('show');
   pop.setAttribute('aria-hidden','true');
 }
 function showSolvedCelebration(){
+  if(solvedAutoHideTimer){clearTimeout(solvedAutoHideTimer);solvedAutoHideTimer=null;}
   launchConfettiBurst();
   try{if(soundsEnabled){const ctx=getSfxContext();if(ctx)softChime(ctx,ctx.currentTime,523.25,0.08,0.35);}}catch{}
   const pop=$('solvedPop');
@@ -4245,9 +4250,13 @@ function showSolvedCelebration(){
   const lbl=$('solvedStreakLabel');
   if(lbl){lbl.textContent='';lbl.hidden=true;}
   const nb=$('solvedNextBtn');
-  if(nb)nb.hidden=!(dailySolveMode?.source==='trainer'||activeBannerMode==='retry');
+  const showNext=!!(dailySolveMode?.source==='trainer'||activeBannerMode==='retry');
+  if(nb)nb.hidden=!showNext;
+  const actions=pop.querySelector('.solved-pop-actions');
+  if(actions)actions.hidden=!showNext;
   pop.classList.add('show');
   pop.setAttribute('aria-hidden','false');
+  solvedAutoHideTimer=setTimeout(hideSolvedCelebration,showNext?4000:2400);
 }
 if($('solvedStayBtn'))$('solvedStayBtn').addEventListener('click',hideSolvedCelebration);
 if($('solvedBackdrop'))$('solvedBackdrop').addEventListener('click',hideSolvedCelebration);
