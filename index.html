@@ -3538,10 +3538,11 @@ if(dailySolveMode&&!puzzleEditMode){
       }
       if(dailySolveMode?.source==='retry'){
         const rv=retryQueue[retryIdx];
+        retrySolvedSet.add(retryIdx);
         const msg=`**You got it!** **${m.san}** is a **much better move** than **${rv?.san||'the original mistake'}** — it fixes the mistake completely and puts your position right back on track.`;
         tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
-        if(retryQueue.length<=1){
-          toast('✓ Fixed! Returning to game review…');
+        if(retrySolvedSet.size>=retryQueue.length){
+          toast(retryQueue.length<=1?'✓ Fixed! Returning to game review…':'✓ All mistakes rectified! Returning to game review…');
           render({from:m.from,to:m.to});rememberPosition();
           setTimeout(()=>{
             exitRetryMistakes();
@@ -3598,7 +3599,7 @@ function setEngineMultiPv(n){
 }
 document.querySelectorAll('#mpvToggle [data-mpv]').forEach(b=>b.addEventListener('click',()=>setEngineMultiPv(+b.dataset.mpv)));
 
-let retryQueue=[], retryIdx=0, retryBackup=null;
+let retryQueue=[], retryIdx=0, retryBackup=null, retrySolvedSet=new Set();
 function getRetryMistakeList(){
   if(!gameReviewResults)return [];
   const severe=gameReviewResults.filter(r=>r&&['blunder','mistake','miss'].includes(r.label)&&r.bestSan);
@@ -3639,6 +3640,7 @@ function startRetryMistakes(){
     retryBackup={history:history.slice(),sanHistory:sanHistory.slice(),cursor,flipped};
   }
   retryQueue=list;
+  retrySolvedSet=new Set();
   loadRetryMistakeAt(0);
   toast(`Retrying ${list.length} mistake${list.length===1?'':'s'} — ask the tutor for a hint anytime!`);
 }
@@ -3659,6 +3661,7 @@ function exitRetryMistakes(){
     const pa=$('page-analysis');if(pa)pa.classList.remove('is-puzzle-mode');
   }
   retryQueue=[];
+  retrySolvedSet=new Set();
   clearAnnotations();render();analysePosition();
 }
 // Infinite Puzzles Trainer (streams real puzzles filtered by difficulty & topic)
@@ -4134,7 +4137,14 @@ if($('solvedBackdrop'))$('solvedBackdrop').addEventListener('click',hideSolvedCe
 if($('solvedNextBtn'))$('solvedNextBtn').addEventListener('click',()=>{
   hideSolvedCelebration();
   if(dailySolveMode?.source==='trainer'||activeBannerMode==='trainer')nextTrainerPuzzle();
-  else loadRetryMistakeAt(retryIdx+1);
+  else{
+    let nextIdx=(retryIdx+1)%Math.max(1,retryQueue.length);
+    for(let k=1;k<=retryQueue.length;k++){
+      const cand=(retryIdx+k)%retryQueue.length;
+      if(!retrySolvedSet.has(cand)){nextIdx=cand;break;}
+    }
+    loadRetryMistakeAt(nextIdx);
+  }
 });
 
 const rPrev=$('retryPrevBtn'),rNext=$('retryNextBtn'),rHint=$('retryHintBtn'),rExit=$('retryExitBtn');
