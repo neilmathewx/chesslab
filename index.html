@@ -4250,13 +4250,14 @@ function showSolvedCelebration(){
   const lbl=$('solvedStreakLabel');
   if(lbl){lbl.textContent='';lbl.hidden=true;}
   const isRetry=dailySolveMode?.source==='retry';
+  const isOpening=dailySolveMode?.source==='opening';
   const heading=pop.querySelector('h3');
-  if(heading)heading.textContent=isRetry?'Mistake Fixed':'Puzzle Solved';
+  if(heading)heading.textContent=isRetry?'Mistake Fixed':isOpening?'Great Job!':'Puzzle Solved';
   const nb=$('solvedNextBtn');
-  const showNext=!!(dailySolveMode?.source==='trainer'||isRetry);
+  const showNext=!!(dailySolveMode?.source==='trainer'||isRetry||isOpening);
   if(nb){
     nb.hidden=!showNext;
-    nb.textContent=isRetry?'Next mistake →':'Next puzzle →';
+    nb.textContent=isRetry?'Next mistake →':isOpening?'Move to next opening →':'Next puzzle →';
   }
   const actions=pop.querySelector('.solved-pop-actions');
   if(actions)actions.hidden=!showNext;
@@ -4268,7 +4269,12 @@ if($('solvedStayBtn'))$('solvedStayBtn').addEventListener('click',hideSolvedCele
 if($('solvedBackdrop'))$('solvedBackdrop').addEventListener('click',hideSolvedCelebration);
 if($('solvedNextBtn'))$('solvedNextBtn').addEventListener('click',()=>{
   hideSolvedCelebration();
-  if(dailySolveMode?.source==='trainer'||activeBannerMode==='trainer')nextTrainerPuzzle();
+  if(dailySolveMode?.source==='opening'){
+    stopDailyOpponent();
+    dailySolveMode=null;puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;
+    const pa=$('page-analysis');if(pa)pa.classList.remove('is-puzzle-mode','is-opening-mode','is-opening-practise');
+    showPage('openings');
+  }else if(dailySolveMode?.source==='trainer'||activeBannerMode==='trainer')nextTrainerPuzzle();
   else{
     let nextIdx=(retryIdx+1)%Math.max(1,retryQueue.length);
     for(let k=1;k<=retryQueue.length;k++){
