@@ -2,7 +2,7 @@
   "version": 2,
   "rewrites": [
     { "source": "/game/(.*)", "destination": "/index.html" },
-    { "source": "/(tutor|daily|puzzles|openings|review|account|chesscom|saved|notes|analysis)", "destination": "/index.html" }
+    { "source": "/(home|tutor|daily|puzzles|openings|review|account|chesscom|saved|notes|analysis)", "destination": "/index.html" }
   ],
   "headers": [
     {
