@@ -5705,7 +5705,7 @@ function enterChesslab(){
 function returnToLanding(skipHistory=false){
   const home=$('homeScreen'),app=$('app');
   if(!home||!app)return;
-  if(!skipHistory&&(window.location.hash||window.location.pathname!=='/')){
+  if(skipHistory!==true&&(window.location.hash||window.location.pathname!=='/')){
     try{window.history.pushState(null,'','/');}catch{}
   }
   app.style.display='none';
@@ -5719,8 +5719,8 @@ function returnToLanding(skipHistory=false){
 $('enterChesslab').addEventListener('click',enterChesslab);$('enterButton').addEventListener('click',enterChesslab);
 const brandHome=$('brandHome');
 if(brandHome){
-  brandHome.addEventListener('click',returnToLanding);
-  brandHome.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();returnToLanding()}});
+  brandHome.addEventListener('click',()=>returnToLanding(false));
+  brandHome.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();returnToLanding(false)}});
 }
 
 // lifeOS-style Exposure variable-font wave ("EXPO" axis -20 -> +40) on the landing wordmark.
