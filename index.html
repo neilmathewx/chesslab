@@ -1452,6 +1452,12 @@ body.light-mode #page-analysis .boardcard .retry-banner{background:rgba(250,247,
 #page-analysis.is-puzzle-mode.mode-tutor .boardtop{max-width:min(100%,calc(100vh - 285px),560px)!important}
 #page-analysis.is-puzzle-mode.is-opening-mode .boardtop{max-width:min(100%,calc(min(63vh,600px) + 44px))!important}
 #page-analysis.is-puzzle-mode.is-opening-mode.mode-tutor .boardtop{max-width:min(100%,calc(100vh - 285px + 44px),604px)!important}
+/* Move Puzzles turn/move badges cleanly below the button dock so nothing clips at the top */
+#page-analysis.mode-puzzles .boardcard .boardtop.is-top{order:4!important;justify-content:center!important;margin:0 auto!important}
+#page-analysis.mode-puzzles .boardcard .boardwrap-row{order:1!important}
+#page-analysis.mode-puzzles .boardcard .boardtop.is-bottom{order:2!important}
+#page-analysis.mode-puzzles .boardcard .retry-banner{order:3!important}
+#page-analysis.mode-puzzles .boardcard:not(:has(#retryBanner:not([hidden]))) .boardwrap{max-width:min(100%,calc(100vh - 265px),610px)!important}
 #page-analysis.is-puzzle-mode .boardcard:has(#retryBanner:not([hidden])) .boardtop.is-top{display:none!important}
 #page-analysis.is-puzzle-mode .boardcard:has(#retryBanner:not([hidden])) .retry-banner{margin-top:0!important}
 #page-analysis.is-puzzle-mode .boardcontrols{margin-top:0!important}
