@@ -1213,10 +1213,17 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 .retry-banner .retry-btns{display:flex;gap:6px;flex:0 0 auto}
 .retry-banner .retry-btns button{padding:5px 8px!important;font-size:10px!important;border-radius:7px!important}
 .danger-zone{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:500 11px 'Manrope',sans-serif;color:var(--muted)}
-.danger-btn{border:1px solid rgba(196,104,96,.38);background:transparent;color:#B85A52;font:600 11px 'Manrope',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+.danger-btn{border:1px solid rgba(196,104,96,.38);background:transparent;color:#B85A52;font:600 11px 'Manrope',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
 .danger-btn:hover{background:#B85A52;color:#FAF7F1;border-color:#B85A52}
 .danger-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .danger-confirm span{color:#B85A52;font-weight:600}
+@media(max-width:640px){
+  .danger-zone{flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+  .danger-zone .danger-btn{width:100%;padding:10px 14px;font-size:12px;text-align:center;justify-content:center}
+  .danger-confirm:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .danger-confirm span{grid-column:1 / -1;text-align:center}
+  .danger-confirm button{width:100%;padding:9px 12px;font-size:12px;justify-content:center;text-align:center}
+}
 
 /* Wave 3: Cloud Sync & Review History Trend */
 .trend-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;margin-bottom:12px}
@@ -1928,10 +1935,10 @@ h1,h2,h3,h4,.home-greeting h2,.daily-feature h2,.pagehead h1{font-family:'Exposu
       <button class="secondary" type="button" id="chesscomUnlinkBtn" hidden>Unlink</button>
     </form>
     <div class="danger-zone" id="clDangerZone">
-      <span>permanently remove this account and its synced data</span>
+      <span>Permanently remove this account and its synced data.</span>
       <button type="button" class="danger-btn" id="clDeleteBtn">Delete account</button>
       <div class="danger-confirm" id="clDeleteConfirm" hidden>
-        <span>are you sure?</span>
+        <span>Are you sure?</span>
         <button type="button" class="secondary" id="clDeleteCancel">Cancel</button>
         <button type="button" class="danger-btn" id="clDeleteConfirmBtn" style="background:#B85A52;color:#FAF7F1;border-color:#B85A52">Yes, delete</button>
       </div>
