@@ -1724,7 +1724,7 @@ h1,h2,h3,h4,.home-greeting h2,.daily-feature h2,.pagehead h1{font-family:'Exposu
 <div class="tutor-prompts"><button type="button" data-tutor-prompt="Give me a hint without revealing the solution.">Give me a hint</button><button type="button" data-tutor-prompt="Check my last move — was it good, or did I miss something better?">Check my last move</button><button type="button" data-tutor-prompt="What is the opponent's main threat right now?">What’s the threat?</button><button type="button" data-tutor-prompt="What is the best move, and why?">Explain best move</button></div>
 <div class="tutor-messages" id="tutorMessages" aria-live="polite"><div class="tutor-welcome"><div class="tutor-royal-pair" aria-hidden="true"><img src="assets/logo.png" alt=""><img class="is-queen" src="assets/queen-wireframe.png" alt=""></div><div><b>Let’s understand this position.</b></div></div></div>
 <form class="tutor-compose" id="tutorForm"><textarea id="tutorInput" rows="2" placeholder="Ask why a move works or fails…" aria-label="Message the chess tutor"></textarea><button type="submit" id="tutorSend" aria-label="Send message">↗</button></form>
-<div class="tutor-foot"><div class="tutor-live-toggles"><button type="button" class="tutor-live-pill is-on" id="tutorAutoUndoBtn" aria-pressed="true" title="Automatically undo suboptimal moves so you can retry"><span class="pill-dot"></span>Auto-undo</button><button type="button" class="tutor-live-pill is-on" id="tutorVsSfBtn" aria-pressed="true" title="Let Stockfish reply after your move"><span class="pill-dot"></span>vs Stockfish</button></div><button type="button" id="clearTutor">Clear chat</button></div>
+<div class="tutor-foot" style="justify-content:flex-end"><button type="button" id="clearTutor">Clear chat</button></div>
 </aside>
 <aside class="pz-side-stack" id="puzzlesSideCard" aria-label="Puzzle setup">
   <section class="card pz-side-card">
@@ -2563,6 +2563,8 @@ function exitReviewSessionAndReset(){
   stopDailyOpponent();
   stopBestPreview(false);
   stopReviewAutoPlay();
+  isSavedPositionSession=false;
+  liveTutorMoveInfo=null;
   gameReviewRunning=false;
   gameReviewResults=null;
   gameReviewSummary=null;
@@ -3755,8 +3757,7 @@ function promptPromotion(color){
 let autoUndoTimer=null;
 function cancelAutoUndo(){if(autoUndoTimer){clearTimeout(autoUndoTimer);autoUndoTimer=null;}}
 let liveTutorMoveInfo=null;
-let liveTutorAutoUndo=true;
-let liveTutorVsStockfish=true;
+let isSavedPositionSession=false;
 let liveTutorEvalSeq=0;
 let liveTutorPrevEpLoss=0;
 let liveTutorWorker=null;
@@ -3807,7 +3808,7 @@ function isInteractiveTutorMode(){
   return !!(pa&&pa.classList.contains('active')&&pa.classList.contains('mode-tutor')&&!dailySolveMode&&!puzzleEditMode&&!gameReviewSummary);
 }
 function playTutorStockfishReply(expectedFen, userColor){
-  if(!liveTutorVsStockfish||!isInteractiveTutorMode()||game.fen()!==expectedFen||game.turn()===userColor||game.isGameOver())return;
+  if(!isSavedPositionSession||!isInteractiveTutorMode()||game.fen()!==expectedFen||game.turn()===userColor||game.isGameOver())return;
   stopDailyOpponent();
   const worker=new Worker('assets/engine/stockfish-19-lite-single.js');
   dailyOpponentWorker=worker;
@@ -3848,7 +3849,7 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
   const nextEval=await evalFenLiveTutor(afterFen);
   if(mySeq!==liveTutorEvalSeq||!isInteractiveTutorMode()||game.fen()!==afterFen)return;
   if(!prevEval||!nextEval){
-    if(liveTutorVsStockfish)playTutorStockfishReply(afterFen,moveObj.color);
+    if(isSavedPositionSession)playTutorStockfishReply(afterFen,moveObj.color);
     return;
   }
   const norm=s=>String(s||'').replace(/[+#!?]/g,'');
@@ -3892,11 +3893,11 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
     :isNotBest
       ?`**${meta.title} (${meta.sym})** — solid, though not Stockfish's top pick. You played **${moveObj.san}** (${evShift}).`
       :`**${meta.title} (${meta.sym})!** You played **${moveObj.san}** (${evShift}).`;
-  const undoNote=(isSuboptimal&&liveTutorAutoUndo)?` Reverting automatically so you can retry!`:'';
+  const undoNote=(isSuboptimal&&isSavedPositionSession)?` Reverting automatically so you can retry!`:'';
   const fullMsg=`${headline} ${reasonText}${isSuboptimal?bestHint:''}${undoNote}`;
   tutorAddMessage('assistant',fullMsg);
   tutorHistory.push({role:'assistant',content:fullMsg});
-  if(isSuboptimal&&liveTutorAutoUndo){
+  if(isSuboptimal&&isSavedPositionSession){
     cancelAutoUndo();
     toast(`${meta.title} — not the best move. Reverting…`);
     autoUndoTimer=setTimeout(()=>{
@@ -3913,24 +3914,10 @@ async function evaluateAndCoachTutorMove({beforeFen, afterFen, moveObj, prevCurs
     },1900);
     return;
   }
-  if(liveTutorVsStockfish&&!game.isGameOver()){
+  if(isSavedPositionSession&&!game.isGameOver()){
     setTimeout(()=>playTutorStockfishReply(afterFen,moveObj.color),550);
   }
 }
-const tutorAutoUndoBtn=$('tutorAutoUndoBtn');
-if(tutorAutoUndoBtn)tutorAutoUndoBtn.addEventListener('click',()=>{
-  liveTutorAutoUndo=!liveTutorAutoUndo;
-  tutorAutoUndoBtn.classList.toggle('is-on',liveTutorAutoUndo);
-  tutorAutoUndoBtn.setAttribute('aria-pressed',String(liveTutorAutoUndo));
-  toast(liveTutorAutoUndo?'Auto-undo enabled for suboptimal moves.':'Auto-undo turned off.');
-});
-const tutorVsSfBtn=$('tutorVsSfBtn');
-if(tutorVsSfBtn)tutorVsSfBtn.addEventListener('click',()=>{
-  liveTutorVsStockfish=!liveTutorVsStockfish;
-  tutorVsSfBtn.classList.toggle('is-on',liveTutorVsStockfish);
-  tutorVsSfBtn.setAttribute('aria-pressed',String(liveTutorVsStockfish));
-  toast(liveTutorVsStockfish?'Stockfish will reply to your moves.':'Stockfish auto-reply paused.');
-});
 async function onSquare(name){clearAnnotations();if(!positionLoaded){toast('Import a puzzle or load the daily puzzle to start.');return;}if(dailySolveMode&&!puzzleEditMode&&game.turn()!==dailySolveMode.userColor)return;const p=game.get(name);if(selected&&targets.includes(name)){try{const srcPiece=game.get(selected);const destRank=parseInt(name[1],10);const isPromo=srcPiece&&srcPiece.type==='p'&&((srcPiece.color==='w'&&destRank===8)||(srcPiece.color==='b'&&destRank===1));let promo;if(isPromo){promo=await promptPromotion(srcPiece.color);if(!promo)return;}const m=game.move({from:selected,to:name,...(promo?{promotion:promo}:{})});
 // Check move against puzzle solution when one is loaded (and not in edit mode)
 if(dailySolveMode&&!puzzleEditMode){
@@ -6890,7 +6877,7 @@ if(ccForm)ccForm.addEventListener('submit',e=>{
 });
 
 function renderSavedList(id,key){const list=$(id),raw=JSON.parse(localStorage.getItem(key)||'[]'),items=[...raw].sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0));if(!items.length){list.innerHTML='<div class="empty-state">Nothing here yet.<br>Analyse a position, then save it or make a move to add it to your history.</div>';return}list.innerHTML=items.map((it,i)=>{const title=formatSavedPosLabel(it.date);const turn=it.fen.split(' ')[1]==='w'?'White':'Black';return `<div class="list-row"><div><strong>${title}</strong><small>${turn} to move</small></div><div class="list-actions"><button data-open-fen="${i}" data-store="${key}">open</button>${key==='chesslabSaved'?`<button data-delete-fen="${i}">remove</button>`:''}</div></div>`}).join('');list.querySelectorAll('[data-open-fen]').forEach(b=>b.addEventListener('click',()=>{const item=items[+b.dataset.openFen];if(!item||!item.fen)return;showPage('tutor');loadFen(item.fen)}));list.querySelectorAll('[data-delete-fen]').forEach(b=>b.addEventListener('click',()=>{const item=items[+b.dataset.deleteFen];if(!item)return;const arr=JSON.parse(localStorage.getItem(key)||'[]');const idx=arr.findIndex(x=>x.fen===item.fen&&x.date===item.date);if(idx>-1)arr.splice(idx,1);else arr.splice(+b.dataset.deleteFen,1);localStorage.setItem(key,JSON.stringify(arr));renderSavedList(id,key)}))}
-function loadFen(fen){try{stopDailyOpponent();stopReviewAutoPlay();cancelAutoUndo();liveTutorMoveInfo=null;liveTutorPrevEpLoss=0;dailySolveMode=null;puzzleEditMode=false;puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';gameReviewResults=null;gameReviewSummary=null;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();resetTutorChat();render();analysePosition();if(isInteractiveTutorMode())evalFenLiveTutor(game.fen());}catch{toast('Could not load this saved position.')}}
+function loadFen(fen){try{stopDailyOpponent();stopReviewAutoPlay();cancelAutoUndo();liveTutorMoveInfo=null;liveTutorPrevEpLoss=0;isSavedPositionSession=true;dailySolveMode=null;puzzleEditMode=false;puzzleSolutionMoves=[];puzzleStep=0;puzzleSolved=false;wrongMoveSq=null;correctMoveSq=null;puzzleHintState='';gameReviewResults=null;gameReviewSummary=null;positionLoaded=true;$('flipBtn').disabled=false;$('flipBtn').title=flipped?'orient board with white at bottom':'flip board';game=new Chess(fen);history=[game.fen()];sanHistory=[];cursor=0;selected=null;targets=[];lastMove=null;clearAnnotations();resetTutorChat();render();analysePosition();if(isInteractiveTutorMode())evalFenLiveTutor(game.fen());}catch{toast('Could not load this saved position.')}}
 document.querySelectorAll('[data-go-analysis]').forEach(b=>b.addEventListener('click',()=>showPage('tutor')));document.querySelectorAll('[data-save-current]').forEach(b=>b.addEventListener('click',saveCurrentPosition));
 
 function enterChesslab(){
