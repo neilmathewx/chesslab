@@ -6287,12 +6287,18 @@ function ccGameResult(g, user){
   if(['checkmated','resigned','timeout','abandoned','lose'].includes(res))return {label:'LOSS',cls:'loss'};
   return {label:'DRAW',cls:''};
 }
+async function fetchWithTimeout(url, opts={}, ms=12000){
+  const ac=new AbortController();
+  const t=setTimeout(()=>ac.abort(),ms);
+  try{return await fetch(url,{...opts,signal:ac.signal});}
+  finally{clearTimeout(t);}
+}
 async function fetchPlatformGames(platform, username, limit=12){
   const user=String(username||'').trim();
   if(!user)return [];
   const cap=Math.max(1,Math.min(500,parseInt(limit,10)||12));
   if(platform==='lichess'){
-    const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${cap}&pgnInJson=true&opening=false`,{headers:{Accept:'application/x-ndjson'}});
+    const r=await fetchWithTimeout(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${cap}&pgnInJson=true&opening=false`,{headers:{Accept:'application/x-ndjson'}});
     if(!r.ok)throw Error('Could not fetch Lichess games for that username.');
     const text=(await r.text()).trim();
     if(!text)return [];
@@ -6318,17 +6324,14 @@ async function fetchPlatformGames(platform, username, limit=12){
       };
     });
   }
-  const aRes=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`);
+  const aRes=await fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games/archives`);
   if(!aRes.ok)throw Error('Could not fetch Chess.com games for that username.');
   const aData=await aRes.json();
   const archives=aData.archives||[];
   if(!archives.length)return [];
   const collected=[];
-  for(let i=archives.length-1;i>=0&&collected.length<cap;i--){
-    const gRes=await fetch(archives[i]);
-    if(!gRes.ok)continue;
-    const gData=await gRes.json();
-    const list=(gData.games||[]).slice().reverse();
+  const pushArchiveData=(gData)=>{
+    const list=(gData?.games||[]).slice().reverse();
     for(const g of list){
       if(collected.length>=cap)break;
       const r=ccGameResult(g,user);
@@ -6344,18 +6347,27 @@ async function fetchPlatformGames(platform, username, limit=12){
         userColor:isBlack?'b':'w'
       });
     }
+  };
+  // Fetch the latest archive first; if more games are needed, pull the next batch in parallel
+  const batchSize=cap<=20?1:3;
+  for(let end=archives.length-1;end>=0&&collected.length<cap;end-=batchSize){
+    const start=Math.max(0,end-batchSize+1);
+    const urls=[];
+    for(let i=end;i>=start;i--)urls.push(archives[i]);
+    const results=await Promise.all(urls.map(u=>fetchWithTimeout(u,{},15000).then(r=>r.ok?r.json():null).catch(()=>null)));
+    for(const gd of results){if(gd&&collected.length<cap)pushArchiveData(gd);}
   }
   return collected;
 }
-async function loadLinkedPlatform(platform, username){
+async function loadLinkedPlatform(platform, username, opts={}){
   const user=String(username||'').trim();
   if(!user){toast(`Enter a ${platform==='lichess'?'Lichess':'Chess.com'} username`);return;}
   const btn=$('chesscomConnectBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
-  btn.disabled=true;btn.textContent='loading…';
-  list.innerHTML=`<div class="empty-state">Fetching profile and recent games from ${platform==='lichess'?'Lichess':'Chess.com'}…</div>`;
+  btn.disabled=true;btn.textContent='Linking…';
+  list.innerHTML=`<div class="empty-state">Fetching recent games from ${platform==='lichess'?'Lichess':'Chess.com'}…</div>`;
   try{
     if(platform==='lichess'){
-      const pRes=await fetch(`https://lichess.org/api/user/${encodeURIComponent(user)}`);
+      const pRes=await fetchWithTimeout(`https://lichess.org/api/user/${encodeURIComponent(user)}`);
       if(!pRes.ok)throw Error('Could not find that Lichess username.');
       const p=await pRes.json();
       const rapid=p.perfs?.rapid?.rating??'—';
@@ -6365,8 +6377,8 @@ async function loadLinkedPlatform(platform, username){
       prof.innerHTML=`<div class="cc-id"><div class="cc-avatar" style="display:grid;place-items:center;font-size:22px">♞</div><div><h2>${escapeHtml(p.username||user)}</h2><small>${p.title?escapeHtml(p.title)+' · ':''}lichess</small></div></div><div class="cc-ratings"><div class="cc-rating-pill"><span>rapid</span><strong>${rapid}</strong></div><div class="cc-rating-pill"><span>blitz</span><strong>${blitz}</strong></div><div class="cc-rating-pill"><span>bullet</span><strong>${bullet}</strong></div></div>`;
     }else{
       const [pRes,sRes]=await Promise.all([
-        fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}`),
-        fetch(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/stats`)
+        fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}`),
+        fetchWithTimeout(`https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/stats`)
       ]);
       if(!pRes.ok)throw Error('Could not find that Chess.com username.');
       const profile=await pRes.json();
@@ -6382,26 +6394,41 @@ async function loadLinkedPlatform(platform, username){
       const links=getClLinks();
       links[`sb:${session.id}`]={linkedPlatform:platform,linkedUsername:user};
       saveClLinks(links);
-      sb.auth.updateUser({data:{linked_platform:platform,linked_username:user}}).catch(()=>{});
+      if(!opts.skipCloudSave){
+        try{
+          const {data}=await sb.auth.updateUser({data:{linked_platform:platform,linked_username:user}});
+          if(data?.user)currentSbUser=data.user;
+        }catch{}
+      }
       $('clSignedInMeta').textContent=`Linked: ${platform==='lichess'?'Lichess':'Chess.com'} · ${user}`;
       if($('chesscomUnlinkBtn'))$('chesscomUnlinkBtn').hidden=false;
     }
-    ccLoadedKey=`${platform}:${user.toLowerCase()}`;
-    const games=await fetchPlatformGames(platform,user);
-    ccGamesCache=games;
-    if(!games.length){list.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
-    list.innerHTML=games.map((g,i)=>{
-      const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
-      return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-cc-open="${i}">Review</button></div></div>`;
-    }).join('');
-    list.querySelectorAll('[data-cc-open]').forEach(b=>b.addEventListener('click',()=>{
-      const g=ccGamesCache[+b.dataset.ccOpen];
-      if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
-      loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
-    }));
+    const myKey=`${platform}:${user.toLowerCase()}`;
+    ccLoadedKey=myKey;
+    // Release Link button immediately so mobile users don't wait on full archive downloads
+    btn.disabled=false;btn.textContent='Link';
+    // Stream recent games asynchronously in the background
+    fetchPlatformGames(platform,user).then(games=>{
+      if(ccLoadedKey!==myKey)return;
+      ccGamesCache=games;
+      if(!games.length){list.innerHTML='<div class="empty-state">No public games found for this account yet.</div>';return;}
+      list.innerHTML=games.map((g,i)=>{
+        const dt=g.endTime?new Date(g.endTime).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+        return `<div class="list-row"><div><strong>${escapeHtml(g.white)} vs ${escapeHtml(g.black)}</strong><small>${escapeHtml(g.speed||'chess')} · ${dt}</small></div><div class="list-actions" style="align-items:center"><span class="cc-game-res ${g.resCls}">${g.resLabel}</span><button type="button" data-cc-open="${i}">Review</button></div></div>`;
+      }).join('');
+      list.querySelectorAll('[data-cc-open]').forEach(b=>b.addEventListener('click',()=>{
+        const g=ccGamesCache[+b.dataset.ccOpen];
+        if(!g||!g.pgn){toast('No PGN is available for this game.');return;}
+        loadPgnAndReview(g.pgn,`${g.white} vs ${g.black}`,g.url||'',g.userColor||'w',{w:g.whiteRating,b:g.blackRating});
+      }));
+    }).catch(err=>{
+      if(ccLoadedKey!==myKey)return;
+      list.innerHTML=`<div class="empty-state">${escapeHtml(err?.name==='AbortError'?'Chess.com took too long to respond. Try refreshing in a moment.':(err?.message||'Could not load recent games.'))}</div>`;
+    });
+    return;
   }catch(err){
     prof.hidden=true;
-    list.innerHTML=`<div class="empty-state">${escapeHtml(err.message||'could not load account.')}</div>`;
+    list.innerHTML=`<div class="empty-state">${escapeHtml(err?.name==='AbortError'?'Request timed out on this connection. Please try again.':(err?.message||'Could not load account.'))}</div>`;
   }finally{
     btn.disabled=false;btn.textContent='Link';
   }
@@ -6538,6 +6565,29 @@ if(clOnboardSkipBtn)clOnboardSkipBtn.addEventListener('click',()=>{
   initChesscomView();
 });
 
+let accountMetaRefreshing=false;
+async function refreshAccountMetadataFromCloud(){
+  if(accountMetaRefreshing||!currentSbUser)return;
+  accountMetaRefreshing=true;
+  try{
+    const prevU=(currentSbUser.user_metadata?.linked_username||'').trim();
+    const prevP=currentSbUser.user_metadata?.linked_platform||'chesscom';
+    const {data}=await sb.auth.getUser();
+    if(!data?.user)return;
+    currentSbUser=data.user;
+    const nextU=(data.user.user_metadata?.linked_username||'').trim();
+    const nextP=data.user.user_metadata?.linked_platform==='lichess'?'lichess':'chesscom';
+    if(nextU){
+      const links=getClLinks();
+      links[`sb:${data.user.id}`]={linkedPlatform:nextP,linkedUsername:nextU};
+      saveClLinks(links);
+    }
+    if(nextU!==prevU||nextP!==prevP){
+      ccLoadedKey='';
+      initChesscomView();
+    }
+  }catch{}finally{accountMetaRefreshing=false;}
+}
 function initChesscomView(){
   updatePzStatsUI();
   const session=getClSession();
@@ -6548,6 +6598,7 @@ function initChesscomView(){
     list.innerHTML='<div class="empty-state">Sign in or create a chatranj account above to link your Chess.com or Lichess profile and review your recent games.</div>';
     return;
   }
+  refreshAccountMetadataFromCloud();
   authCard.hidden=true;logoutBtn.hidden=false;
   // First-time sign-in (e.g. Google OAuth) with no linked Chess.com / Lichess username yet
   if(!session.linkedUsername&&!clOnboardSkipped&&onboardCard){
@@ -6566,7 +6617,7 @@ function initChesscomView(){
   if(session.linkedUsername){
     $('chesscomUsername').value=session.linkedUsername;
     const key=`${plat}:${session.linkedUsername.toLowerCase()}`;
-    if(ccLoadedKey!==key)loadLinkedPlatform(plat,session.linkedUsername);
+    if(ccLoadedKey!==key)loadLinkedPlatform(plat,session.linkedUsername,{skipCloudSave:true});
   }
   loadReviewHistory();
 }
