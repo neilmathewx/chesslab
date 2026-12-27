@@ -1098,6 +1098,15 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 .solved-streak-plus{font:700 11px 'JetBrains Mono',monospace;color:#7FC49E;opacity:0;animation:streak-plus-rise .9s ease .18s forwards}
 @keyframes streak-num-pop{0%{transform:scale(.75);opacity:.3}55%{transform:scale(1.26);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes streak-plus-rise{0%{opacity:0;transform:translateY(5px)}25%{opacity:1;transform:translateY(-1px)}80%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-7px)}}
+.solved-elo-bump{display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:6px 14px;border-radius:999px;background:rgba(242,234,224,.08);border:1px solid var(--line);font:600 10.5px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.06em}
+.solved-elo-bump[hidden]{display:none!important}
+.solved-elo-bump strong{font:400 20px/1 'Exposure',Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.solved-elo-bump em{font:700 11px 'JetBrains Mono',monospace;font-style:normal}
+.solved-elo-bump em.is-pos{color:#7FC49E}
+.solved-elo-bump em.is-neg{color:#E08A80}
+.pz-elo-setup{display:grid;gap:12px;text-align:center;padding:10px 4px}
+.pz-elo-setup h4{font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
+.pz-elo-setup p{margin:0;font:500 12px 'Manrope',sans-serif;color:var(--muted);line-height:1.5}
 .pz-worm-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:pz-worm-draw 1.05s cubic-bezier(.22,.75,.25,1) forwards}
 .pz-worm-area{opacity:0;animation:pz-worm-fade .7s ease .25s forwards}
 .pz-worm-dot{opacity:0;animation:pz-worm-fade .4s ease .75s forwards}
@@ -1740,6 +1749,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
     <h3>Puzzle Solved</h3>
     <p id="solvedStreakLabel">Great calculation</p>
     <div class="solved-streak-bump" id="solvedStreakBump" hidden><span>STREAK</span><span class="solved-streak-num" id="solvedStreakNum">0</span><span class="solved-streak-plus" id="solvedStreakPlus">+1</span></div>
+    <div class="solved-elo-bump" id="solvedEloBump" hidden><span>ELO</span><strong id="solvedEloVal">1500</strong><em id="solvedEloDelta">+14</em></div>
     <div class="solved-pop-actions">
       <button type="button" class="secondary" id="solvedStayBtn">Stay here</button>
       <button type="button" class="primary" id="solvedNextBtn">Next puzzle →</button>
@@ -3572,18 +3582,14 @@ if(dailySolveMode&&!puzzleEditMode){
     }else if(dailySolveMode?.source==='trainer'){
       if(!trainerPuzzleHadMistake){
         trainerPuzzleHadMistake=true;
-        const st=getPzStats();
-        st.streak=0;
-        st.history=Array.isArray(st.history)?st.history:[];
-        st.history.push(0);
-        if(st.history.length>14)st.history=st.history.slice(-14);
-        savePzStats(st);
+        applyTrainerPuzzleLoss('mistake');
       }
       const capNote=m.captured?`even though it captures a piece`:`even though it looks active`;
       const checkNote=m.san.includes('+')?` Despite giving check, it`:` It`;
       const msg=`**Not quite.** **${m.san}** isn't the winning move here, ${capNote}.${checkNote} lets the opponent stay in the game or escape the tactical threat. Reverting automatically — look for a more forcing move (or ask me for a hint)!`;
       tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
-      toast('Streak reset — reverting so you can try again.');
+      const eloMsg=lastPuzzleEloDelta&&lastPuzzleEloDelta.delta<0?` (${lastPuzzleEloDelta.delta} Elo)`:'';
+      toast(`Streak reset${eloMsg} — reverting so you can try again.`);
     }else{
       const capNote=m.captured?`even though it captures a piece`:`even though it looks active`;
       const checkNote=m.san.includes('+')?` Despite giving check, it`:` It`;
@@ -3623,7 +3629,7 @@ if(dailySolveMode&&!puzzleEditMode){
         const st=getPzStats();
         st.solved=(st.solved||0)+1;
         lastCleanStreakBump=null;
-        if(!trainerPuzzleHadMistake){
+        if(!trainerPuzzleHadMistake&&trainerPuzzleHints<3){
           const prev=st.streak||0;
           st.streak=prev+1;
           st.best=Math.max(st.best||0,st.streak);
@@ -3633,6 +3639,7 @@ if(dailySolveMode&&!puzzleEditMode){
           lastCleanStreakBump={from:prev,to:st.streak};
         }
         savePzStats(st);
+        if(!trainerPuzzleEloApplied)applyTrainerPuzzleWin();
       }
       if(dailySolveMode?.source==='opening')coachOpeningMove(m,m.san,true,activeOpeningObj,true);
       if(dailySolveMode?.source==='opening-practise'){
@@ -3780,6 +3787,43 @@ function exitRetryMistakes(){
 }
 // Infinite Puzzles Trainer (streams real puzzles filtered by difficulty & topic)
 let pzDiff='all', pzTopic='all', pzDiffs=new Set(), pzTopics=new Set(), pzHistory=[], pzHistIdx=-1, activeBannerMode='retry', trainerPuzzleHadMistake=false, lastCleanStreakBump=null;
+let trainerPuzzleHints=0, trainerPuzzleUsedBestMove=false, trainerPuzzleEloApplied=false, lastPuzzleEloDelta=null, activeTrainerPuzzleRating=1500;
+function calcPuzzleExpected(userElo, puzzleElo){
+  return 1/(1+Math.pow(10,(puzzleElo-userElo)/400));
+}
+function applyTrainerPuzzleLoss(reason='mistake'){
+  const st=getPzStats();
+  if(!trainerPuzzleEloApplied){
+    trainerPuzzleEloApplied=true;
+    if(Number.isFinite(st.elo)){
+      const E=calcPuzzleExpected(st.elo,activeTrainerPuzzleRating||1500);
+      const loss=Math.max(6,Math.round(32*E));
+      const nextElo=Math.max(100,st.elo-loss);
+      lastPuzzleEloDelta={from:st.elo,to:nextElo,delta:nextElo-st.elo,reason};
+      st.elo=nextElo;
+    }
+  }
+  st.streak=0;
+  st.history=Array.isArray(st.history)?st.history:[];
+  st.history.push(0);
+  if(st.history.length>14)st.history=st.history.slice(-14);
+  savePzStats(st);
+}
+function applyTrainerPuzzleWin(){
+  const st=getPzStats();
+  trainerPuzzleEloApplied=true;
+  if(!Number.isFinite(st.elo))return;
+  const E=calcPuzzleExpected(st.elo,activeTrainerPuzzleRating||1500);
+  const rawGain=Math.max(4,Math.round(32*(1-E)));
+  // Explain best move deducts the most (60%); each other hint deducts 20%
+  const otherHints=Math.max(0,trainerPuzzleHints-(trainerPuzzleUsedBestMove?1:0));
+  const penaltyFrac=(trainerPuzzleUsedBestMove?0.60:0)+otherHints*0.20;
+  const finalGain=Math.max(1,Math.round(rawGain*Math.max(0.15,1-penaltyFrac)));
+  const nextElo=Math.min(3200,st.elo+finalGain);
+  lastPuzzleEloDelta={from:st.elo,to:nextElo,delta:nextElo-st.elo,reason:'solved'};
+  st.elo=nextElo;
+  savePzStats(st);
+}
 function pickFromMulti(set){
   if(!set||!set.size)return 'all';
   const arr=[...set];
@@ -3792,9 +3836,10 @@ function getPzStats(){
       solved:Number(raw.solved)||0,
       streak:Number(raw.streak)||0,
       best:Math.max(Number(raw.best)||0,Number(raw.streak)||0),
+      elo:(raw.elo!==undefined&&raw.elo!==null&&Number.isFinite(Number(raw.elo)))?Number(raw.elo):null,
       history:Array.isArray(raw.history)?raw.history.slice(-14).map(n=>Math.max(0,Number(n)||0)):[]
     };
-  }catch{return {solved:0,streak:0,best:0,history:[]};}
+  }catch{return {solved:0,streak:0,best:0,elo:null,history:[]};}
 }
 function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
 function buildPzStreakWormSvg(values){
@@ -3855,13 +3900,25 @@ function updatePzStatsUI(){
   if(!host)return;
   const signedIn=!!(currentSbUser||getClSession());
   if(!signedIn){
-    host.innerHTML=`<div class="pz-streak-locked"><h4 style="font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Puzzle Streak</h4><p>Sign in to track your live streak and watch your progress curve grow.</p><button type="button" class="secondary" id="pzStreakSignInBtn">Sign in →</button></div>`;
+    host.innerHTML=`<div class="pz-streak-locked"><h4 style="font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Puzzle Streak</h4><p>Sign in to set your Puzzle Elo, track your live streak, and watch your progress curve grow.</p><button type="button" class="secondary" id="pzStreakSignInBtn">Sign in →</button></div>`;
     const btn=$('pzStreakSignInBtn');
     if(btn)btn.addEventListener('click',()=>showPage('chesscom'));
     return;
   }
+  if(!Number.isFinite(s.elo)){
+    host.innerHTML=`<div class="pz-elo-setup"><h4>Starting Puzzle Elo</h4><p>Choose your initial puzzle rating before solving your first puzzle.</p><select id="pzInitEloSelect" class="pz-side-select" aria-label="Starting Puzzle Elo"><option value="800">800 — Beginner</option><option value="1200">1200 — Casual</option><option value="1500" selected>1500 — Club</option><option value="1800">1800 — Advanced</option><option value="2100">2100 — Master</option></select><button type="button" class="primary" id="pzInitEloSaveBtn" style="width:100%;justify-content:center;padding:10px 14px">Save Puzzle Elo</button></div>`;
+    const saveBtn=$('pzInitEloSaveBtn');
+    if(saveBtn)saveBtn.addEventListener('click',()=>{
+      const val=parseInt($('pzInitEloSelect')?.value||'1500',10);
+      const cur=getPzStats();
+      cur.elo=[800,1200,1500,1800,2100].includes(val)?val:1500;
+      savePzStats(cur);
+      toast(`Puzzle Elo set to ${cur.elo}!`);
+    });
+    return;
+  }
   const hist=s.history.length?s.history:(s.streak>0?[0,s.streak]:[]);
-  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Streak</h4><span>${hist.length?`Last ${hist.length} puzzles`:'Ready to begin'}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Best</small><strong>${s.best||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${hist.length?buildPzStreakWormSvg(hist):`<div style="text-align:center;font:500 11.5px 'Manrope',sans-serif;color:var(--muted);padding:16px 8px">Solve a puzzle cleanly to start your streak graph.</div>`}</div>`;
+  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Streak</h4><span>Best ${s.best||0}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Elo</small><strong>${s.elo}</strong></div><div class="pz-kpi"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${hist.length?buildPzStreakWormSvg(hist):`<div style="text-align:center;font:500 11.5px 'Manrope',sans-serif;color:var(--muted);padding:16px 8px">Solve a puzzle cleanly to start your streak graph.</div>`}</div>`;
   if(hist.length)bindPzWormTooltips(host);
 }
 function initPuzzlesView(){
@@ -3873,6 +3930,11 @@ function launchTrainerPuzzle(p){
     activeBannerMode='trainer';
     trainerPuzzleHadMistake=false;
     lastCleanStreakBump=null;
+    trainerPuzzleHints=0;
+    trainerPuzzleUsedBestMove=false;
+    trainerPuzzleEloApplied=false;
+    lastPuzzleEloDelta=null;
+    activeTrainerPuzzleRating=Number(p.rating)||1500;
     const g=new Chess(p.fen);
     game=g;history=[p.fen];sanHistory=[];cursor=0;
     selected=null;targets=[];lastMove=p.setupMove?[p.setupMove.from,p.setupMove.to]:null;wrongMoveSq=null;puzzleHintState='';
@@ -4333,6 +4395,19 @@ function showSolvedCelebration(){
       },240);
     }else{
       bump.hidden=true;
+    }
+  }
+  const eloBump=$('solvedEloBump'),eloVal=$('solvedEloVal'),eloDelta=$('solvedEloDelta');
+  if(eloBump&&eloVal&&eloDelta){
+    if(dailySolveMode?.source==='trainer'&&lastPuzzleEloDelta){
+      eloBump.hidden=false;
+      eloVal.textContent=String(lastPuzzleEloDelta.to);
+      const d=lastPuzzleEloDelta.delta;
+      eloDelta.textContent=d>=0?`+${d}`:`${d}`;
+      eloDelta.classList.toggle('is-pos',d>=0);
+      eloDelta.classList.toggle('is-neg',d<0);
+    }else{
+      eloBump.hidden=true;
     }
   }
   const isRetry=dailySolveMode?.source==='retry';
@@ -4959,6 +5034,16 @@ async function sendTutorMessage(message){
   const input=$('tutorInput'),send=$('tutorSend');
   const fen=game.fen();
   const cleanMsg=message.trim();
+  // Track hints used during Puzzles Trainer for Puzzle Elo scoring
+  if(dailySolveMode?.source==='trainer'&&!puzzleSolved){
+    trainerPuzzleHints++;
+    if(/explain best move|what is the best move/i.test(cleanMsg))trainerPuzzleUsedBestMove=true;
+    if(trainerPuzzleHints>=3&&!trainerPuzzleEloApplied){
+      applyTrainerPuzzleLoss('3 hints used');
+      const d=lastPuzzleEloDelta?` (${lastPuzzleEloDelta.delta} Elo)`:'';
+      toast(`3 hints used — streak reset${d}.`);
+    }
+  }
   tutorAddMessage('user',cleanMsg);
   tutorHistory.push({role:'user',content:cleanMsg});
   input.value='';
