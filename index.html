@@ -1074,19 +1074,20 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 #page-analysis.mode-puzzles .panel-slot-puzzles{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;gap:16px!important}
 .pz-side-stack{display:flex;flex-direction:column;gap:16px;height:100%;min-height:0}
 .pz-side-card{padding:22px 24px;display:grid;gap:15px;align-content:start;flex:0 0 auto}
-.pz-streak-card{padding:20px 24px;display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;justify-content:center}
-#pzStreakHost{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;justify-content:center}
+.pz-streak-card{padding:18px 20px;display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;justify-content:center}
+#pzStreakHost{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;justify-content:center}
 .pz-streak-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .pz-streak-head h4{font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
 .pz-streak-head span{font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .pz-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pz-kpi{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center}
+.pz-kpi{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:7px 6px;text-align:center}
 .pz-kpi small{display:block;font:700 8.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.pz-kpi strong{display:block;font:400 24px/1.15 'Exposure',Georgia,serif;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.pz-kpi strong{display:block;font:400 22px/1.15 'Exposure',Georgia,serif;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
 .pz-kpi.is-hot strong{color:var(--accent)}
-.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:16px 14px 12px;position:relative;flex:1 1 auto;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px;position:relative;flex:1 1 auto;min-height:126px;display:flex;flex-direction:column;justify-content:center}
 .pz-worm-wrap.is-large{min-height:220px;padding:20px 18px 14px}
-.pz-worm-stage{position:relative;width:100%;height:190px}
+.pz-worm-stage{position:relative;width:100%;height:122px}
+.pz-worm-wrap.is-large .pz-worm-stage{height:190px}
 .pz-worm-wrap svg{display:block;width:100%;height:100%;overflow:visible;cursor:crosshair}
 .pz-dot-pin{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid #2A1F1B;cursor:pointer;z-index:4;transition:transform .14s ease,box-shadow .14s ease;padding:0;background:var(--accent)}
 .pz-dot-pin.is-last{width:10px;height:10px;background:#F2EAE0;box-shadow:0 0 0 3px rgba(230,195,154,.24)}
@@ -3957,7 +3958,8 @@ function updatePzStatsUI(){
     return;
   }
   const eloHist=s.eloHistory.length?s.eloHistory:[{t:Date.now(),elo:s.elo}];
-  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Rating</h4><span>Best streak ${s.best||0}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Elo</small><strong>${s.elo}</strong></div><div class="pz-kpi"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div>`;
+  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Rating</h4><span>Best streak ${s.best||0}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Elo</small><strong>${s.elo}</strong></div><div class="pz-kpi"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${buildPzEloWormSvg(eloHist)}</div>`;
+  bindPzWormTooltips(host);
   const accCard=$('accountPuzzleEloCard'),accHost=$('accountPuzzleEloHost');
   if(accCard&&accHost){
     accCard.hidden=false;
