@@ -1532,6 +1532,31 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
   #opColorRow .pz-lbl{flex:0 0 100%!important;margin-bottom:2px!important}
 }
 /* Home dashboard (/home) */
+#page-home{position:relative;overflow:hidden}
+#page-home > .pagehead,#page-home > .home-dash{position:relative;z-index:1}
+#page-home::before,#page-home::after{
+  content:"";
+  position:absolute;
+  width:min(420px,46vw);
+  height:min(420px,46vw);
+  pointer-events:none;
+  z-index:0;
+  background-image:url('assets/paisley-corner.png');
+  background-size:cover;
+  background-repeat:no-repeat;
+  opacity:.11;
+  -webkit-mask-image:radial-gradient(circle at 0% 0%,#000 0%,rgba(0,0,0,.65) 42%,transparent 76%);
+  mask-image:radial-gradient(circle at 0% 0%,#000 0%,rgba(0,0,0,.65) 42%,transparent 76%);
+}
+#page-home::before{
+  top:-30px;right:-30px;
+  transform:scaleX(-1);
+}
+#page-home::after{
+  bottom:-40px;left:-30px;
+  transform:scaleY(-1);
+  opacity:.09;
+}
 .home-dash{display:grid;gap:16px}
 .home-greeting{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 4px}
 .home-greeting h2{font:400 clamp(26px,3vw,34px) 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
