@@ -1120,8 +1120,10 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 .pz-elo-setup{display:grid;gap:12px;text-align:center;padding:10px 4px}
 .pz-elo-setup h4{font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)}
 .pz-elo-setup p{margin:0;font:500 12px 'Manrope',sans-serif;color:var(--muted);line-height:1.5}
-.pz-worm-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:pz-worm-draw 1.05s cubic-bezier(.22,.75,.25,1) forwards}
+:root{--accent:#C69A61}
+.pz-worm-line{fill:none;stroke:#C69A61;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:pz-worm-draw 1.05s cubic-bezier(.22,.75,.25,1) forwards}
 .pz-worm-area{opacity:0;animation:pz-worm-fade .7s ease .25s forwards}
+.pz-dot-pin{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid #2A1F1B;cursor:pointer;z-index:4;transition:transform .14s ease,box-shadow .14s ease;padding:0;background:#C69A61}
 .pz-worm-dot{opacity:0;animation:pz-worm-fade .4s ease .75s forwards}
 @keyframes pz-worm-draw{to{stroke-dashoffset:0}}
 @keyframes pz-worm-fade{to{opacity:1}}
@@ -4060,7 +4062,8 @@ function buildPzEloWormSvg(entries){
     const cls=`pz-dot-pin${isLast?' is-last':''}${isNeg?' is-neg':''}`;
     return `<button type="button" class="${cls}" style="left:${(c.x/W*100).toFixed(3)}%;top:${(c.y/H*100).toFixed(3)}%" aria-label="${fmtDate(c.t)} ${c.elo} (${dStr})" data-pz-elo="${c.elo}" data-pz-date="${fmtDate(c.t)}" data-pz-delta="${dStr}" data-pz-px="${(c.x/W*100).toFixed(3)}" data-pz-py="${(c.y/H*100).toFixed(3)}"></button>`;
   }).join('');
-  return `<div class="pz-worm-stage"><div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="pzWormGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}${xLabels}<path class="pz-worm-area" d="${areaD}" fill="url(#pzWormGrad)"/><path class="pz-worm-line" d="${lineD}"/></svg>${dotsHtml}</div>`;
+  const gid='pzWormGrad_'+Math.random().toString(36).slice(2,7);
+  return `<div class="pz-worm-stage"><div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}${xLabels}<path class="pz-worm-area" d="${areaD}" fill="url(#${gid})"/><path class="pz-worm-line" d="${lineD}"/></svg>${dotsHtml}</div>`;
 }
 function bindPzWormTooltips(host){
   const tip=host.querySelector('#pzWormTip');
