@@ -1491,6 +1491,8 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 .worm-line{stroke-dashoffset:0!important}
 /* Mobile phone layout polish (390px–760px) */
 @media(max-width:760px){
+  #app[style*="display:none"],#app[style*="display: none"]{display:none!important}
+  .home-screen{position:fixed!important;inset:0!important;z-index:20!important}
   .content,.content.page-view,#page-daily{padding:16px 14px 96px!important}
   .pagehead{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;min-height:38px!important;padding-bottom:12px!important;margin-bottom:14px!important;gap:10px!important}
   .pagehead > div:first-child{position:static!important;transform:none!important;min-height:0!important;justify-content:flex-start!important}
