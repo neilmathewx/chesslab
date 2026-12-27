@@ -5861,10 +5861,20 @@ document.querySelectorAll('#accountPlatformSwitch [data-platform]').forEach(b=>b
   syncAccountPlatformUI(nextPlat);
   const s=getClSession();
   if(s){
-    $('chesscomUsername').value=(s.linkedPlatform===nextPlat&&s.linkedUsername)?s.linkedUsername:'';
-    $('chesscomProfile').hidden=true;
-    $('chesscomGames').innerHTML=`<div class="empty-state">Enter your ${nextPlat==='lichess'?'Lichess':'Chess.com'} username above and click Connect.</div>`;
-    ccLoadedKey='';
+    const isLinkedHere=(s.linkedPlatform===nextPlat&&s.linkedUsername);
+    $('chesscomUsername').value=isLinkedHere?s.linkedUsername:'';
+    const unlinkBtn=$('chesscomUnlinkBtn');
+    if(unlinkBtn)unlinkBtn.hidden=!isLinkedHere;
+    if(isLinkedHere){
+      const key=`${nextPlat}:${s.linkedUsername.toLowerCase()}`;
+      if(ccLoadedKey!==key){
+        loadLinkedPlatform(nextPlat,s.linkedUsername);
+      }
+    }else{
+      $('chesscomProfile').hidden=true;
+      $('chesscomGames').innerHTML=`<div class="empty-state">Enter your ${nextPlat==='lichess'?'Lichess':'Chess.com'} username above and click Link.</div>`;
+      ccLoadedKey='';
+    }
   }
 }));
 const clDeleteBtn=$('clDeleteBtn'),clDeleteConfirm=$('clDeleteConfirm'),clDeleteCancel=$('clDeleteCancel'),clDeleteConfirmBtn=$('clDeleteConfirmBtn');
