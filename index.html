@@ -3514,9 +3514,9 @@ function promptPromotion(color){
     back.hidden=false;
   });
 }
-async let autoUndoTimer=null;
+let autoUndoTimer=null;
 function cancelAutoUndo(){if(autoUndoTimer){clearTimeout(autoUndoTimer);autoUndoTimer=null;}}
-function onSquare(name){clearAnnotations();if(!positionLoaded){toast('Import a puzzle or load the daily puzzle to start.');return;}if(dailySolveMode&&!puzzleEditMode&&game.turn()!==dailySolveMode.userColor)return;const p=game.get(name);if(selected&&targets.includes(name)){try{const srcPiece=game.get(selected);const destRank=parseInt(name[1],10);const isPromo=srcPiece&&srcPiece.type==='p'&&((srcPiece.color==='w'&&destRank===8)||(srcPiece.color==='b'&&destRank===1));let promo;if(isPromo){promo=await promptPromotion(srcPiece.color);if(!promo)return;}const m=game.move({from:selected,to:name,...(promo?{promotion:promo}:{})});
+async function onSquare(name){clearAnnotations();if(!positionLoaded){toast('Import a puzzle or load the daily puzzle to start.');return;}if(dailySolveMode&&!puzzleEditMode&&game.turn()!==dailySolveMode.userColor)return;const p=game.get(name);if(selected&&targets.includes(name)){try{const srcPiece=game.get(selected);const destRank=parseInt(name[1],10);const isPromo=srcPiece&&srcPiece.type==='p'&&((srcPiece.color==='w'&&destRank===8)||(srcPiece.color==='b'&&destRank===1));let promo;if(isPromo){promo=await promptPromotion(srcPiece.color);if(!promo)return;}const m=game.move({from:selected,to:name,...(promo?{promotion:promo}:{})});
 // Check move against puzzle solution when one is loaded (and not in edit mode)
 if(dailySolveMode&&!puzzleEditMode){
   const norm=s=>String(s||'').replace(/[+#!?]/g,'');
