@@ -1307,7 +1307,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   #page-analysis.mode-tutor .tutor-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
 }
 
-/* #5 Remove empty gap above board controls when player labels hidden & align badges to board right edge */
+/* #5 Hide duplicate floating turn/move badges when retry/puzzle banner is visible (normal Chess Tutor, Openings & Game Review untouched) */
 #page-analysis.is-puzzle-mode .boardtop .player{display:none!important}
 #page-analysis.is-puzzle-mode .boardtop{justify-content:flex-end!important;margin-left:auto!important;margin-right:auto!important;min-height:0!important;max-width:min(100%,min(63vh,600px))!important}
 #page-analysis.is-puzzle-mode .boardtop:first-child{margin-top:2px!important;margin-bottom:10px!important}
@@ -1315,6 +1315,8 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 #page-analysis.is-puzzle-mode.mode-tutor .boardtop{max-width:min(100%,calc(100vh - 285px),560px)!important}
 #page-analysis.is-puzzle-mode.is-opening-mode .boardtop{max-width:min(100%,calc(min(63vh,600px) + 44px))!important}
 #page-analysis.is-puzzle-mode.is-opening-mode.mode-tutor .boardtop{max-width:min(100%,calc(100vh - 285px + 44px),604px)!important}
+#page-analysis.is-puzzle-mode .boardcard:has(#retryBanner:not([hidden])) .boardtop{display:none!important}
+#page-analysis.is-puzzle-mode .boardcard:has(#retryBanner:not([hidden])) .retry-banner{margin-top:16px!important}
 #page-analysis.is-puzzle-mode .boardcontrols{margin-top:8px!important}
 
 /* #11 Keep vertical Eval Bar visible during Openings while Puzzles stay spoiler-free */
@@ -3563,7 +3565,7 @@ function loadRetryMistakeAt(idx){
   const banner=$('retryBanner');
   if(banner){
     banner.hidden=false;
-    $('retryLabel').textContent=`${rv.color==='w'?'WHITE TO MOVE':'BLACK TO MOVE'}  ·  MISTAKE ${retryIdx+1} / ${retryQueue.length}`;
+    $('retryLabel').textContent=`${rv.color==='w'?'WHITE TO MOVE':'BLACK TO MOVE'}  ·  MOVE ${Math.ceil(rv.ply/2)}  ·  MISTAKE ${retryIdx+1} / ${retryQueue.length}`;
     if($('retryDesc')){$('retryDesc').hidden=true;$('retryDesc').textContent='';}
   }
   resetTutorChat();render();suppressBoardIsolationOnce=true;showPage('tutor');analysePosition();
