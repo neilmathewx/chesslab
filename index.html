@@ -836,21 +836,21 @@ button,.nav a,.workspace-tab,.tab,.player b,.turntag{font-weight:700}
 .cc-game-res.win{background:var(--greenbg);color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,transparent)}
 .cc-game-res.loss{background:var(--redbg);color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
 /* Full-game review, move classifications & interactive eval curve */
-.review-trigger-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.review-trigger-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
 .review-btn{padding:8px 13px!important;border-radius:9px!important;font-size:11px!important;letter-spacing:.02em}
 .review-btn:disabled{opacity:.55;cursor:wait}
-.review-progress{flex:1;width:100%;min-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 18px;border-radius:14px;background:var(--pale);border:1px solid var(--line);text-align:center}
+.review-progress{flex:1;width:100%;min-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 14px;border-radius:12px;background:var(--pale);border:1px solid var(--line);text-align:center}
 .review-progress[hidden]{display:none!important}
-.review-king-loader{position:relative;width:116px;height:140px;margin:2px auto 4px;--pct:0%}
+.review-king-loader{position:relative;width:66px;height:80px;margin:0 auto;--pct:0%}
 .review-king-loader img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .review-king-loader .king-base{opacity:.16;filter:grayscale(.2)}
 .review-king-loader .king-fill{opacity:1;-webkit-mask-image:linear-gradient(to top,#000 0%,#000 calc(var(--pct) - 8%),rgba(0,0,0,.5) var(--pct),transparent calc(var(--pct) + 14%),transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 calc(var(--pct) - 8%),rgba(0,0,0,.5) var(--pct),transparent calc(var(--pct) + 14%),transparent 100%);filter:drop-shadow(0 0 6px rgba(230,195,154,.28))}
-.review-pct{font:400 34px/1 'Exposure',Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.review-pct{font:400 22px/1 'Exposure',Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .review-progress-track{display:none}
 .review-progress-track span{display:block;height:100%;width:0%;background:var(--navy);border-radius:999px;transition:width .18s ease}
-.review-progress small{font:600 11px 'JetBrains Mono',monospace;color:var(--ink);letter-spacing:.04em}
-.review-eta{font:500 10px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.06em;min-height:14px}
-.review-cancel-btn{margin-top:4px;padding:7px 18px!important;font-size:11.5px!important;border-radius:9px!important}
+.review-progress small{font:600 10.5px 'JetBrains Mono',monospace;color:var(--ink);letter-spacing:.03em}
+.review-eta{font:500 9.5px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.05em;min-height:11px}
+.review-cancel-btn{margin-top:2px;padding:5px 14px!important;font-size:10.5px!important;border-radius:8px!important}
 .review-summary{display:grid;gap:12px}
 .review-acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .review-acc-card{background:var(--pale);border:1px solid var(--line);border-radius:11px;padding:11px 13px;text-align:center}
