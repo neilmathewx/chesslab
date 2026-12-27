@@ -1520,6 +1520,12 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
   .list-row{flex-wrap:wrap!important;gap:8px!important}
   .list-actions{width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}
   .home-screen .emerge-word{font-size:clamp(54px,16vw,84px)!important}
+  #opStyleRow{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+  #opStyleRow .pz-lbl{flex:0 0 100%!important;margin-bottom:2px!important}
+  #opStyleRow [data-op-style="gambit"]{order:10!important;flex:0 0 auto!important;margin-left:0!important}
+  #opStyleRow::after{content:"";order:9;flex-basis:100%;height:0}
+  #opColorRow{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+  #opColorRow .pz-lbl{flex:0 0 100%!important;margin-bottom:2px!important}
 }
 </style>
 </head>
@@ -4197,6 +4203,7 @@ async function initOpeningsView(){
 function getOpeningFamily(name){
   return String(name||'').split(':')[0].trim();
 }
+let opPage=0;
 function renderOpeningsGrid(){
   const grid=$('opGrid');
   if(!grid)return;
@@ -4236,7 +4243,19 @@ function renderOpeningsGrid(){
     grid.innerHTML='<div class="empty-state">No openings match your filters. Try clearing your search.</div>';
     return;
   }
-  grid.innerHTML=list.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${i}">Learn</button><button type="button" class="secondary" data-op-spar="${i}">Practise</button></div></article>`).join('');
+  const isMobileOp=window.innerWidth<=760;
+  const pageSize=isMobileOp?5:list.length;
+  const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
+  if(opPage>=totalPages)opPage=0;
+  const start=isMobileOp?opPage*pageSize:0;
+  const slice=isMobileOp?list.slice(start,start+pageSize):list;
+  const pagerHtml=(isMobileOp&&totalPages>1)
+    ?`<div class="gr-pager" style="grid-column:1/-1;margin-top:8px"><button type="button" class="secondary" data-op-page="prev" ${opPage===0?'disabled':''}>← Prev</button><span>${opPage+1} / ${totalPages} · ${list.length} openings</span><button type="button" class="secondary" data-op-page="next" ${opPage>=totalPages-1?'disabled':''}>Next →</button></div>`
+    :'';
+  grid.innerHTML=slice.map((o,i)=>`<article class="op-card"><div class="op-card-top"><span class="op-eco">${escapeHtml(o.eco)}</span><span class="op-meta">${o.color==='w'?'White':'Black'} · ${escapeHtml(o.style)}</span></div><h3>${escapeHtml(o.name)}</h3><div class="op-moves">${escapeHtml((o.moves||[]).join(' '))}</div><div class="op-actions"><button type="button" class="primary" data-op-drill="${start+i}">Learn</button><button type="button" class="secondary" data-op-spar="${start+i}">Practise</button></div></article>`).join('')+pagerHtml;
+  const prevOp=grid.querySelector('[data-op-page="prev"]'),nextOp=grid.querySelector('[data-op-page="next"]');
+  if(prevOp)prevOp.addEventListener('click',()=>{if(opPage>0){opPage--;renderOpeningsGrid();window.scrollTo({top:0,behavior:'smooth'});}});
+  if(nextOp)nextOp.addEventListener('click',()=>{if(opPage<totalPages-1){opPage++;renderOpeningsGrid();window.scrollTo({top:0,behavior:'smooth'});}});
   grid.querySelectorAll('[data-op-drill]').forEach(b=>b.addEventListener('click',()=>{
     const o=list[+b.dataset.opDrill];
     if(o)startOpeningDrill(o);
@@ -4247,7 +4266,7 @@ function renderOpeningsGrid(){
   }));
 }
 document.querySelectorAll('[data-op-view]').forEach(b=>b.addEventListener('click',()=>{
-  opViewMode=b.dataset.opView||'all';opActiveFamily=null;
+  opViewMode=b.dataset.opView||'all';opActiveFamily=null;opPage=0;
   document.querySelectorAll('[data-op-view]').forEach(x=>x.classList.toggle('active',x===b));
   renderOpeningsGrid();
 }));
