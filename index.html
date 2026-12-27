@@ -3461,6 +3461,15 @@ if(dailySolveMode&&!puzzleEditMode){
         const rv=retryQueue[retryIdx];
         const msg=`**You got it!** **${m.san}** is a **much better move** than **${rv?.san||'the original mistake'}** — it fixes the mistake completely and puts your position right back on track.`;
         tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+        if(retryQueue.length<=1){
+          toast('✓ Fixed! Returning to game review…');
+          render({from:m.from,to:m.to});rememberPosition();
+          setTimeout(()=>{
+            exitRetryMistakes();
+            if(gameReviewSummary){suppressBoardIsolationOnce=true;showPage('review-board');}
+          },650);
+          return;
+        }
       }else if(dailySolveMode?.source==='trainer'||dailySolveMode?.source==='daily'){
         const msg=`**Puzzle solved!** **${m.san}** clinches it cleanly. Great calculation — you spotted the key tactical idea all the way to the end!`;
         tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
