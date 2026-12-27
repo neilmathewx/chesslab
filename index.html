@@ -1555,7 +1555,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
 /* Pure solid Cocoa canvas inside the studio too — no clashing aurora gradients behind the paisleys */
 body:has(#homeScreen[style*="none"]):before,
 body:has(#homeScreen[style*="none"]):after{display:none!important;content:none!important}
-.home-paisley-corners{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;overflow:hidden}
+.home-paisley-corners{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;overflow:hidden;background-image:url('assets/paisley-corner.png');background-size:480px auto;background-repeat:repeat;background-position:center center;opacity:.14;animation:corner-paisley-glow-a 14s ease-in-out infinite;will-change:opacity}
 @media(min-width:761px){
   .app .main > .home-paisley-corners{position:fixed;left:230px;right:0;top:0;bottom:0;transition:left .38s cubic-bezier(.22,.75,.25,1)}
   .app.sidebar-collapsed .main > .home-paisley-corners,
@@ -1565,18 +1565,7 @@ body:has(#homeScreen[style*="none"]):after{display:none!important;content:none!i
 @media(max-width:1050px) and (min-width:761px){
   .app .main > .home-paisley-corners{left:68px}
 }
-.home-paisley-corners span{
-  position:absolute;
-  width:min(420px,44vw);
-  height:min(420px,44vw);
-  background-image:url('assets/paisley-corner.png');
-  background-size:cover;
-  background-repeat:no-repeat;
-  opacity:.22;
-  -webkit-mask-image:radial-gradient(circle at 0% 0%,#000 0%,rgba(0,0,0,.62) 34%,transparent 66%);
-  mask-image:radial-gradient(circle at 0% 0%,#000 0%,rgba(0,0,0,.62) 34%,transparent 66%);
-  will-change:opacity,transform;
-}
+.home-paisley-corners span{display:none!important}
 .home-paisley-corners .is-tl{top:-20px;left:-20px;--sx:1;--sy:1;transform:scale(1,1);animation:corner-paisley-glow-a 11s ease-in-out infinite}
 .home-paisley-corners .is-tr{top:-20px;right:-20px;--sx:-1;--sy:1;transform:scale(-1,1);animation:corner-paisley-glow-b 14.5s ease-in-out -3.5s infinite}
 .home-paisley-corners .is-bl{bottom:-20px;left:-20px;--sx:1;--sy:-1;transform:scale(1,-1);animation:corner-paisley-glow-c 13s ease-in-out -6s infinite}
