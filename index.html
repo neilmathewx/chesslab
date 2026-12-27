@@ -2258,7 +2258,8 @@ function aggregateGameAccuracy(entries){
 }
 function estimateEloFromAccuracy(acc, opts={}){
   const a=Math.max(0,Math.min(100,acc));
-  const raw=400+Math.pow(a/100,2.35)*2150;
+  // Harsher, realistic Game Rating curve (e.g. 86% ≈ 1620, 93% ≈ 1970 unanchored)
+  const raw=350+Math.pow(a/100,3.2)*2050;
   const baseElo=opts.baseElo;
   const oppElo=opts.oppElo;
   const plyCount=opts.plyCount||40;
@@ -2266,12 +2267,12 @@ function estimateEloFromAccuracy(acc, opts={}){
     const anchor=Number.isFinite(oppElo)&&oppElo>=100?(0.65*baseElo+0.35*oppElo):baseElo;
     // Short games dampen extreme swings; longer games let accuracy drive more of the Game Rating
     const lenFactor=Math.max(0.35,Math.min(1,plyCount/44));
-    const accWeight=0.52*lenFactor;
+    const accWeight=0.55*lenFactor;
     const blended=anchor*(1-accWeight)+raw*accWeight;
-    const clamped=Math.max(anchor-700,Math.min(anchor+700,blended));
+    const clamped=Math.max(anchor-550,Math.min(anchor+550,blended));
     return Math.round(Math.max(100,Math.min(3100,clamped))/10)*10;
   }
-  return Math.round(Math.max(400,Math.min(2850,raw))/10)*10;
+  return Math.round(Math.max(350,Math.min(2650,raw))/10)*10;
 }
 let activeReviewCard=0, activeReviewSession=false, reviewRunId=0, savedReviewReturn=null, suppressReviewReset=false, currentBoardOwner='tutor', suppressBoardIsolationOnce=false;
 function syncReturnToReviewBtn(){
