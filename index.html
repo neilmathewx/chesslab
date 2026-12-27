@@ -1084,8 +1084,16 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 .pz-kpi small{display:block;font:700 8.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .pz-kpi strong{display:block;font:400 24px/1.15 'Exposure',Georgia,serif;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
 .pz-kpi.is-hot strong{color:var(--accent)}
-.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:14px 12px 10px;position:relative;flex:1 1 auto;min-height:118px;display:flex;flex-direction:column;justify-content:center}
-.pz-worm-wrap svg{display:block;width:100%;height:118px;overflow:visible;cursor:crosshair}
+.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:16px 14px 12px;position:relative;flex:1 1 auto;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.pz-worm-wrap.is-large{min-height:220px;padding:20px 18px 14px}
+.pz-worm-stage{position:relative;width:100%;height:190px}
+.pz-worm-wrap svg{display:block;width:100%;height:100%;overflow:visible;cursor:crosshair}
+.pz-dot-pin{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid #2A1F1B;cursor:pointer;z-index:4;transition:transform .14s ease,box-shadow .14s ease;padding:0;background:var(--accent)}
+.pz-dot-pin.is-last{width:10px;height:10px;background:#F2EAE0;box-shadow:0 0 0 3px rgba(230,195,154,.24)}
+.pz-dot-pin.is-neg{background:#C96D63}
+.pz-dot-pin:hover{transform:translate(-50%,-50%) scale(1.38);z-index:6}
+#accountPuzzleEloCard{padding:22px 24px;display:grid;gap:14px}
+#accountPuzzleEloCard[hidden]{display:none!important}
 .pz-worm-grid{stroke:rgba(216,200,183,.13);stroke-width:1;stroke-dasharray:3 3}
 .pz-worm-axis-lbl{font:600 8.5px 'JetBrains Mono',monospace;fill:var(--muted)}
 .pz-worm-hit{fill:transparent;cursor:pointer}
@@ -1734,6 +1742,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
     </div>
   </section>
   <section class="card cc-profile" id="chesscomProfile" hidden></section>
+  <section class="card" id="accountPuzzleEloCard" hidden><div id="accountPuzzleEloHost"></div></section>
   <section class="card page-list" id="chesscomGames"><div class="empty-state">Sign in or create a chatranj account above to link your Chess.com or Lichess profile and review your recent games.</div></section>
   <section class="card page-list" id="reviewHistoryCard" hidden></section>
 </div></section>
@@ -3855,7 +3864,7 @@ function getPzStats(){
 function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
 function buildPzEloWormSvg(entries){
   const pts=entries.length?entries:[{t:Date.now(),elo:1500}];
-  const W=290,H=124,padL=36,padR=12,padT=14,padB=22;
+  const W=620,H=190,padL=42,padR=16,padT=16,padB=26;
   const elos=pts.map(p=>p.elo);
   const rawMin=Math.min(...elos),rawMax=Math.max(...elos);
   const minV=Math.floor((rawMin-20)/25)*25;
@@ -3881,25 +3890,26 @@ function buildPzEloWormSvg(entries){
   const areaD=`${lineD} L ${coords[coords.length-1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
   const grid=[minV,midV,maxV].map(v=>{
     const y=yOf(v).toFixed(1);
-    return `<line class="pz-worm-grid" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/><text class="pz-worm-axis-lbl" x="${padL-6}" y="${(+y+3).toFixed(1)}" text-anchor="end">${v}</text>`;
+    return `<line class="pz-worm-grid" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/><text class="pz-worm-axis-lbl" x="${padL-8}" y="${(+y+3).toFixed(1)}" text-anchor="end">${v}</text>`;
   }).join('');
   const firstDate=fmtDate(coords[0].t);
   const lastDate=fmtDate(coords[coords.length-1].t);
   const xLabels=coords.length>1
-    ?`<text class="pz-worm-axis-lbl" x="${padL}" y="${H-5}" text-anchor="start">${firstDate}</text><text class="pz-worm-axis-lbl" x="${W-padR}" y="${H-5}" text-anchor="end">${lastDate}</text>`
-    :`<text class="pz-worm-axis-lbl" x="${coords[0].x.toFixed(1)}" y="${H-5}" text-anchor="middle">${firstDate}</text>`;
-  const dots=coords.map((c,i)=>{
+    ?`<text class="pz-worm-axis-lbl" x="${padL}" y="${H-6}" text-anchor="start">${firstDate}</text><text class="pz-worm-axis-lbl" x="${W-padR}" y="${H-6}" text-anchor="end">${lastDate}</text>`
+    :`<text class="pz-worm-axis-lbl" x="${coords[0].x.toFixed(1)}" y="${H-6}" text-anchor="middle">${firstDate}</text>`;
+  const dotsHtml=coords.map((c,i)=>{
     const isLast=i===coords.length-1;
-    const fill=isLast?'#F2EAE0':(c.delta!==null&&c.delta<0?'#C96D63':'var(--accent)');
+    const isNeg=c.delta!==null&&c.delta<0;
     const dStr=c.delta===null?'Start':(c.delta>=0?`+${c.delta}`:`${c.delta}`);
-    return `<circle class="pz-worm-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast?4.4:2.8}" fill="${fill}" stroke="#2A1F1B" stroke-width="1.3"/><circle class="pz-worm-hit" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" data-pz-elo="${c.elo}" data-pz-date="${fmtDate(c.t)}" data-pz-delta="${dStr}" data-pz-px="${(c.x/W*100).toFixed(2)}" data-pz-py="${(c.y/H*100).toFixed(2)}"/>`;
+    const cls=`pz-dot-pin${isLast?' is-last':''}${isNeg?' is-neg':''}`;
+    return `<button type="button" class="${cls}" style="left:${(c.x/W*100).toFixed(3)}%;top:${(c.y/H*100).toFixed(3)}%" aria-label="${fmtDate(c.t)} ${c.elo} (${dStr})" data-pz-elo="${c.elo}" data-pz-date="${fmtDate(c.t)}" data-pz-delta="${dStr}" data-pz-px="${(c.x/W*100).toFixed(3)}" data-pz-py="${(c.y/H*100).toFixed(3)}"></button>`;
   }).join('');
-  return `<div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="pzWormGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}${xLabels}<path class="pz-worm-area" d="${areaD}" fill="url(#pzWormGrad)"/><path class="pz-worm-line" d="${lineD}"/>${dots}</svg>`;
+  return `<div class="pz-worm-stage"><div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle Elo over time graph"><defs><linearGradient id="pzWormGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}${xLabels}<path class="pz-worm-area" d="${areaD}" fill="url(#pzWormGrad)"/><path class="pz-worm-line" d="${lineD}"/></svg>${dotsHtml}</div>`;
 }
 function bindPzWormTooltips(host){
   const tip=host.querySelector('#pzWormTip');
   if(!tip)return;
-  host.querySelectorAll('.pz-worm-hit').forEach(el=>{
+  host.querySelectorAll('.pz-dot-pin').forEach(el=>{
     el.addEventListener('pointerenter',()=>{
       tip.textContent=`${el.dataset.pzDate} · ${el.dataset.pzElo} (${el.dataset.pzDelta})`;
       tip.style.left=el.dataset.pzPx+'%';
@@ -3907,6 +3917,13 @@ function bindPzWormTooltips(host){
       tip.classList.add('show');
     });
     el.addEventListener('pointerleave',()=>tip.classList.remove('show'));
+    el.addEventListener('focus',()=>{
+      tip.textContent=`${el.dataset.pzDate} · ${el.dataset.pzElo} (${el.dataset.pzDelta})`;
+      tip.style.left=el.dataset.pzPx+'%';
+      tip.style.top=el.dataset.pzPy+'%';
+      tip.classList.add('show');
+    });
+    el.addEventListener('blur',()=>tip.classList.remove('show'));
   });
 }
 function updatePzStatsUI(){
@@ -3919,6 +3936,8 @@ function updatePzStatsUI(){
   if(!host)return;
   const signedIn=!!(currentSbUser||getClSession());
   if(!signedIn){
+    const accCard=$('accountPuzzleEloCard');
+    if(accCard)accCard.hidden=true;
     host.innerHTML=`<div class="pz-streak-locked"><h4 style="font:400 22px 'Exposure',Georgia,serif;margin:0;color:var(--ink)">Puzzle Streak</h4><p>Sign in to set your Puzzle Elo, track your live streak, and watch your progress curve grow.</p><button type="button" class="secondary" id="pzStreakSignInBtn">Sign in →</button></div>`;
     const btn=$('pzStreakSignInBtn');
     if(btn)btn.addEventListener('click',()=>showPage('chesscom'));
@@ -3938,8 +3957,13 @@ function updatePzStatsUI(){
     return;
   }
   const eloHist=s.eloHistory.length?s.eloHistory:[{t:Date.now(),elo:s.elo}];
-  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Rating</h4><span>Best streak ${s.best||0}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Elo</small><strong>${s.elo}</strong></div><div class="pz-kpi"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${buildPzEloWormSvg(eloHist)}</div>`;
-  bindPzWormTooltips(host);
+  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Rating</h4><span>Best streak ${s.best||0}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Elo</small><strong>${s.elo}</strong></div><div class="pz-kpi"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div>`;
+  const accCard=$('accountPuzzleEloCard'),accHost=$('accountPuzzleEloHost');
+  if(accCard&&accHost){
+    accCard.hidden=false;
+    accHost.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Elo History</h4><span>Elo ${s.elo} · Best streak ${s.best||0} · ${s.solved||0} solved</span></div><div class="pz-worm-wrap is-large">${buildPzEloWormSvg(eloHist)}</div>`;
+    bindPzWormTooltips(accHost);
+  }
 }
 function initPuzzlesView(){
   updatePzStatsUI();
@@ -5751,6 +5775,7 @@ if(clOnboardSkipBtn)clOnboardSkipBtn.addEventListener('click',()=>{
 });
 
 function initChesscomView(){
+  updatePzStatsUI();
   const session=getClSession();
   const authCard=$('clAuthCard'),onboardCard=$('clOnboardingCard'),accBar=$('clAccountBar'),logoutBtn=$('clLogoutBtn'),prof=$('chesscomProfile'),list=$('chesscomGames');
   if(!session){
