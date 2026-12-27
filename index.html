@@ -1084,8 +1084,20 @@ body.light-mode .gr-acc-mini.is-b{background:#49352C;color:#FAF7F1;border-color:
 .pz-kpi small{display:block;font:700 8.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .pz-kpi strong{display:block;font:400 24px/1.15 'Exposure',Georgia,serif;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
 .pz-kpi.is-hot strong{color:var(--accent)}
-.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px;position:relative;flex:1 1 auto;min-height:110px;display:flex;flex-direction:column;justify-content:center}
-.pz-worm-wrap svg{display:block;width:100%;height:108px;overflow:visible}
+.pz-worm-wrap{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:14px 12px 10px;position:relative;flex:1 1 auto;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+.pz-worm-wrap svg{display:block;width:100%;height:118px;overflow:visible;cursor:crosshair}
+.pz-worm-grid{stroke:rgba(216,200,183,.13);stroke-width:1;stroke-dasharray:3 3}
+.pz-worm-axis-lbl{font:600 8.5px 'JetBrains Mono',monospace;fill:var(--muted)}
+.pz-worm-hit{fill:transparent;cursor:pointer}
+.pz-worm-tooltip{position:absolute;z-index:12;pointer-events:none;background:rgba(28,20,17,.96);border:1px solid rgba(230,195,154,.4);color:#F2EAE0;border-radius:8px;padding:4px 8px;font:600 10px 'JetBrains Mono',monospace;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.42);opacity:0;transform:translate(-50%,-115%);transition:opacity .12s ease}
+.pz-worm-tooltip.show{opacity:1}
+.solved-streak-bump{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:7px 14px;border-radius:999px;background:rgba(198,154,97,.14);border:1px solid rgba(230,195,154,.36);font:600 11px 'JetBrains Mono',monospace;color:#E6C39A;letter-spacing:.06em;position:relative}
+.solved-streak-bump[hidden]{display:none!important}
+.solved-streak-num{font:400 22px/1 'Exposure',Georgia,serif;color:#F2EAE0;display:inline-block;font-variant-numeric:tabular-nums}
+.solved-streak-num.is-pop{animation:streak-num-pop .48s cubic-bezier(.22,1.4,.36,1) both}
+.solved-streak-plus{font:700 11px 'JetBrains Mono',monospace;color:#7FC49E;opacity:0;animation:streak-plus-rise .9s ease .18s forwards}
+@keyframes streak-num-pop{0%{transform:scale(.75);opacity:.3}55%{transform:scale(1.26);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes streak-plus-rise{0%{opacity:0;transform:translateY(5px)}25%{opacity:1;transform:translateY(-1px)}80%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-7px)}}
 .pz-worm-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:pz-worm-draw 1.05s cubic-bezier(.22,.75,.25,1) forwards}
 .pz-worm-area{opacity:0;animation:pz-worm-fade .7s ease .25s forwards}
 .pz-worm-dot{opacity:0;animation:pz-worm-fade .4s ease .75s forwards}
@@ -1727,6 +1739,7 @@ body:has(#homeScreen:not([style*="none"])):after{display:none!important;content:
     <div class="solved-star">★</div>
     <h3>Puzzle Solved</h3>
     <p id="solvedStreakLabel">Great calculation</p>
+    <div class="solved-streak-bump" id="solvedStreakBump" hidden><span>STREAK</span><span class="solved-streak-num" id="solvedStreakNum">0</span><span class="solved-streak-plus" id="solvedStreakPlus">+1</span></div>
     <div class="solved-pop-actions">
       <button type="button" class="secondary" id="solvedStayBtn">Stay here</button>
       <button type="button" class="primary" id="solvedNextBtn">Next puzzle →</button>
@@ -3556,6 +3569,21 @@ if(dailySolveMode&&!puzzleEditMode){
         :`**${m.san}** isn't quite the strongest option here either. It leaves the initiative on the table — reverting automatically so you can look again (or ask me for a hint)!`;
       tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
       toast('Not quite — reverting so you can try again.');
+    }else if(dailySolveMode?.source==='trainer'){
+      if(!trainerPuzzleHadMistake){
+        trainerPuzzleHadMistake=true;
+        const st=getPzStats();
+        st.streak=0;
+        st.history=Array.isArray(st.history)?st.history:[];
+        st.history.push(0);
+        if(st.history.length>14)st.history=st.history.slice(-14);
+        savePzStats(st);
+      }
+      const capNote=m.captured?`even though it captures a piece`:`even though it looks active`;
+      const checkNote=m.san.includes('+')?` Despite giving check, it`:` It`;
+      const msg=`**Not quite.** **${m.san}** isn't the winning move here, ${capNote}.${checkNote} lets the opponent stay in the game or escape the tactical threat. Reverting automatically — look for a more forcing move (or ask me for a hint)!`;
+      tutorAddMessage('assistant',msg);tutorHistory.push({role:'assistant',content:msg});
+      toast('Streak reset — reverting so you can try again.');
     }else{
       const capNote=m.captured?`even though it captures a piece`:`even though it looks active`;
       const checkNote=m.san.includes('+')?` Despite giving check, it`:` It`;
@@ -3594,11 +3622,16 @@ if(dailySolveMode&&!puzzleEditMode){
       if(dailySolveMode?.source==='trainer'){
         const st=getPzStats();
         st.solved=(st.solved||0)+1;
-        st.streak=(st.streak||0)+1;
-        st.best=Math.max(st.best||0,st.streak);
-        st.history=Array.isArray(st.history)?st.history:[];
-        st.history.push(st.streak);
-        if(st.history.length>14)st.history=st.history.slice(-14);
+        lastCleanStreakBump=null;
+        if(!trainerPuzzleHadMistake){
+          const prev=st.streak||0;
+          st.streak=prev+1;
+          st.best=Math.max(st.best||0,st.streak);
+          st.history=Array.isArray(st.history)?st.history:[];
+          st.history.push(st.streak);
+          if(st.history.length>14)st.history=st.history.slice(-14);
+          lastCleanStreakBump={from:prev,to:st.streak};
+        }
         savePzStats(st);
       }
       if(dailySolveMode?.source==='opening')coachOpeningMove(m,m.san,true,activeOpeningObj,true);
@@ -3746,7 +3779,7 @@ function exitRetryMistakes(){
   clearAnnotations();render();analysePosition();
 }
 // Infinite Puzzles Trainer (streams real puzzles filtered by difficulty & topic)
-let pzDiff='all', pzTopic='all', pzDiffs=new Set(), pzTopics=new Set(), pzHistory=[], pzHistIdx=-1, activeBannerMode='retry';
+let pzDiff='all', pzTopic='all', pzDiffs=new Set(), pzTopics=new Set(), pzHistory=[], pzHistIdx=-1, activeBannerMode='retry', trainerPuzzleHadMistake=false, lastCleanStreakBump=null;
 function pickFromMulti(set){
   if(!set||!set.size)return 'all';
   const arr=[...set];
@@ -3766,12 +3799,16 @@ function getPzStats(){
 function savePzStats(s){localStorage.setItem('chesslabPuzzleStats',JSON.stringify(s));updatePzStatsUI();}
 function buildPzStreakWormSvg(values){
   const pts=values.length?values:[0];
-  const W=280,H=100,padX=10,padY=12;
+  const W=290,H=116,padL=24,padR=12,padT=14,padB=16;
   const maxV=Math.max(3,...pts);
-  const stepX=pts.length>1?(W-padX*2)/(pts.length-1):0;
+  const midV=Math.round(maxV/2);
+  const stepX=pts.length>1?(W-padL-padR)/(pts.length-1):0;
+  const yOf=v=>H-padB-(v/maxV)*(H-padT-padB);
   const coords=pts.map((v,i)=>({
-    x:pts.length>1?padX+i*stepX:W/2,
-    y:H-padY-(v/maxV)*(H-padY*2)
+    x:pts.length>1?padL+i*stepX:(W+padL-padR)/2,
+    y:yOf(v),
+    v,
+    idx:i+1
   }));
   let lineD=`M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
   for(let i=1;i<coords.length;i++){
@@ -3779,9 +3816,34 @@ function buildPzStreakWormSvg(values){
     const cx=((p0.x+p1.x)/2).toFixed(1);
     lineD+=` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
   }
-  const areaD=`${lineD} L ${coords[coords.length-1].x.toFixed(1)} ${H-padY} L ${coords[0].x.toFixed(1)} ${H-padY} Z`;
-  const dots=coords.map((c,i)=>`<circle class="pz-worm-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${i===coords.length-1?4:2.6}" fill="${i===coords.length-1?'#F2EAE0':'var(--accent)'}" stroke="#2A1F1B" stroke-width="1.2"/>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pzWormGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs><line x1="${padX}" y1="${H-padY}" x2="${W-padX}" y2="${H-padY}" stroke="var(--line)" stroke-width="1"/><path class="pz-worm-area" d="${areaD}" fill="url(#pzWormGrad)"/><path class="pz-worm-line" d="${lineD}"/>${dots}</svg>`;
+  const baseY=H-padB;
+  const areaD=`${lineD} L ${coords[coords.length-1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
+  const grid=[0,midV,maxV].filter((v,i,a)=>a.indexOf(v)===i).map(v=>{
+    const y=yOf(v).toFixed(1);
+    return `<line class="pz-worm-grid" x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}"/><text class="pz-worm-axis-lbl" x="${padL-6}" y="${(+y+3).toFixed(1)}" text-anchor="end">${v}</text>`;
+  }).join('');
+  const dots=coords.map((c,i)=>{
+    const isLast=i===coords.length-1;
+    const isZero=c.v===0;
+    const fill=isLast?'#F2EAE0':(isZero?'#C96D63':'var(--accent)');
+    return `<circle class="pz-worm-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast?4.4:2.8}" fill="${fill}" stroke="#2A1F1B" stroke-width="1.3"/><circle class="pz-worm-hit" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" data-pz-pt="${i}" data-pz-val="${c.v}" data-pz-idx="${c.idx}" data-pz-px="${(c.x/W*100).toFixed(2)}" data-pz-py="${(c.y/H*100).toFixed(2)}"/>`;
+  }).join('');
+  return `<div class="pz-worm-tooltip" id="pzWormTip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Puzzle streak graph"><defs><linearGradient id="pzWormGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C69A61" stop-opacity="0.34"/><stop offset="100%" stop-color="#C69A61" stop-opacity="0"/></linearGradient></defs>${grid}<path class="pz-worm-area" d="${areaD}" fill="url(#pzWormGrad)"/><path class="pz-worm-line" d="${lineD}"/>${dots}</svg>`;
+}
+function bindPzWormTooltips(host){
+  const tip=host.querySelector('#pzWormTip');
+  if(!tip)return;
+  host.querySelectorAll('.pz-worm-hit').forEach(el=>{
+    el.addEventListener('pointerenter',()=>{
+      const v=+el.dataset.pzVal;
+      const idx=+el.dataset.pzIdx;
+      tip.textContent=v===0?`#${idx} · Streak reset (0)`:`#${idx} · Streak ${v}`;
+      tip.style.left=el.dataset.pzPx+'%';
+      tip.style.top=el.dataset.pzPy+'%';
+      tip.classList.add('show');
+    });
+    el.addEventListener('pointerleave',()=>tip.classList.remove('show'));
+  });
 }
 function updatePzStatsUI(){
   const s=getPzStats();
@@ -3799,7 +3861,8 @@ function updatePzStatsUI(){
     return;
   }
   const hist=s.history.length?s.history:(s.streak>0?[0,s.streak]:[]);
-  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Streak</h4><span>${hist.length?`Last ${hist.length} puzzles`:'Ready to begin'}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Best</small><strong>${s.best||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${hist.length?buildPzStreakWormSvg(hist):`<div style="text-align:center;font:500 11.5px 'Manrope',sans-serif;color:var(--muted);padding:16px 8px">Solve a puzzle to start your streak graph.</div>`}</div>`;
+  host.innerHTML=`<div class="pz-streak-head"><h4>Puzzle Streak</h4><span>${hist.length?`Last ${hist.length} puzzles`:'Ready to begin'}</span></div><div class="pz-kpi-grid"><div class="pz-kpi is-hot"><small>Streak</small><strong>${s.streak||0}</strong></div><div class="pz-kpi"><small>Best</small><strong>${s.best||0}</strong></div><div class="pz-kpi"><small>Solved</small><strong>${s.solved||0}</strong></div></div><div class="pz-worm-wrap">${hist.length?buildPzStreakWormSvg(hist):`<div style="text-align:center;font:500 11.5px 'Manrope',sans-serif;color:var(--muted);padding:16px 8px">Solve a puzzle cleanly to start your streak graph.</div>`}</div>`;
+  if(hist.length)bindPzWormTooltips(host);
 }
 function initPuzzlesView(){
   updatePzStatsUI();
@@ -3808,6 +3871,8 @@ function launchTrainerPuzzle(p){
   try{
     stopDailyOpponent();stopReviewAutoPlay();
     activeBannerMode='trainer';
+    trainerPuzzleHadMistake=false;
+    lastCleanStreakBump=null;
     const g=new Chess(p.fen);
     game=g;history=[p.fen];sanHistory=[];cursor=0;
     selected=null;targets=[];lastMove=p.setupMove?[p.setupMove.from,p.setupMove.to]:null;wrongMoveSq=null;puzzleHintState='';
@@ -4251,6 +4316,25 @@ function showSolvedCelebration(){
   if(!pop)return;
   const lbl=$('solvedStreakLabel');
   if(lbl){lbl.textContent='';lbl.hidden=true;}
+  const bump=$('solvedStreakBump'),bumpNum=$('solvedStreakNum'),bumpPlus=$('solvedStreakPlus');
+  if(bump&&bumpNum&&bumpPlus){
+    if(dailySolveMode?.source==='trainer'&&lastCleanStreakBump){
+      bump.hidden=false;
+      bumpNum.textContent=String(lastCleanStreakBump.from);
+      bumpNum.classList.remove('is-pop');
+      bumpPlus.style.animation='none';
+      void bumpPlus.offsetWidth;
+      bumpPlus.style.animation='';
+      setTimeout(()=>{
+        bumpNum.textContent=String(lastCleanStreakBump.to);
+        bumpNum.classList.remove('is-pop');
+        void bumpNum.offsetWidth;
+        bumpNum.classList.add('is-pop');
+      },240);
+    }else{
+      bump.hidden=true;
+    }
+  }
   const isRetry=dailySolveMode?.source==='retry';
   const isOpening=dailySolveMode?.source==='opening';
   const heading=pop.querySelector('h3');
