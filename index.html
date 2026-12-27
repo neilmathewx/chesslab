@@ -5314,6 +5314,114 @@ function isChessRelatedMessage(text){
   // Explicit chess vocabulary & opening names
   return /\b(chess|chessboard|board|move|moves|check|checkmate|mate|stalemate|pin|pinned|fork|skewer|sacrifice|sac|tactic|tactical|tactics|opening|openings|endgame|middlegame|castle|castling|en passant|promot\w*|gambit|blunder|mistake|inaccuracy|brilliant|great move|best move|last move|my move|next move|worst move|good move|bad move|better move|forced|book|hint|clue|nudge|threat|threaten\w*|attack\w*|defen[cs]\w*|plan|position|eval|evaluation|advantage|disadvantage|equal|winning|losing|stockfish|engine|depth|line|lines|variation|tempo|space|cent(?:er|re)|develop\w*|exchange|trade|capture\w*|hang(?:ing)?|trapped|opposition|zugzwang|file|rank|diagonal|square|outpost|weakness|structure|isolated|doubled|passed|pawn|knight|bishop|rook|queen|king|piece|pieces|white|black|opponent|elo|rating|puzzle|review|pgn|fen|ply|theory|fianchetto|discovered|back rank|smothered|scholar'?s|candidate|sicilian|french|caro[- ]?kann|italian|giuoco|ruy\s*lopez|berlin|london|scotch|vienna|petrov|philidor|stafford|indian|catalan|slav|gr[uü]nfeld|najdorf|dragon|sveshnikov|alapin|smith[- ]?morra|winawer|tarrasch|nimzo|benko|dutch|english|r[eé]ti|pirc|modern|alekhine|scandinavian|evans|danish)\b/i.test(s);
 }
+const TACTIC_GUIDE={
+  'pin':{label:'Pin',desc:'A **pin** traps an enemy piece on a line (file, rank, or diagonal) because moving it would expose a more valuable piece — like the king or queen — behind it. Look for bishops, rooks, and queens attacking along open lines.'},
+  'fork':{label:'Fork',desc:'A **fork** attacks two or more enemy pieces at the same time with a single piece (knights and pawns are famous for this). Your opponent can usually only save one.'},
+  'skewer':{label:'Skewer',desc:'A **skewer** is the reverse of a pin: you attack a high-value piece first, forcing it to move and exposing a weaker piece (or undefended rook/queen) right behind it.'},
+  'discovered attack':{label:'Discovered Attack',desc:'A **discovered attack** happens when one piece moves out of the way to reveal a surprise attack from a bishop, rook, or queen waiting behind it. If it gives check, it is called a discovered check and is often winning.'},
+  'back rank':{label:'Back Rank',desc:'A **back-rank mate** traps the opponent’s king behind its own pawns on the 1st or 8th rank and delivers checkmate with a rook or queen. Always watch for weak back ranks and luft (escape squares).'},
+  'smothered mate':{label:'Smothered Mate',desc:'A **smothered mate** is a checkmate delivered by a knight when the enemy king is completely surrounded ("smothered") by its own pieces and has zero escape squares.'},
+  "scholar's mate":{label:"Scholar's Mate",desc:"**Scholar's Mate** is the classic 4-move checkmate pattern targeting the weak **f7** (or **f2**) square with the queen and bishop. Against accurate defense (like `Nf6` or `g6`), the queen gets chased around early."},
+  'mate in 1':{label:'Mate in 1',desc:'A **Mate in 1** is a single forcing move that ends the game immediately. Always scan all checks first before calculating quieter moves.'},
+  'mate in 2':{label:'Mate in 2',desc:'A **Mate in 2** finds a forcing first move (often a check or quiet zugzwang/cutting-off move) that guarantees checkmate on the very next turn against every defense.'},
+  'mate in 3+':{label:'Mate in 3+',desc:'**Mate in 3+** sequences train deeper calculation — look for forcing checks, sacrifices that rip open the king, and mating nets where every escape square is covered.'},
+  'mating net':{label:'Mating Net',desc:'A **mating net** surrounds the enemy king with coordinated pieces so that even without an immediate check, checkmate cannot be stopped.'},
+  'trapped piece':{label:'Trapped Piece',desc:'A **trapped piece** has no safe squares left to retreat to. Look for overextended knights, bishops, or queens deep in your camp that you can seal in with pawns.'},
+  'queen sacrifice':{label:'Queen Sacrifice',desc:'A **queen sacrifice** deliberately gives up your queen for a forced checkmate, decisive attack, or overwhelming material payoff. Always calculate the opponent’s forced replies all the way through.'},
+  'sacrifice':{label:'Sacrifice',desc:'A **sacrifice** gives up material voluntarily to open lines, expose the enemy king, deflect a key defender, or win even more material back in a concrete tactical sequence.'},
+  'under promotion':{label:'Under Promotion',desc:'An **under promotion** promotes a pawn to a **knight, rook, or bishop** instead of a queen — usually to deliver immediate checkmate (with a knight) or avoid stalemate.'},
+  'promotion':{label:'Promotion',desc:'**Promotion** transforms a pawn that reaches the 8th (or 1st) rank into a queen (or another piece). Look for passed pawns, breakthroughs, and ways to deflect the blocker.'},
+  'opposition':{label:'Opposition',desc:'**Opposition** is a key king-and-pawn endgame concept where two kings face each other with one square between them. The player who does *not* have to move holds the opposition and forces the other king to give way.'},
+  'pawn endgame':{label:'Pawn Endgame',desc:'**Pawn endgames** are pure calculation races decided by passed pawns, king activity, opposition, and key squares. Count tempos carefully before trading down.'},
+  'endgame':{label:'Endgame',desc:'In the **endgame**, king activity becomes a weapon and passed pawns rule the board. Focus on activating your king, cutting off the opponent’s king, and simplifying cleanly.'}
+};
+const OPENING_SUMMARIES={
+  'ruy lopez':'The **Ruy Lopez** (Spanish Opening) puts immediate pressure on Black’s e5 pawn by attacking its defender on c6. It is one of the deepest, richest openings in chess, fighting for long-term central control and smooth development.',
+  'italian':'The **Italian Game** develops rapidly toward the vulnerable f7 square and prepares a strong central build-up with `c3` and `d4`.',
+  'evans gambit':'The **Evans Gambit** sacrifices the b4 pawn in the Italian Game to gain rapid development, open lines, and launch a fierce central attack.',
+  'scotch':'The **Scotch Game** immediately blasts open the center on move 3 with `d4`, creating dynamic piece play and early tactical chances.',
+  'vienna':'The **Vienna Game** supports the center flexibly with `Nc3` and often prepares an aggressive `f4` pawn break.',
+  'king\'s gambit':'The **King’s Gambit** sacrifices the f-pawn on move 2 to strip away Black’s center and open the f-file for a rapid kingside assault.',
+  'danish gambit':'The **Danish Gambit** sacrifices up to two pawns early for blistering bishop development aimed straight at the Black king.',
+  'petrov':'The **Petrov Defense** is a rock-solid, symmetrical counter-attack against `1. e4 e5` favored by top grandmasters for its resilience.',
+  'philidor':'The **Philidor Defense** defends e5 solidly with `d6`, keeping a compact, flexible structure.',
+  'stafford':'The **Stafford Gambit** is a tricky, aggressive sideline offering a pawn for fast development and dangerous mating traps.',
+  'sicilian':'The **Sicilian Defense** (`1. e4 c5`) fights asymmetrically for the center right away, creating sharp, unbalanced middlegames with winning chances for both sides.',
+  'najdorf':'The **Sicilian Najdorf** is one of the most ambitious weapons in chess — flexible, counter-attacking, and deeply rich strategically.',
+  'dragon':'The **Sicilian Dragon** fianchettoes the dark-squared bishop to g7 to fire straight down the long diagonal in wild opposite-side castling battles.',
+  'french':'The **French Defense** (`1. e4 e6`) builds a resilient pawn chain attacking White’s center with `c5` and counterplay on the queenside.',
+  'caro-kann':'The **Caro-Kann Defense** (`1. e4 c6`) challenges `d4` with a rock-solid pawn structure while keeping the light-squared bishop free.',
+  'scandinavian':'The **Scandinavian Defense** (`1. e4 d5`) forces immediate central tension on move 1 and gives Black straightforward, active development.',
+  'pirc':'The **Pirc Defense** invites White to occupy the center early, planning to undermine it later with a kingside fianchetto and timely pawn breaks.',
+  'modern':'The **Modern Defense** delays committing the knights while fianchettoing the dark-squared bishop for flexible counterplay.',
+  'alekhine':'**Alekhine’s Defense** (`1. e4 Nf6`) provokes White’s pawns forward to attack them later as overextended targets.',
+  'queen\'s gambit':'The **Queen’s Gambit** (`1. d4 d5 2. c4`) offers a wing pawn to seize greater central space and smoother piece activity.',
+  'slav':'The **Slav Defense** defends `d5` with `c6` so the light-squared bishop can develop outside the pawn chain.',
+  'london':'The **London System** is a reliable, easy-to-learn setup built around `d4`, `Bf4`, `e3`, and a rock-solid pyramid of pawns.',
+  'catalan':'The **Catalan Opening** blends the Queen’s Gambit with a kingside fianchetto (`g3`, `Bg2`) to exert relentless long-diagonal pressure.',
+  'king\'s indian':'The **King’s Indian Defense** lets White build a broad center, then strikes back violently with `e5` and a kingside pawn storm.',
+  'grunfeld':'The **Grünfeld Defense** fights White’s big center directly with dynamic piece pressure and sharp tactical counterplay.',
+  'nimzo-indian':'The **Nimzo-Indian Defense** pins the c3 knight immediately with `Bb4`, fighting for control of e4 and structural imbalances.',
+  'benko':'The **Benko Gambit** sacrifices a queenside pawn to open the a- and b-files for enduring long-term positional pressure.',
+  'dutch':'The **Dutch Defense** (`1. d4 f5`) fights aggressively for the e4 square and prepares a kingside attack from move 1.',
+  'english':'The **English Opening** (`1. c4`) controls d5 from the flank and offers rich transpositions into flexible positional setups.',
+  'reti':'The **Réti Opening** (`1. Nf3`) controls the center flexibly with pieces before committing central pawns.'
+};
+function appendTutorRedirectBtn(msgEl, label, onClick){
+  if(!msgEl)return;
+  const wrap=document.createElement('div');
+  wrap.style.marginTop='10px';
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='secondary';
+  btn.style.cssText='padding:6px 12px;font-size:11.5px;font-weight:700';
+  btn.textContent=label;
+  btn.addEventListener('click',onClick);
+  wrap.appendChild(btn);
+  const body=msgEl.querySelector('.tutor-body')||msgEl;
+  body.appendChild(wrap);
+}
+function tryMatchConceptRedirect(cleanMsg){
+  const lower=cleanMsg.toLowerCase().replace(/ü/g,'u').replace(/é/g,'e');
+  const isConceptAsk=/\b(what is|what's|whats|explain|tell me about|how does|teach me|define|learn|practice|practise)\b/i.test(cleanMsg)||cleanMsg.trim().split(/\s+/).length<=4;
+  if(!isConceptAsk)return false;
+  // 1. Check Tactics / Puzzle topics
+  const tacticKeys=Object.keys(TACTIC_GUIDE).sort((a,b)=>b.length-a.length);
+  for(const k of tacticKeys){
+    if(lower.includes(k)){
+      const info=TACTIC_GUIDE[k];
+      const reply=`${info.desc}\n\nHead to the **Puzzles** tab to sharpen this pattern with real tactical positions!`;
+      const el=tutorAddMessage('assistant',reply);
+      tutorHistory.push({role:'assistant',content:reply});
+      appendTutorRedirectBtn(el,`Practise ${info.label} puzzles →`,()=>{
+        pzTopics.clear();pzTopics.add(k);pzTopic=k;
+        document.querySelectorAll('[data-pz-topic]').forEach(x=>x.classList.toggle('active',x.dataset.pzTopic===k));
+        syncClDropdown('pzTopicDd',pzTopics);
+        showPage('puzzles');
+      });
+      return true;
+    }
+  }
+  // 2. Check Openings in our library
+  const opKeys=Object.keys(OPENING_SUMMARIES).sort((a,b)=>b.length-a.length);
+  for(const k of opKeys){
+    if(lower.includes(k)){
+      const libMatch=(Array.isArray(opLibrary)?opLibrary:[]).find(o=>o.name.toLowerCase().replace(/ü/g,'u').replace(/é/g,'e').includes(k));
+      const lineTxt=libMatch&&Array.isArray(libMatch.moves)?`\n\nMain line: \`${libMatch.moves.slice(0,10).join(' ')}\``:'';
+      const title=libMatch?libMatch.name:k.replace(/\b\w/g,c=>c.toUpperCase());
+      const reply=`${OPENING_SUMMARIES[k]}${lineTxt}\n\nOpen the **Openings** tab to learn it move by move and practise it against the tutor!`;
+      const el=tutorAddMessage('assistant',reply);
+      tutorHistory.push({role:'assistant',content:reply});
+      appendTutorRedirectBtn(el,`Open ${title.split(':')[0]} in Openings →`,()=>{
+        showPage('openings');
+        const inp=$('opSearchInput');
+        if(inp){inp.value=k;opQuery=k;opViewMode='all';opPage=0;renderOpeningsGrid();}
+      });
+      return true;
+    }
+  }
+  return false;
+}
 async function sendTutorMessage(message){
   if(!message.trim())return;
   const generation=tutorChatGeneration;
@@ -5337,6 +5445,19 @@ async function sendTutorMessage(message){
     return;
   }
   tutorOffTopicCount=0;
+  // Smart redirect for general opening & tactic questions (e.g. "what is the ruy lopez?", "explain pins")
+  if(!dailySolveMode){
+    const lower=cleanMsg.toLowerCase().replace(/ü/g,'u').replace(/é/g,'e');
+    const isConceptAsk=/\b(what is|what's|whats|explain|tell me about|how does|teach me|define|learn|practice|practise)\b/i.test(cleanMsg)||cleanMsg.trim().split(/\s+/).length<=4;
+    const hasMatch=isConceptAsk&&(Object.keys(TACTIC_GUIDE).some(k=>lower.includes(k))||Object.keys(OPENING_SUMMARIES).some(k=>lower.includes(k)));
+    if(hasMatch){
+      tutorAddMessage('user',cleanMsg);
+      tutorHistory.push({role:'user',content:cleanMsg});
+      tryMatchConceptRedirect(cleanMsg);
+      input.value='';
+      return;
+    }
+  }
   // Track hints used during Puzzles Trainer for Puzzle Elo scoring
   if(dailySolveMode?.source==='trainer'&&!puzzleSolved){
     trainerPuzzleHints++;
